@@ -1,0 +1,7 @@
+{
+  "client MsgSend round trip p99": 29.766,
+  "ctrl deadline misses": 0.0,
+  "ctrl priority inversion": 0,
+  "ctrl release jitter p99": 3.801,
+  "ctrl wake-up latency p99": 5.969
+}

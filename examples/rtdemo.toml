@@ -1,0 +1,60 @@
+title = "rtdemo on QNX 8.0 (QEMU x86_64)"
+
+# rtdemo creates its threads in a fixed order: ctrl=2 logger=3 telem=4 server=5 client=6 (main=1).
+[[thread]]
+label = "ctrl"
+proc = "rtdemo"
+tid = 2
+prio = 50
+
+[[thread]]
+label = "logger"
+proc = "rtdemo"
+tid = 3
+prio = 10
+holder = true
+
+[[thread]]
+label = "telem"
+proc = "rtdemo"
+tid = 4
+prio = 30
+
+[[thread]]
+label = "client"
+proc = "rtdemo"
+tid = 6
+
+[[check]]
+name = "ctrl wake-up latency p99"
+kind = "sched_latency"
+thread = "ctrl"
+metric = "p99"
+regress_pct = 50
+slack = 5
+on = "hardware"   # wall-clock timing: enforced on real hardware, reported only under QEMU emulation
+
+[[check]]
+name = "ctrl deadline misses (500 us)"
+kind = "periodic"
+tick = "1"
+done = "2"
+period_us = 1000
+deadline_us = 500
+max_misses = 0
+on = "hardware"
+
+[[check]]
+name = "ctrl priority inversion"
+kind = "inversion"
+victim = "ctrl"
+max_total_us = 0   # causal: exact from the kernel trace, enforced everywhere (QEMU included)
+
+[[check]]
+name = "client MsgSend round trip p50"
+kind = "kernel_call"
+thread = "client"
+call = "MSG_SENDV/11"
+metric = "p50"     # the median is stable under emulation; p99 is not
+regress_pct = 100
+slack = 10

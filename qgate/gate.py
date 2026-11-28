@@ -1,0 +1,139 @@
+"""Turn a config of checks into pass/fail verdicts, against hard limits and a baseline."""
+from __future__ import annotations
+
+import json
+import tomllib
+from dataclasses import dataclass, field
+
+from . import analyze as A
+from .trace import Trace
+
+
+@dataclass
+class Check:
+    name: str
+    kind: str
+    status: str = "pass"  # pass | fail | error | info (hardware-only check reported on an emulated run)
+    value: float | None = None
+    baseline: float | None = None
+    limit: float | None = None
+    unit: str = "us"
+    message: str = ""
+    detail: dict = field(default_factory=dict)
+
+
+def load_config(path: str) -> dict:
+    with open(path, "rb") as fh:
+        return tomllib.load(fh)
+
+
+def _threads(cfg: dict) -> dict[str, A.ThreadSel]:
+    out = {}
+    for t in cfg.get("thread", []):
+        out[t["label"]] = A.ThreadSel(
+            label=t["label"], proc=t.get("proc"), pid=t.get("pid"), tid=t.get("tid", 1),
+            prio=t.get("prio"), holder=bool(t.get("holder", False)))
+    return out
+
+
+def _judge(c: Check, spec: dict, base: dict | None, abs_key: str) -> None:
+    """Fail on an absolute limit, or on a regression beyond regress_pct (+ slack) of baseline."""
+    v = c.value
+    if v is None:
+        c.status, c.message = "error", "metric not found in trace (check selectors / tracing filters)"
+        return
+    if abs_key in spec:
+        c.limit = float(spec[abs_key])
+        if v > c.limit:
+            c.status = "fail"
+            c.message = f"{v:g} {c.unit} > limit {c.limit:g} {c.unit}"
+            return
+    if base is not None and c.name in base and "regress_pct" in spec:
+        b = float(base[c.name])
+        c.baseline = b
+        allowed = b * (1 + float(spec["regress_pct"]) / 100.0) + float(spec.get("slack", 0))
+        if v > allowed:
+            c.status = "fail"
+            c.message = (f"{v:g} {c.unit} vs baseline {b:g} {c.unit}: +{(v - b) / b * 100 if b else float('inf'):.0f}% "
+                         f"(allowed {spec['regress_pct']}% + {spec.get('slack', 0)} slack)")
+            return
+    c.message = f"{v:g} {c.unit}" + (f" (baseline {c.baseline:g})" if c.baseline is not None else "")
+
+
+def run_checks(trace: Trace, cfg: dict, baseline: dict | None = None,
+               platform: str = "hardware") -> tuple[list[Check], dict]:
+    """platform="qemu": checks marked `on = "hardware"` are measured and reported but never fail.
+
+    Under emulation (QEMU TCG) wall-clock timing is noisy, but causal facts in the kernel trace (who ran while a
+    higher-priority thread waited on a mutex, message-passing chains) stay exact.
+    """
+    th = _threads(cfg)
+    checks: list[Check] = []
+    spans: dict[str, list[tuple[float, float]]] = {}
+    for i, spec in enumerate(cfg.get("check", [])):
+        kind = spec["kind"]
+        name = spec.get("name") or f"{kind}:{spec.get('thread') or spec.get('victim') or spec.get('tick') or i}"
+        c = Check(name=name, kind=kind)
+        try:
+            if kind == "sched_latency":
+                st, sp = A.sched_latency(trace, th[spec["thread"]])
+                metric = spec.get("metric", "p99")
+                c.value = getattr(st, metric) if st else None
+                c.detail = st.as_dict() if st else {}
+                spans[name] = sp
+                _judge(c, spec, baseline, "max_us")
+            elif kind == "kernel_call":
+                st = A.kernel_call_time(trace, th[spec["thread"]], spec["call"])
+                metric = spec.get("metric", "p99")
+                c.value = getattr(st, metric) if st else None
+                c.detail = st.as_dict() if st else {}
+                _judge(c, spec, baseline, "max_us")
+            elif kind == "periodic":
+                d, misses = A.periodic(trace, str(spec["tick"]), float(spec["period_us"]),
+                                       spec.get("deadline_us"), str(spec["done"]) if "done" in spec else None)
+                c.detail = d
+                spans[name] = misses
+                if spec.get("metric", "misses") == "misses":
+                    c.unit = "misses"
+                    c.value = float(d.get("deadline_misses", 0)) if d["cycles"] > 1 else None
+                    _judge(c, spec, baseline, "max_misses")
+                else:
+                    c.value = d.get("jitter_us", {}).get(spec.get("metric", "p99").split(".")[-1])
+                    _judge(c, spec, baseline, "max_us")
+            elif kind == "inversion":
+                victim = th[spec["victim"]]
+                others = [t for k, t in th.items() if k != spec["victim"]]
+                d, wins = A.inversion(trace, victim, others)
+                c.detail = d
+                spans[name] = wins
+                c.value = d["total_us"]
+                _judge(c, spec, baseline, "max_total_us")
+            else:
+                c.status, c.message = "error", f"unknown check kind {kind!r}"
+        except KeyError as ex:
+            c.status, c.message = "error", f"config refers to unknown thread or field {ex}"
+        if platform != "hardware" and spec.get("on", "any") == "hardware" and c.status in ("fail", "pass"):
+            c.message = f"[{platform}: reported only] " + c.message
+            c.status = "info"
+        checks.append(c)
+    return checks, spans
+
+
+def baseline_from(checks: list[Check]) -> dict:
+    return {c.name: c.value for c in checks if c.value is not None}
+
+
+def merge_baselines(runs: list[dict]) -> dict:
+    """Median per metric over several known-good runs (one run is noisy, especially under emulation)."""
+    out = {}
+    for k in sorted({k for r in runs for k in r}):
+        xs = sorted(r[k] for r in runs if k in r)
+        m = len(xs) // 2
+        out[k] = xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
+    return out
+
+
+def save_json(path: str, obj) -> None:
+    with open(path, "w") as fh:
+        json.dump(obj, fh, indent=2, sort_keys=True)
+        fh.write("\n")

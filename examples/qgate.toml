@@ -1,0 +1,66 @@
+title = "ctrl-loop timing gate"
+
+# Threads are picked by process name (from PROCCREATE_NAME) or pid, plus tid.
+[[thread]]
+label = "ctrl"
+proc = "ctrl"
+tid = 1
+prio = 50
+
+[[thread]]
+label = "logger"
+proc = "logger"
+prio = 10
+holder = true      # shares ctrl's mutex
+
+[[thread]]
+label = "telem"
+proc = "telem"
+prio = 30
+
+[[thread]]
+label = "client"
+proc = "client"
+
+# Checks. Absolute limits (max_*) always apply; regress_pct applies when a baseline is given.
+[[check]]
+name = "ctrl wake-up latency p99"
+kind = "sched_latency"
+thread = "ctrl"
+metric = "p99"
+max_us = 50
+regress_pct = 50
+slack = 2
+
+[[check]]
+name = "ctrl deadline misses"
+kind = "periodic"
+tick = "1"
+done = "2"
+period_us = 1000
+deadline_us = 500
+max_misses = 0
+
+[[check]]
+name = "ctrl release jitter p99"
+kind = "periodic"
+tick = "1"
+period_us = 1000
+metric = "p99"
+regress_pct = 50
+slack = 5
+
+[[check]]
+name = "ctrl priority inversion"
+kind = "inversion"
+victim = "ctrl"
+max_total_us = 0
+
+[[check]]
+name = "client MsgSend round trip p99"
+kind = "kernel_call"
+thread = "client"
+call = "MSG_SENDV/11"
+metric = "p99"
+regress_pct = 25
+slack = 2
