@@ -427,10 +427,42 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
 #   SEND edge   client -> the threads that receive on the channel it sent to (MSG_SENDV coid, mapped to the
 #               server's pid/chid through CONNECT_ATTACH); if that channel was never seen, every thread of the
 #               server process (COMM SND_MESSAGE names it)
-# A thread is deadlocked when it is SEND- or REPLY-blocked and every thread it waits for is deadlocked too (the
+#   MUTEX edge  a thread blocked in SyncMutexLock() -> the mutex's owner. The kernel logs the mutex's owner word with
+#               the SYNC_MUTEX_LOCK call; its low 16 bits are the owner's tid (same process). The decode is checked
+#               against every SYNC_MUTEX_UNLOCK in the trace (the unlocking thread must be the owner it names); on any
+#               mismatch mutex edges are not used. The edge is taken only from the waiting thread's own lock call,
+#               never from an older one (a thread re-taking a mutex after a condvar wait has no known owner: no edge).
+#               So AB-BA lock-order deadlocks, and rings that mix mutexes and messages, are found too.
+# A thread is deadlocked when it is SEND-, REPLY- or MUTEX-blocked and every thread it waits for is deadlocked too (the
 # largest such set: a fixpoint). Only threads blocked in SEND/REPLY can be in it, so a server that is waiting in
 # MsgReceive() (it will reply later) never makes its clients look deadlocked. No configuration is needed.
 # ---------------------------------------------------------------------------------------------
+
+_WAIT_STATES = ("SEND", "REPLY", "MUTEX")
+
+
+def _owner_word_check(trace: Trace) -> tuple[int, int]:
+    """(matches, mismatches): SYNC_MUTEX_UNLOCK calls whose owner word's low 16 bits are the unlocking thread's tid."""
+    running: dict[int, tuple[int, int]] = {}
+    ok = bad = 0
+    for e in trace.events:
+        if e.cls == "THREAD" and e.name == "THRUNNING":
+            pt = e.pid_tid()
+            if pt:
+                running[e.cpu] = pt
+        elif e.cls == "KER_CALL" and e.name.startswith("SYNC_MUTEX_UNLOCK"):
+            pt = running.get(e.cpu)
+            try:
+                word = int(e.params.get("owner", "-1"), 0) & 0xFFFFFFFF
+            except ValueError:
+                continue
+            if pt and word != 0xFFFFFFFF and word & 0xFFFF:
+                if word & 0xFFFF == pt[1]:
+                    ok += 1
+                else:
+                    bad += 1
+    return ok, bad
+
 
 def _hexint(v: str) -> int:
     return int(v.split("(")[0], 0)
@@ -450,6 +482,10 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
     served_chan: dict[tuple[int, int], tuple[int, int]] = {}
     by_rcvid: dict[tuple[int, int], tuple[int, int]] = {}      # (server pid, rcvid) -> client, from COMM events
     paired = 0                                                 # messages followed from sender to receiver
+    mutex_wait: dict[tuple[int, int], tuple[int, int]] = {}    # thread -> owner named by its current SyncMutexLock
+    mutex_waits = 0                                            # MUTEX waits with a known owner
+    owner_ok, owner_bad = _owner_word_check(trace)             # decode checked on every SYNC_MUTEX_UNLOCK
+    use_mutex = owner_bad == 0
     blocked: set[tuple[int, int]] = set()
     windows: list[tuple[float, float]] = []
     cycles: list[str] = []
@@ -471,6 +507,9 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
             if ch:
                 out |= receivers.get(ch, set())
             return out
+        if st == "MUTEX":
+            ow = mutex_wait.get(pt)
+            return {ow} if ow and use_mutex and ow in threads_of.get(ow[0], ()) else set()
         if st == "SEND":
             ch = coid_map.get((pt[0], send_coid.get(pt, -1)))
             if ch and receivers.get(ch):
@@ -518,6 +557,20 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
             if not pt:
                 continue
             nm = e.name
+            if cls == "KER_CALL":
+                if nm.startswith("SYNC_MUTEX_LOCK") or nm.startswith("SYNC_MUTEX_UNLOCK"):
+                    try:
+                        word = int(e.params.get("owner", "-1"), 0) & 0xFFFFFFFF
+                    except ValueError:
+                        word = 0xFFFFFFFF
+                    otid = word & 0xFFFF
+                    if nm.startswith("SYNC_MUTEX_LOCK"):   # (an unlock changes nothing here)
+                        if word != 0xFFFFFFFF and otid and otid != pt[1]:
+                            mutex_wait[pt] = (pt[0], otid)
+                        else:
+                            mutex_wait.pop(pt, None)
+                else:
+                    mutex_wait.pop(pt, None)   # any other call: an old lock call no longer says who it waits for
             try:
                 if cls == "KER_CALL":
                     if nm.startswith("CONNECT_ATTACH") and "pid" in e.params:
@@ -573,7 +626,9 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
         elif running.get(e.cpu) == pt:
             running.pop(e.cpu, None)
         changed = False
-        if st in ("SEND", "REPLY"):
+        if st == "MUTEX" and pt in mutex_wait:
+            mutex_waits += 1
+        if st in _WAIT_STATES:
             blocked.add(pt)       # also SEND -> REPLY: the thread now waits on a different thread
             changed = True
         elif pt in blocked:
@@ -581,11 +636,11 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
             changed = True
         if not changed:
             continue
-        if open_at is not None and pt in open_set and st not in ("SEND", "REPLY"):
+        if open_at is not None and pt in open_set and st not in _WAIT_STATES:
             windows.append((open_at, t))
             cycles.append(open_desc)
             open_at, open_set = None, frozenset()
-        if open_at is None and st in ("SEND", "REPLY"):
+        if open_at is None and st in _WAIT_STATES:
             s = deadlocked()
             if s:
                 open_at, open_set, open_desc = t, s, describe(s)
@@ -598,7 +653,9 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
     windows = [w for w, _ in keep]
     durs = [b - a for a, b in windows]
     out: dict = {"deadlocks": len(windows), "total_us": round(sum(durs), 3),
-                 "send_edges_mapped": len(coid_map), "reply_edges": len(served_by), "messages": paired}
+                 "send_edges_mapped": len(coid_map), "reply_edges": len(served_by), "messages": paired,
+                 "mutex_waits": mutex_waits, "owner_word_checked": owner_ok, "owner_word_mismatches": owner_bad,
+                 "mutex_edges_used": use_mutex}
     if windows:
         i = max(range(len(durs)), key=durs.__getitem__)
         out["longest_us"] = round(durs[i], 3)

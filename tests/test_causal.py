@@ -124,6 +124,70 @@ class DeadlockTests(unittest.TestCase):
         self.assertIn("messages paired", checks[0].message)
 
 
+def mutex_trace(kind: str):
+    """Two threads of one process (pid 100), tid 2 and tid 3, and two mutexes. The kernel logs each SyncMutexLock
+    call with the mutex's owner word (low 16 bits = owner tid).
+
+    abba:     tid 2 waits for a mutex owned by tid 3, tid 3 for one owned by tid 2: a lock-order deadlock.
+    busy:     tid 2 waits for tid 3's mutex, tid 3 is just running and sleeping: contention, no deadlock.
+    stale:    tid 2 once waited on a mutex of tid 3's and got it; later it re-takes a mutex after a condvar wait (no
+              SyncMutexLock call of its own, so no known owner) while tid 3 waits for tid 2: not provably a ring.
+    mismatch: like abba, but an unlock shows the owner word does not decode to the unlocking thread: no mutex edges."""
+    t = T().proc(0, 100, "/opt/app")
+    t.th(1, "RUNNING", 100, 2)
+    t.ev(2, "KER_CALL", "SYNC_MUTEX_LOCK/80").cont(sync_p="0x0000004000001000", count=0, owner="0x00120003")
+    t.th(3, "MUTEX", 100, 2)
+    if kind == "stale":
+        t.th(4, "RUNNING", 100, 3)
+        t.ev(5, "KER_CALL", "SYNC_MUTEX_UNLOCK/81").cont(sync_p="0x0000004000001000", count=0, owner="0x80120003")
+        t.th(6, "READY", 100, 2).th(7, "NANOSLEEP", 100, 3).th(8, "RUNNING", 100, 2)
+        t.ev(9, "KER_CALL", "SYNC_CONDVAR_WAIT/82").cont(sync_p="0x0000004000003000", mutex_p="0x0000004000001000")
+        t.th(10, "CONDVAR", 100, 2).th(11, "RUNNING", 100, 3)
+        t.ev(12, "KER_CALL", "SYNC_MUTEX_LOCK/80").cont(sync_p="0x0000004000002000", count=0, owner="0x00120002")
+        t.th(13, "MUTEX", 100, 3)
+        t.th(14, "MUTEX", 100, 2)            # woken from the condvar, re-taking its mutex: owner not in the trace
+    else:
+        t.th(4, "RUNNING", 100, 3)
+        if kind == "mismatch":
+            t.ev(5, "KER_CALL", "SYNC_MUTEX_UNLOCK/81").cont(sync_p="0x0000004000009000", count=0, owner="0x80120005")
+        if kind == "busy":
+            t.th(6, "NANOSLEEP", 100, 3)
+        else:
+            t.ev(6, "KER_CALL", "SYNC_MUTEX_LOCK/80").cont(sync_p="0x0000004000002000", count=0, owner="0x00120002")
+            t.th(7, "MUTEX", 100, 3)
+    t.proc(20, 1, "procnto").th(5000, "RUNNING", 1, 1)
+    return t.trace()
+
+
+class MutexDeadlock(unittest.TestCase):
+    def test_abba_lock_order_is_a_deadlock(self):
+        d, wins = A.send_reply_deadlock(mutex_trace("abba"))
+        self.assertEqual(d["deadlocks"], 1)
+        self.assertTrue(d["still_deadlocked_at_end"])
+        self.assertIn("/t2 -MUTEX->", d["cycle"])
+        self.assertIn("/t3 -MUTEX->", d["cycle"])
+        self.assertGreater(wins[0][1] - wins[0][0], 4900)
+
+    def test_contention_without_a_ring_is_no_deadlock(self):
+        d, _ = A.send_reply_deadlock(mutex_trace("busy"))
+        self.assertEqual((d["deadlocks"], d["mutex_waits"]), (0, 1))
+
+    def test_an_old_lock_call_never_names_the_owner_of_a_later_wait(self):
+        d, _ = A.send_reply_deadlock(mutex_trace("stale"))
+        self.assertEqual(d["deadlocks"], 0)
+        self.assertEqual(d["owner_word_checked"], 1)
+
+    def test_owner_word_that_does_not_decode_turns_mutex_edges_off(self):
+        d, _ = A.send_reply_deadlock(mutex_trace("mismatch"))
+        self.assertEqual((d["deadlocks"], d["owner_word_mismatches"], d["mutex_edges_used"]), (0, 1, False))
+
+    def test_gate_reports_the_mutex_ring(self):
+        checks, _ = gate.run_checks(mutex_trace("abba"), {"check": [{"name": "dl", "kind": "deadlock"}]},
+                                    platform="qemu")
+        self.assertEqual(checks[0].status, "fail")
+        self.assertIn("-MUTEX->", checks[0].message)
+
+
 def irq_trace(starve_ms: float):
     """Handler (pid 300 tid 2) on intr 2, period 1000 us, 10 periods. Between 3 ms and 3 ms + starve_ms the
     handler is READY behind a load (pid 300 tid 3): the line stays masked, so no INT_DELIVER happens then.
