@@ -32,7 +32,7 @@ gate() {  # gate NAME EXPECTED_RC CMD...   (EXPECTED_RC: 0, or 1 for a gate that
   [ "$rc" -eq "$want" ] || { verdict=FAIL; fails=$((fails + 1)); }
   printf '%-4s %-62s rc=%s want=%s %5.1fs\n' "$verdict" "$name" "$rc" "$want" \
     "$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{print b-a}')" >> "$log"
-  grep -E '^(Ran |OK|FAILED|FAIL |PASS |ERROR|INFO |publishable|BLOCKED|\| )' "$tmp/out" | sed 's/^/       /' | head -12 >> "$log"
+  grep -E '^(Ran |OK|FAILED|FAIL |PASS |ERROR|INFO |publishable|BLOCKED|\| |mutation|SyntaxError)' "$tmp/out" | sed 's/^/       /' | head -12 >> "$log"
 }
 
 # 1. unit + real-capture tests (fail if zero tests ran)
@@ -64,6 +64,8 @@ s = open(p).read()
 if old not in s:
     sys.exit("mutation target not found")
 open(p, "w").write(s.replace(old, new, 1))
+import py_compile
+py_compile.compile(p, doraise=True)   # a mutant that does not even compile would "fail" for the wrong reason
 PY
   (cd "$tmp/m" && python3 -m unittest "$4")
 }
@@ -78,7 +80,7 @@ gate "positive control: chain check ignores REPLY edges -> tests fail" 1 \
 gate "positive control: inversion check sees no intruders -> tests fail" 1 \
   mutate qgate/analyze.py "        inv = blocked and any(r in intruders for r in running.values())" "        inv = False" tests.test_real
 gate "positive control: absent victim passes again -> tests fail" 1 \
-  mutate qgate/analyze.py '        raise KeyError(f"victim thread {victim.label!r} not in trace")   # fail closed' "        pass" tests.test_causal
+  mutate qgate/analyze.py '        raise KeyError(f"victim thread {victim.label!r} not in trace")   # fail closed: an absent victim is no pass' "        pass" tests.test_causal
 
 # 5. the re-trace table in the README is the one bench/verdicts.py wrote
 table_matches() {
