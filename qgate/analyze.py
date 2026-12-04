@@ -602,3 +602,101 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
         out["first_at_us"] = round(windows[0][0], 1)
         out["still_deadlocked_at_end"] = still and keep[-1][0][1] == end_t
     return out, windows
+
+
+# ---------------------------------------------------------------------------------------------
+# Interrupt-to-thread latency: from the kernel's INT_DELIVER for an interrupt to the handler thread running.
+#
+# The thread is attributed a wake-up when it goes READY while it was blocked, as part of the kernel's handling of an
+# INT_DELIVER (of `intr`, or of any interrupt when none is given) on that CPU: after the thread blocked, at most
+# `window_us` before, and with no other user thread run in between (only the kernel's own threads, pid 1).
+# An overrun is the same interrupt firing again while the thread is still READY for the previous one: it has
+# not even started on that interrupt, so the next one is merged into it or lost (a driver drops data).
+# Latency is wall-clock (enforce it on hardware or under QEMU -icount); overruns count what happened, which
+# holds under plain emulation too as long as the handler misses whole interrupt periods.
+# ---------------------------------------------------------------------------------------------
+
+def irq_latency(trace: Trace, sel: ThreadSel, intr: str | None = None, window_us: float = 2000.0,
+                period_us: float | None = None) -> tuple[dict, list[tuple[float, float]]]:
+    want = _hexint(intr) if intr else None
+    win = int(window_us * trace.cycles_per_sec / 1_000_000)
+    last_irq: dict[int, tuple[int, int]] = {}   # cpu -> (cycles, intr id)
+    blocked_since: int | None = None
+    pending: tuple[int, int] | None = None      # (irq cycles, intr id) the thread is READY for
+    lat: list[float] = []
+    spans: list[tuple[float, float]] = []
+    overruns = 0
+    delivered: list[int] = []
+    timeline: list[tuple[int, str]] = []        # the handler thread's states
+    seen_ids: dict[str, int] = {}
+    for e in trace.events:
+        if e.cls == "INTERRUPT" and e.name == "INT_DELIVER" and "intr_id" in e.params:
+            try:
+                iid = _hexint(e.params["intr_id"])
+            except ValueError:
+                continue
+            if want is not None and iid != want:
+                continue
+            last_irq[e.cpu] = (e.cycles, iid)
+            delivered.append(e.cycles)
+            if pending is not None and pending[1] == iid:
+                overruns += 1
+            continue
+        if e.cls != "THREAD" or not e.name.startswith("TH"):
+            continue
+        pt = e.pid_tid()
+        if not pt:
+            continue
+        if e.name == "THRUNNING" and pt[0] != 1 and not sel.matches(trace, pt):
+            last_irq.pop(e.cpu, None)           # a user thread ran: the kernel is done with that interrupt
+        if not sel.matches(trace, pt):
+            continue
+        st = e.name[2:]
+        timeline.append((e.cycles, st))
+        if st == "READY":
+            irq = last_irq.get(e.cpu)
+            if pending is None and blocked_since is not None and irq and irq[0] >= blocked_since \
+                    and e.cycles - irq[0] <= win:
+                pending = irq
+                seen_ids[hex(irq[1])] = seen_ids.get(hex(irq[1]), 0) + 1
+        elif st == "RUNNING":
+            if pending is not None:
+                lat.append(trace.us(e.cycles - pending[0]))
+                spans.append((trace.us(pending[0] - trace.t0), trace.us(e.cycles - trace.t0)))
+            pending = None
+            blocked_since = None
+        else:
+            if blocked_since is None:
+                blocked_since = e.cycles
+    s = Stats.of(lat)
+    out: dict = {"wakeups": len(lat), "overruns": overruns, "intr_ids": seen_ids}
+    if s:
+        out["latency_us"] = s.as_dict()
+    # A handler attached with InterruptAttachThread() keeps its interrupt masked until it calls InterruptWait()
+    # again, so a starved handler does not see extra deliveries: periods of a periodic interrupt simply have
+    # none. With `period_us` (a periodic source), `missed` counts them between the first and the last delivery.
+    # A missed period is blamed on the handler only if, for the whole half-period either side of when the interrupt
+    # was due, the handler was READY or RUNNING (still busy with, or waiting for the CPU for, an earlier one). A period that is simply absent while
+    # the handler sat in its wait (e.g. an emulator dropping a timer tick) is counted apart, as `absent`.
+    if want is not None and period_us and len(delivered) > 2 and timeline:
+        import bisect
+        gaps = [(a, b, trace.us(b - a)) for a, b in zip(delivered, delivered[1:])]
+        per = period_us
+        per_cyc = per * trace.cycles_per_sec / 1_000_000
+        times = [c for c, _ in timeline]
+        missed = absent = 0
+        for a, _, g in gaps:
+            for i in range(1, max(0, round(g / per) - 1) + 1):
+                due = a + int(i * per_cyc)
+                lo, hi = due - int(per_cyc / 2), due + int(per_cyc / 2)
+                k = max(0, bisect.bisect_right(times, lo) - 1)
+                states = [timeline[k][1]] + [st for c, st in timeline[k + 1:bisect.bisect_right(times, hi)]]
+                if all(st in ("READY", "RUNNING") for st in states):   # never back in its wait around the due time
+                    missed += 1
+                    spans.append((trace.us(due - trace.t0), trace.us(due - trace.t0) + per))
+                else:
+                    absent += 1
+        out["period_us"] = round(per, 3)
+        out["missed"] = missed
+        out["absent"] = absent
+    return out, spans

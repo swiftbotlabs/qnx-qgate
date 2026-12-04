@@ -132,6 +132,32 @@ def run_checks(trace: Trace, cfg: dict, baseline: dict | None = None,
                     c.message += (f"; {d['deadlocks']} deadlock(s) from {d['first_at_us']:.1f} us"
                                   f"{' (still deadlocked at end of trace)' if d.get('still_deadlocked_at_end') else ''}"
                                   f": {d['cycle']}")
+            elif kind == "irq_latency":
+                d, sp = A.irq_latency(trace, th[spec["thread"]], spec.get("intr"), float(spec.get("window_us", 2000)),
+                                      float(spec["period_us"]) if "period_us" in spec else None)
+                c.detail = d
+                spans[name] = sp
+                metric = spec.get("metric", "overruns")
+                if d["wakeups"] == 0:
+                    c.value = None   # no interrupt-driven wake-up seen: never a pass
+                elif metric == "overruns":
+                    c.unit = "overruns"
+                    c.value = float(d["overruns"])
+                    _judge(c, spec, baseline, "max_overruns")
+                elif metric == "missed":
+                    c.unit = "missed"
+                    c.value = float(d["missed"]) if "missed" in d else None
+                    if c.value is not None:
+                        _judge(c, spec, baseline, "max_missed")
+                else:
+                    c.value = d["latency_us"][metric]
+                    _judge(c, spec, baseline, "max_us")
+                if c.value is None:
+                    _judge(c, spec, baseline, "max_us")
+                else:
+                    c.message += (f" ({d['wakeups']} interrupt wake-ups, {d['overruns']} overruns"
+                                  + (f", {d['missed']} missed while the handler was busy or READY, {d['absent']} absent while it waited"
+                                     if "missed" in d else "") + ")")
             else:
                 c.status, c.message = "error", f"unknown check kind {kind!r}"
         except KeyError as ex:

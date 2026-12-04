@@ -113,5 +113,54 @@ class DeadlockTests(unittest.TestCase):
         self.assertEqual(checks[0].status, "pass")   # the ring does not involve process "other"
 
 
+def irq_trace(starve_ms: float):
+    """Handler (pid 300 tid 2) on intr 2, period 1000 us, 10 periods. Between 3 ms and 3 ms + starve_ms the
+    handler is READY behind a load (pid 300 tid 3): the line stays masked, so no INT_DELIVER happens then.
+    One tick at 8 ms is simply absent while the handler waits (an emulator dropping a tick)."""
+    t = T().proc(0, 300, "/opt/drv")
+    t.th(1, "INTR", 300, 2, 60)
+    us, busy_until = 1000, 0.0
+    while us <= 12000:
+        if us == 8000 or us < busy_until:
+            us += 1000
+            continue
+        t.ev(us, "INTERRUPT", "INT_DELIVER", "intr_id:0x2(2)")
+        t.th(us + 5, "READY", 300, 2, 60)
+        if us == 3000 and starve_ms:
+            t.th(us + 6, "RUNNING", 300, 3, 30)
+            run = us + starve_ms * 1000
+            busy_until = run
+            t.th(run, "READY", 300, 3, 30)
+        else:
+            run = us + 20
+        t.th(run + 1, "RUNNING", 300, 2, 60)
+        t.th(run + 30, "INTR", 300, 2, 60)
+        us += 1000
+    return t.trace()
+
+
+HANDLER = A.ThreadSel("h", proc="drv", tid=2)
+
+
+class IrqTests(unittest.TestCase):
+    def test_starved_handler_misses_interrupts(self):
+        d, spans = A.irq_latency(irq_trace(3.5), HANDLER, "2", period_us=1000)
+        self.assertEqual(d["missed"], 3)        # 4, 5, 6 ms: due while the handler was still READY
+        self.assertEqual(d["absent"], 1)        # 8 ms: absent while it waited -> not its fault
+        self.assertAlmostEqual(d["latency_us"]["max"], 3501, delta=1)
+
+    def test_healthy_handler_with_a_dropped_tick_passes(self):
+        d, _ = A.irq_latency(irq_trace(0), HANDLER, "2", period_us=1000)
+        self.assertEqual((d["missed"], d["absent"], d["overruns"]), (0, 1, 0))
+        self.assertAlmostEqual(d["latency_us"]["max"], 21, delta=1)
+
+    def test_gate_never_passes_without_wakeups(self):
+        cfg = {"thread": [{"label": "h", "proc": "drv", "tid": 2}],
+               "check": [{"name": "irq", "kind": "irq_latency", "thread": "h", "intr": "7", "metric": "missed",
+                          "max_missed": 0}]}
+        checks, _ = gate.run_checks(irq_trace(0), cfg, platform="qemu")
+        self.assertEqual(checks[0].status, "error")   # interrupt 7 never woke it: nothing checked is no pass
+
+
 if __name__ == "__main__":
     unittest.main()

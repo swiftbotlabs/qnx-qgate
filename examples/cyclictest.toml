@@ -1,0 +1,26 @@
+title = "rt-tests cyclictest on QNX 8.0 (QEMU -icount), next to a SCHED_FIFO load at priority 30"
+
+# cyclictest's main thread is tid 1; its measurement thread (one, without -t) is tid 2.
+[[thread]]
+label = "measure"
+proc = "cyclictest"
+tid = 2
+
+# Timer interrupt -> measurement thread running: the same quantity cyclictest reports as its latency, measured from
+# the kernel trace. Wall clock: enforced on hardware and under QEMU -icount (virtual time), reported under plain QEMU.
+[[check]]
+name = "timer interrupt -> cyclictest thread, max"
+kind = "irq_latency"
+thread = "measure"
+intr = "0x80010000"
+metric = "max"
+max_us = 1000
+on = "hardware"
+
+[[check]]
+name = "cyclictest wake-up latency p99"
+kind = "sched_latency"
+thread = "measure"
+metric = "p99"
+max_us = 1000
+on = "hardware"

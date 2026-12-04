@@ -1,0 +1,43 @@
+title = "qfaults irq: interrupt handler thread (QEMU HPET, 1 kHz)"
+
+[[thread]]
+label = "handler"
+proc = "qfaults"
+tid = 2
+
+[[thread]]
+label = "hog"
+proc = "qfaults"
+tid = 3
+
+# Missed interrupts: periods of the 1 kHz device interrupt in which the kernel delivered nothing because the handler
+# thread had not yet come back to InterruptWait() (the line stays masked meanwhile, so the edge is lost).
+# Causal: counted from kernel events, enforced everywhere.
+[[check]]
+name = "handler missed interrupts"
+kind = "irq_latency"
+thread = "handler"
+intr = "2"
+metric = "missed"
+period_us = 1000
+max_missed = 0
+
+# Overruns: the interrupt fired again while the handler was still READY for the previous one (shared or unmasked
+# lines). Causal, enforced everywhere.
+[[check]]
+name = "handler interrupt overruns"
+kind = "irq_latency"
+thread = "handler"
+intr = "2"
+metric = "overruns"
+max_overruns = 0
+
+# Interrupt -> handler running, wall clock: enforced on hardware and under QEMU -icount, reported under plain QEMU.
+[[check]]
+name = "handler interrupt latency p99"
+kind = "irq_latency"
+thread = "handler"
+intr = "2"
+metric = "p99"
+max_us = 500
+on = "hardware"
