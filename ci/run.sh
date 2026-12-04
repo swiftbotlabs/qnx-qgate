@@ -1,7 +1,7 @@
 #!/bin/bash
 # qgate's CI, run locally with one command:   ci/run.sh [LOG]      (default LOG: ci/last-run.log)
 #
-# Hosted CI (GitHub Actions) is switched off for this repository, so this script is the CI: it needs only
+# Hosted CI is off for this account (no GitHub Actions), so this script is the CI: it needs only
 # Python 3.11+, gzip, git and `file`. No QNX SDP needed: it gates the committed real QNX 8.0 captures.
 # Every gate is listed in the log with its exit code; the run fails if any gate fails or checks nothing.
 set -uo pipefail
@@ -17,7 +17,7 @@ dirty=$(git status --porcelain --untracked-files=no 2>/dev/null | grep -v ' ci/l
   echo "date:    $(date -u +%FT%TZ)"
   echo "commit:  $commit$([ "$dirty" -gt 0 ] && echo " (+$dirty uncommitted changes)")"
   echo "host:    $(uname -sm), $(python3 --version 2>&1)"
-  echo "hosted CI: off (GitHub Actions disabled for this repository); this log is the CI record"
+  echo "hosted CI: off for this account; this log is the CI record (reproduce: git checkout <commit>; ci/run.sh)"
   echo
 } > "$log"
 

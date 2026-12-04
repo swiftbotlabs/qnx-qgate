@@ -207,20 +207,32 @@ there under `qemu-user`.
 
 ## CI
 
-**Hosted CI is off for this repository** (GitHub Actions disabled), so there is no public Actions run to point to. The CI
-is one local command, and the full log of its last run is committed:
+**Hosted CI is off for this account** (GitHub Actions is not used here), so there is no hosted run to link and no
+workflow file in the repository. The full gate runs with one local command:
 
 ```
-ci/run.sh          # writes ci/last-run.log
+ci/run.sh          # exit 0 = PASS; writes ci/last-run.log
 ```
 
-It runs the unit and real-capture tests, gates the README's two captures and every capture in `tests/real/MANIFEST`
-through the CLI, runs six positive controls (it breaks each check in a copy of the code and requires its tests to
-fail), checks that the re-trace table above is the one `bench/verdicts.py` wrote, and checks that nothing from the QNX
-SDP, no binary and no secret is in the tree. [`ci/last-run.log`](ci/last-run.log) records the date, the commit and every
-gate's exit code. `.github/workflows/ci.yml` only runs when started by hand, as a template for forks; its on-target job
-is for your own self-hosted runner with your own SDP install (the SDP and its licence credentials never belong on
-shared CI machines).
+Its last full log is committed at [`ci/last-run.log`](ci/last-run.log). The log's `commit:` line is the hash of the
+commit it tested (the log itself is committed right after it), with the date, host and every gate's exit code, and it
+ends with `RESULT: PASS (N gates)`.
+
+What it runs: the unit and real-capture tests, the README's two captures and every capture in `tests/real/MANIFEST`
+through the CLI, six positive controls (it breaks each check in a copy of the code and requires its tests to fail), a
+check that the re-trace table above is the one `bench/verdicts.py` wrote, and a check that nothing from the QNX SDP, no
+binary and no secret is in the tree. It needs only Python 3.11+, gzip, git and `file`; no QNX SDP, no QEMU, no network.
+
+To reproduce it as a judge:
+
+```
+git clone https://github.com/swiftbotlabs/qnx-qgate && cd qnx-qgate
+git checkout <hash from the commit: line of ci/last-run.log>
+ci/run.sh /tmp/my-run.log; echo "exit $?"      # expect exit 0 and the same gate list as ci/last-run.log
+```
+
+Re-running the captures themselves (not only gating the committed ones) needs your own QNX SDP 8.0 install: see
+"Reproduce" under [What it catches](#what-it-catches) (`bench/retrace_all.sh`, one command per step).
 
 ## Layout
 
