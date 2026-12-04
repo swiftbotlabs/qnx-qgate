@@ -282,6 +282,7 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
     state: dict[tuple[int, int], tuple[str, int]] = {}
     prio: dict[tuple[int, int], int] = {}
     served_by: dict[tuple[int, int], tuple[int, int]] = {}
+    by_rcvid: dict[tuple[int, int], tuple[int, int]] = {}
     woke_by: dict[tuple[int, int], tuple[tuple[int, int], int]] = {}  # thread -> (who made it READY, when)
     grace = int(WAKER_GRACE_US * trace.cycles_per_sec / 1_000_000)
     vprio = victim.prio
@@ -324,8 +325,20 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
                 cl = (int(e.params["info->pid"], 0), int(e.params["info->tid"], 0))
             except (KeyError, ValueError):
                 cl = None
-            if srv and cl:
+            if srv and cl and cl[0] > 0:
                 served_by[cl] = srv
+            continue
+        if e.cls == "COMM" and e.name in ("SND_MESSAGE", "REC_MESSAGE"):
+            # MsgReceive() with info == NULL logs info->pid 0: pair the message by (server pid, rcvid) instead
+            cur = running.get(e.cpu)
+            try:
+                key = (int(e.params["pid"], 0), int(e.params["rcvid"], 0))
+            except (KeyError, ValueError):
+                continue
+            if cur and e.name == "SND_MESSAGE":
+                by_rcvid[key] = cur
+            elif cur and key in by_rcvid:
+                served_by[by_rcvid.pop(key)] = cur
             continue
         if e.cls != "THREAD" or not e.name.startswith("TH"):
             continue
@@ -396,4 +409,196 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
         for w, dur in zip(who, durs):
             ran[w] = ran.get(w, 0.0) + dur
         out["ran_instead_us"] = {k: round(v, 1) for k, v in sorted(ran.items(), key=lambda kv: -kv[1])[:5]}
+    return out, windows
+
+
+# ---------------------------------------------------------------------------------------------
+# Send/Reply deadlocks: a set of threads that wait only on each other through MsgSend().
+#
+# On QNX a client that calls MsgSend() is SEND-blocked until a server thread receives the message, then
+# REPLY-blocked until the server replies. If server A sends to server B while B sends to A (or a longer ring),
+# every thread in the ring waits forever, and nothing in the kernel breaks it.
+#
+# send_reply_deadlock() rebuilds the wait-for graph from the trace alone, for every process at once:
+#   REPLY edge  client -> the thread that received its message (KER_EXIT MSG_RECEIVEV info->pid/tid) and any
+#               other thread of that server seen receiving on the same channel (any of them could reply)
+#   SEND edge   client -> the threads that receive on the channel it sent to (MSG_SENDV coid, mapped to the
+#               server's pid/chid through CONNECT_ATTACH); if that channel was never seen, every thread of the
+#               server process (COMM SND_MESSAGE names it)
+# A thread is deadlocked when it is SEND- or REPLY-blocked and every thread it waits for is deadlocked too (the
+# largest such set: a fixpoint). Only threads blocked in SEND/REPLY can be in it, so a server that is waiting in
+# MsgReceive() (it will reply later) never makes its clients look deadlocked. No configuration is needed.
+# ---------------------------------------------------------------------------------------------
+
+def _hexint(v: str) -> int:
+    return int(v.split("(")[0], 0)
+
+
+def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0.0) -> tuple[dict, list[tuple[float, float]]]:
+    running: dict[int, tuple[int, int]] = {}
+    state: dict[tuple[int, int], str] = {}
+    threads_of: dict[int, set[tuple[int, int]]] = {}
+    coid_map: dict[tuple[int, int], tuple[int, int]] = {}      # (client pid, coid) -> (server pid, chid)
+    pending_attach: dict[tuple[int, int], tuple[int, int]] = {}  # thread -> (server pid, chid) of its ConnectAttach
+    receivers: dict[tuple[int, int], set[tuple[int, int]]] = {}  # (server pid, chid) -> threads seen receiving on it
+    recv_chid: dict[tuple[int, int], int] = {}                 # thread -> chid of its current MsgReceive
+    send_coid: dict[tuple[int, int], int] = {}                 # thread -> coid of its current MsgSend
+    send_pid: dict[tuple[int, int], int] = {}                  # thread -> server pid (COMM SND_MESSAGE)
+    served_by: dict[tuple[int, int], tuple[int, int]] = {}
+    served_chan: dict[tuple[int, int], tuple[int, int]] = {}
+    by_rcvid: dict[tuple[int, int], tuple[int, int]] = {}      # (server pid, rcvid) -> client, from COMM events
+    blocked: set[tuple[int, int]] = set()
+    windows: list[tuple[float, float]] = []
+    cycles: list[str] = []
+    open_at: float | None = None
+    open_set: frozenset = frozenset()
+    open_desc = ""
+    pname = trace.proc_names
+
+    def label(pt: tuple[int, int]) -> str:
+        return f"{pname.get(pt[0], '?')}[{pt[0]}]/t{pt[1]}"
+
+    def succ(pt: tuple[int, int]) -> set[tuple[int, int]]:
+        st = state.get(pt)
+        if st == "REPLY":
+            out = set()
+            if pt in served_by:
+                out.add(served_by[pt])
+            ch = served_chan.get(pt)
+            if ch:
+                out |= receivers.get(ch, set())
+            return out
+        if st == "SEND":
+            ch = coid_map.get((pt[0], send_coid.get(pt, -1)))
+            if ch and receivers.get(ch):
+                return set(receivers[ch])
+            spid = ch[0] if ch else send_pid.get(pt)
+            if spid is None:
+                return set()
+            return set(threads_of.get(spid, set()))
+        return set()
+
+    def deadlocked() -> frozenset:
+        cand = {pt for pt in blocked if succ(pt)}
+        changed = True
+        while changed:
+            changed = False
+            for pt in list(cand):
+                if not succ(pt) <= cand:
+                    cand.discard(pt)
+                    changed = True
+        if proc is not None:
+            keep = {pt for pt in cand if pname.get(pt[0]) == proc}
+            if not keep:
+                return frozenset()
+        return frozenset(cand)
+
+    def describe(s: frozenset) -> str:
+        start = min(s)
+        path, node = [start], start
+        for _ in range(len(s) + 1):
+            nxt = sorted(succ(node) & s)
+            if not nxt:
+                break
+            node = nxt[0]
+            if node in path:
+                path = path[path.index(node):] + [node]
+                break
+            path.append(node)
+        return " ".join(f"{label(a)} -{state.get(a, '?')}->" for a in path[:-1]) + f" {label(path[-1])}"
+
+    for e in trace.events:
+        t = trace.us(e.cycles - trace.t0)
+        cls = e.cls
+        if cls == "KER_CALL" or cls == "KER_EXIT":
+            pt = _running_pt(e, running)
+            if not pt:
+                continue
+            nm = e.name
+            try:
+                if cls == "KER_CALL":
+                    if nm.startswith("CONNECT_ATTACH") and "pid" in e.params:
+                        spid = _hexint(e.params["pid"]) or pt[0]
+                        pending_attach[pt] = (spid, _hexint(e.params.get("chid", "-1")))
+                    elif nm.startswith("MSG_SENDV") or nm.startswith("MSG_SENDVNC"):
+                        if "coid" in e.params:
+                            send_coid[pt] = _hexint(e.params["coid"])
+                    elif nm.startswith("MSG_RECEIVEV") and "chid" in e.params:
+                        recv_chid[pt] = _hexint(e.params["chid"])
+                        receivers.setdefault((pt[0], recv_chid[pt]), set()).add(pt)
+                else:
+                    if nm.startswith("CONNECT_ATTACH") and pt in pending_attach and "coid" in e.params:
+                        coid_map[(pt[0], _hexint(e.params["coid"]))] = pending_attach.pop(pt)
+                    elif nm.startswith("MSG_RECEIVEV") and _hexint(e.params.get("info->pid", "0")) > 0:
+                        cl = (_hexint(e.params["info->pid"]), _hexint(e.params["info->tid"]))
+                        served_by[cl] = pt
+                        if pt in recv_chid:
+                            served_chan[cl] = (pt[0], recv_chid[pt])
+            except (KeyError, ValueError):
+                pass
+            continue
+        if cls == "COMM":
+            if e.name in ("SND_MESSAGE", "REC_MESSAGE") and "pid" in e.params and "rcvid" in e.params:
+                pt = running.get(e.cpu)
+                if pt:
+                    try:
+                        key = (_hexint(e.params["pid"]), _hexint(e.params["rcvid"]))
+                    except ValueError:
+                        continue
+                    if e.name == "SND_MESSAGE":      # the running thread sends; the message gets rcvid in pid
+                        send_pid[pt] = key[0]
+                        by_rcvid[key] = pt
+                    elif key in by_rcvid:            # the running thread received it: it owes the reply
+                        cl = by_rcvid.pop(key)
+                        served_by[cl] = pt
+                        if pt in recv_chid:
+                            served_chan[cl] = (pt[0], recv_chid[pt])
+            continue
+        if cls != "THREAD" or not e.name.startswith("TH"):
+            continue
+        pt = e.pid_tid()
+        if not pt:
+            continue
+        st = e.name[2:]
+        threads_of.setdefault(pt[0], set()).add(pt)
+        if st == "DEAD":
+            threads_of[pt[0]].discard(pt)
+        state[pt] = st
+        if st == "RUNNING":
+            running[e.cpu] = pt
+        elif running.get(e.cpu) == pt:
+            running.pop(e.cpu, None)
+        changed = False
+        if st in ("SEND", "REPLY"):
+            blocked.add(pt)       # also SEND -> REPLY: the thread now waits on a different thread
+            changed = True
+        elif pt in blocked:
+            blocked.discard(pt)
+            changed = True
+        if not changed:
+            continue
+        if open_at is not None and pt in open_set and st not in ("SEND", "REPLY"):
+            windows.append((open_at, t))
+            cycles.append(open_desc)
+            open_at, open_set = None, frozenset()
+        if open_at is None and st in ("SEND", "REPLY"):
+            s = deadlocked()
+            if s:
+                open_at, open_set, open_desc = t, s, describe(s)
+    end_t = trace.us(trace.events[-1].cycles - trace.t0) if trace.events else 0.0
+    still = open_at is not None
+    if still:
+        windows.append((open_at, end_t))
+        cycles.append(open_desc)
+    keep = [(w, c) for w, c in zip(windows, cycles) if w[1] - w[0] >= min_us]
+    windows = [w for w, _ in keep]
+    durs = [b - a for a, b in windows]
+    out: dict = {"deadlocks": len(windows), "total_us": round(sum(durs), 3),
+                 "send_edges_mapped": len(coid_map), "reply_edges": len(served_by)}
+    if windows:
+        i = max(range(len(durs)), key=durs.__getitem__)
+        out["longest_us"] = round(durs[i], 3)
+        out["cycle"] = keep[i][1]
+        out["first_at_us"] = round(windows[0][0], 1)
+        out["still_deadlocked_at_end"] = still and keep[-1][0][1] == end_t
     return out, windows

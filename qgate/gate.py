@@ -121,6 +121,17 @@ def run_checks(trace: Trace, cfg: dict, baseline: dict | None = None,
                 _judge(c, spec, baseline, "max_total_us")
                 if d.get("longest_chain"):
                     c.message += f"; {d['windows']} window(s), longest {d['longest_us']:g} us: {d['longest_chain']}"
+            elif kind == "deadlock":
+                d, wins = A.send_reply_deadlock(trace, spec.get("proc"), float(spec.get("min_us", 0)))
+                c.detail = d
+                spans[name] = wins
+                c.value = d["total_us"]
+                spec = {"max_total_us": 0, **spec}
+                _judge(c, spec, baseline, "max_total_us")
+                if d.get("cycle"):
+                    c.message += (f"; {d['deadlocks']} deadlock(s) from {d['first_at_us']:.1f} us"
+                                  f"{' (still deadlocked at end of trace)' if d.get('still_deadlocked_at_end') else ''}"
+                                  f": {d['cycle']}")
             else:
                 c.status, c.message = "error", f"unknown check kind {kind!r}"
         except KeyError as ex:

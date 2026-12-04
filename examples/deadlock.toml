@@ -1,0 +1,8 @@
+title = "Send/Reply deadlock gate (whole system, no thread config)"
+
+# Fails when any set of threads waits only on each other through MsgSend() (SEND- or REPLY-blocked in a ring).
+# No thread names needed: the wait-for graph is rebuilt from the kernel trace for every process.
+[[check]]
+name = "no Send/Reply deadlock"
+kind = "deadlock"
+max_total_us = 0

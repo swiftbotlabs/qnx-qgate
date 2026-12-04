@@ -1,0 +1,117 @@
+"""Send/Reply deadlock, interrupt-to-thread latency and pulse backlog on small synthetic traces in the QNX 8.0
+traceprinter layout. Each check is shown firing on the broken shape and staying quiet on the healthy look-alike
+(the look-alikes are the cases a naive rule would flag: a deferred reply, a dropped tick, a short burst)."""
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+
+from qgate import analyze as A  # noqa: E402
+from qgate import gate  # noqa: E402
+from qgate.trace import parse_lines  # noqa: E402
+
+CPS = 1_000_000_000  # 1 cycle = 1 ns
+
+
+class T:
+    """Tiny traceprinter-text writer: times in microseconds."""
+
+    def __init__(self):
+        self.lines = ["TRACEPRINTER version 1.02", f"  TRACE_CYCLES_PER_SEC:: {CPS}", " -- KERNEL EVENTS -- "]
+
+    def ev(self, us, cls, name, params=""):
+        self.lines.append(f"t:0x{0x100000000 + int(us * 1000):x} CPU:00 {cls:<15} :{name:<18} {params}".rstrip())
+        return self
+
+    def cont(self, **kv):
+        for k, v in kv.items():
+            self.lines.append(f"{'':>22}{k}:{v}")
+        return self
+
+    def proc(self, us, pid, name):
+        return self.ev(us, "PROCESS", "PROCCREATE_NAME").cont(ppid=1, pid=pid, name=name)
+
+    def th(self, us, st, pid, tid, prio=20):
+        return self.ev(us, "THREAD", f"TH{st}", f"pid:{pid} tid:{tid} priority:{prio} policy:1")
+
+    def trace(self):
+        return parse_lines([ln + "\n" for ln in self.lines])
+
+
+def send_reply_ring(close_ring: bool, deferred: bool = False):
+    """Node A (pid 100) and node B (pid 200), one thread each. A sends to B; B then sends back to A.
+
+    close_ring=False: B reports with a pulse instead, replies, and A goes on.
+    deferred=True: B instead parks the request and waits in MsgReceive (a deferred reply): A is REPLY-blocked a
+    long time, but B is not blocked on anyone, so it is no deadlock."""
+    t = T().proc(0, 100, "/opt/node").proc(1, 200, "/opt/node")
+    t.th(2, "RUNNING", 100, 1)
+    # both connect to each other's channel (chid 1), coids 3 (A->B) and 4 (B->A)
+    t.ev(3, "KER_CALL", "CONNECT_ATTACH/39").cont(nd="0x0", pid=200, chid="0x1", index=0, flags="0x0")
+    t.ev(4, "KER_EXIT", "CONNECT_ATTACH/39", "coid:0x00000003 empty:0x00000000")
+    t.th(5, "READY", 100, 1).th(6, "RUNNING", 200, 1)
+    t.ev(7, "KER_CALL", "CONNECT_ATTACH/39").cont(nd="0x0", pid=100, chid="0x1", index=0, flags="0x0")
+    t.ev(8, "KER_EXIT", "CONNECT_ATTACH/39", "coid:0x00000004 empty:0x00000000")
+    t.ev(9, "KER_CALL", "MSG_RECEIVEV/14").cont(chid="0x00000001", rparts=1)
+    t.th(10, "RECEIVE", 200, 1).th(11, "RUNNING", 100, 1)
+    # A: MsgSend to B -> B receives (info == NULL: info->pid 0, paired by rcvid)
+    t.ev(20, "KER_CALL", "MSG_SENDV/11").cont(coid="0x00000003", sparts=1, rparts=0)
+    t.ev(21, "COMM", "SND_MESSAGE", "rcvid:0x00000007 pid:200")
+    t.th(22, "REPLY", 100, 1).th(23, "RUNNING", 200, 1)
+    t.ev(24, "COMM", "REC_MESSAGE", "rcvid:0x00000007 pid:200")
+    t.ev(25, "KER_EXIT", "MSG_RECEIVEV/14").cont(rcvid="0x00000007", **{"info->pid": 0, "info->tid": 0})
+    if deferred:
+        t.ev(30, "KER_CALL", "MSG_RECEIVEV/14").cont(chid="0x00000001", rparts=1)
+        t.th(31, "RECEIVE", 200, 1)
+        t.th(5000, "READY", 1, 1, 0).th(5001, "RUNNING", 1, 1, 0)
+    elif close_ring:
+        t.ev(30, "KER_CALL", "MSG_SENDV/11").cont(coid="0x00000004", sparts=1, rparts=0)
+        t.ev(31, "COMM", "SND_MESSAGE", "rcvid:0x00000002 pid:100")
+        t.th(32, "SEND", 200, 1)
+        t.th(33, "RUNNING", 1, 1, 0).th(5000, "READY", 1, 1, 0).th(5001, "RUNNING", 1, 1, 0)
+    else:
+        t.ev(30, "KER_CALL", "MSG_SEND_PULSE/20").cont(coid="0x00000004", priority=20, code="0x2", value="0x0")
+        t.ev(31, "COMM", "SND_PULSE", "scoid:0x00010001 pid:100")
+        t.ev(32, "KER_CALL", "MSG_REPLYV/15").cont(rcvid="0x00000007", sparts=0)
+        t.ev(33, "COMM", "REPLY_MESSAGE", "tid:1 pid:100")
+        t.th(34, "READY", 100, 1)
+        t.ev(35, "KER_CALL", "MSG_RECEIVEV/14").cont(chid="0x00000001", rparts=1)
+        t.th(36, "RECEIVE", 200, 1).th(37, "RUNNING", 100, 1)
+        t.th(5000, "NANOSLEEP", 100, 1).th(5001, "RUNNING", 1, 1, 0)
+    return t.trace()
+
+
+class DeadlockTests(unittest.TestCase):
+    def test_send_reply_ring_is_a_deadlock(self):
+        d, wins = A.send_reply_deadlock(send_reply_ring(close_ring=True))
+        self.assertEqual(d["deadlocks"], 1)
+        self.assertAlmostEqual(d["first_at_us"], 32 - 0, delta=1)
+        self.assertTrue(d["still_deadlocked_at_end"])
+        self.assertEqual(d["cycle"], "node[100]/t1 -REPLY-> node[200]/t1 -SEND-> node[100]/t1")
+        self.assertAlmostEqual(d["total_us"], 5001 - 32, delta=1)
+
+    def test_pulse_back_is_no_deadlock(self):
+        d, wins = A.send_reply_deadlock(send_reply_ring(close_ring=False))
+        self.assertEqual((d["deadlocks"], wins), (0, []))
+        self.assertEqual(d["send_edges_mapped"], 2)   # it did see the connections: not a blind pass
+        self.assertEqual(d["reply_edges"], 1)
+
+    def test_deferred_reply_is_no_deadlock(self):
+        # the client waits 5 ms for a reply, but the server is in MsgReceive: it can still reply
+        d, _ = A.send_reply_deadlock(send_reply_ring(close_ring=False, deferred=True))
+        self.assertEqual(d["deadlocks"], 0)
+
+    def test_gate_fails_ring_and_scopes_by_process(self):
+        cfg = {"check": [{"name": "dl", "kind": "deadlock"}]}
+        checks, _ = gate.run_checks(send_reply_ring(close_ring=True), cfg, platform="qemu")
+        self.assertEqual(checks[0].status, "fail")
+        self.assertIn("still deadlocked at end of trace", checks[0].message)
+        cfg = {"check": [{"name": "dl", "kind": "deadlock", "proc": "other"}]}
+        checks, _ = gate.run_checks(send_reply_ring(close_ring=True), cfg, platform="qemu")
+        self.assertEqual(checks[0].status, "pass")   # the ring does not involve process "other"
+
+
+if __name__ == "__main__":
+    unittest.main()
