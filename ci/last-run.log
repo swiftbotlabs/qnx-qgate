@@ -1,11 +1,11 @@
 qgate local CI
-date:    2026-12-04T07:54:26Z
-commit:  c1a1951
+date:    2026-12-04T08:16:10Z
+commit:  ad1f0dd
 host:    Linux aarch64, Python 3.14.4
-hosted CI: off (GitHub Actions disabled for this repository); this log is the CI record
+hosted CI: off for this account; this log is the CI record (reproduce: git checkout <commit>; ci/run.sh)
 
-PASS unit + real-capture tests (python -m unittest)                 rc=0 want=0  14.4s
-       Ran 45 tests in 14.334s
+PASS unit + real-capture tests (python -m unittest)                 rc=0 want=0  14.6s
+       Ran 45 tests in 14.515s
        OK
 PASS README check: rtdemo --no-pi capture fails the gate            rc=1 want=1   0.3s
        INFO  ctrl wake-up latency p99: [qemu: reported only] 74.971 us (baseline 79.8733)
@@ -57,19 +57,19 @@ PASS positive control: deadlock fixpoint disabled -> tests fail     rc=1 want=1 
        Ran 12 tests in 0.003s
        FAILED (failures=2)
 PASS positive control: missed-interrupt count disabled -> tests fail rc=1 want=1   0.1s
-       Ran 12 tests in 0.002s
+       Ran 12 tests in 0.003s
        FAILED (failures=1)
 PASS positive control: pulse depth never grows -> tests fail        rc=1 want=1   0.1s
-       Ran 12 tests in 0.003s
+       Ran 12 tests in 0.004s
        FAILED (failures=3)
 PASS positive control: chain check ignores REPLY edges -> tests fail rc=1 want=1   0.1s
-       Ran 9 tests in 0.075s
+       Ran 9 tests in 0.079s
        FAILED (failures=2)
-PASS positive control: inversion check sees no intruders -> tests fail rc=1 want=1  10.4s
-       Ran 10 tests in 10.323s
+PASS positive control: inversion check sees no intruders -> tests fail rc=1 want=1  11.6s
+       Ran 10 tests in 11.571s
        FAILED (failures=3)
 PASS positive control: absent victim passes again -> tests fail     rc=1 want=1   0.1s
-       Ran 12 tests in 0.002s
+       Ran 12 tests in 0.003s
        FAILED (failures=1)
 PASS re-trace results: every broken build caught, no false alarm, README table = bench/RESULTS.md rc=0 want=0   0.0s
        | 120 re-traced runs, 6 bug classes, table matches README
