@@ -1,0 +1,21 @@
+title = "qfaults pulse: producer -> consumer pulses"
+
+[[thread]]
+label = "consumer"
+proc = "qfaults"
+tid = 2
+
+[[check]]
+name = "consumer pulse backlog"
+kind = "pulse_backlog"
+receiver = "consumer"
+metric = "max_depth"
+max_depth = 8
+
+[[check]]
+name = "consumer pulse age p99"
+kind = "pulse_backlog"
+receiver = "consumer"
+metric = "p99"
+max_us = 2000
+on = "hardware"

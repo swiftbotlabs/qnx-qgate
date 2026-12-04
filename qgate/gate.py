@@ -158,6 +158,34 @@ def run_checks(trace: Trace, cfg: dict, baseline: dict | None = None,
                     c.message += (f" ({d['wakeups']} interrupt wake-ups, {d['overruns']} overruns"
                                   + (f", {d['missed']} missed while the handler was busy or READY, {d['absent']} absent while it waited"
                                      if "missed" in d else "") + ")")
+            elif kind == "pulse_backlog":
+                sel = th.get(spec.get("receiver", ""))
+                pids = set()
+                if sel is not None:
+                    pt = sel.resolve(trace)
+                    if pt:
+                        pids.add(pt[0])
+                elif "proc" in spec:
+                    pids = {p for p, nm in trace.proc_names.items() if nm == spec["proc"]}
+                else:
+                    raise KeyError("receiver")
+                d, sp = A.pulse_backlog(trace, pids)
+                c.detail = d
+                spans[name] = sp
+                metric = spec.get("metric", "max_depth")
+                if d["sent"] == 0:
+                    c.value = None
+                elif metric == "max_depth":
+                    c.unit = "pulses"
+                    c.value = float(d["max_depth"])
+                    _judge(c, spec, baseline, "max_depth")
+                else:
+                    c.value = d.get("age_us", {}).get(metric)
+                    _judge(c, spec, baseline, "max_us")
+                if c.value is None:
+                    _judge(c, spec, baseline, "max_us")
+                else:
+                    c.message += f" ({d['sent']} sent, {d['received']} received, {d['final_depth']} queued at end)"
             else:
                 c.status, c.message = "error", f"unknown check kind {kind!r}"
         except KeyError as ex:

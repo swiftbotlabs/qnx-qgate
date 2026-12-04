@@ -700,3 +700,57 @@ def irq_latency(trace: Trace, sel: ThreadSel, intr: str | None = None, window_us
         out["missed"] = missed
         out["absent"] = absent
     return out, spans
+
+
+# ---------------------------------------------------------------------------------------------
+# Pulse backlog: pulses sent to a process faster than it receives them.
+#
+# Pulses are QNX's non-blocking notifications (timers, interrupts, other threads). The sender never waits, so a
+# receiver that cannot keep up builds a queue in the kernel that grows without bound, and every queued pulse is
+# handled later and later. The kernel trace logs each pulse sent (COMM SND_PULSE / SND_PULSE_EXE, with the
+# receiving pid) and each pulse received (COMM REC_PULSE): the backlog is the running difference, per receiving
+# process. Age is the time a pulse waited, matching sends and receives in order.
+# ---------------------------------------------------------------------------------------------
+
+def pulse_backlog(trace: Trace, pids: set[int]) -> tuple[dict, list[tuple[float, float]]]:
+    from collections import deque
+    q: deque[int] = deque()
+    depth = max_depth = sent = received = dropped = 0
+    ages: list[float] = []
+    spans: list[tuple[float, float]] = []
+    over_at: int | None = None
+    for e in trace.events:
+        if e.cls != "COMM" or not e.name.startswith(("SND_PULSE", "REC_PULSE")):
+            continue
+        try:
+            pid = _hexint(e.params.get("pid", "-1"))
+        except ValueError:
+            continue
+        if pid not in pids:
+            continue
+        if e.name in ("SND_PULSE", "SND_PULSE_EXE"):
+            sent += 1
+            q.append(e.cycles)
+            depth += 1
+            if depth > max_depth:
+                max_depth = depth
+            if depth > 1 and over_at is None:
+                over_at = e.cycles
+        elif e.name.startswith("SND_PULSE"):   # SND_PULSE_DIS and friends: discarded by the kernel
+            dropped += 1
+        elif e.name == "REC_PULSE":
+            received += 1
+            if q:
+                ages.append(trace.us(e.cycles - q.popleft()))
+                depth -= 1
+            if depth <= 1 and over_at is not None:
+                spans.append((trace.us(over_at - trace.t0), trace.us(e.cycles - trace.t0)))
+                over_at = None
+    if over_at is not None and trace.events:
+        spans.append((trace.us(over_at - trace.t0), trace.us(trace.events[-1].cycles - trace.t0)))
+    out: dict = {"sent": sent, "received": received, "dropped": dropped, "max_depth": max_depth,
+                 "final_depth": depth}
+    s = Stats.of(ages)
+    if s:
+        out["age_us"] = s.as_dict()
+    return out, spans

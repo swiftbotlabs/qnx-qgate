@@ -162,5 +162,49 @@ class IrqTests(unittest.TestCase):
         self.assertEqual(checks[0].status, "error")   # interrupt 7 never woke it: nothing checked is no pass
 
 
+def pulse_trace(work_us: float, n: int = 20, period_us: float = 100):
+    t = T().proc(0, 400, "/opt/app")
+    t.ev(1, "COMM", "SND_PULSE", "scoid:0x00010001 pid:999")   # another process's pulses: ignored
+    busy = 0.0
+    pending: list[float] = []
+    for i in range(n):
+        s = 10 + i * period_us
+        while pending and busy <= s:
+            t.ev(busy, "COMM", "REC_PULSE", "scoid:0x00010001 pid:400")
+            pending.pop(0)
+            busy += work_us
+        t.ev(s, "COMM", "SND_PULSE", "scoid:0x00010001 pid:400")
+        pending.append(s)
+        if busy < s:
+            busy = s
+    end = 10 + n * period_us
+    while pending and busy <= end:   # whatever the consumer gets to before the trace ends
+        t.ev(busy, "COMM", "REC_PULSE", "scoid:0x00010001 pid:400")
+        pending.pop(0)
+        busy += work_us
+    t.th(end, "RUNNING", 1, 1, 0)
+    return t.trace()
+
+
+class PulseTests(unittest.TestCase):
+    def test_slow_consumer_builds_a_backlog(self):
+        d, spans = A.pulse_backlog(pulse_trace(work_us=150), {400})
+        self.assertEqual(d["sent"], 20)
+        self.assertGreaterEqual(d["max_depth"], 7)
+        self.assertGreater(d["final_depth"], 5)
+        self.assertTrue(spans)
+
+    def test_fast_consumer_stays_at_one(self):
+        d, spans = A.pulse_backlog(pulse_trace(work_us=50), {400})
+        self.assertEqual((d["sent"], d["max_depth"], d["final_depth"]), (20, 1, 0))
+        self.assertEqual(spans, [])
+
+    def test_gate_receiver_without_pulses_is_an_error(self):
+        cfg = {"thread": [{"label": "c", "proc": "nobody", "tid": 2}],
+               "check": [{"name": "p", "kind": "pulse_backlog", "receiver": "c", "max_depth": 8}]}
+        checks, _ = gate.run_checks(pulse_trace(work_us=50), cfg, platform="qemu")
+        self.assertEqual(checks[0].status, "error")
+
+
 if __name__ == "__main__":
     unittest.main()
