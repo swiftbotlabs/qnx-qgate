@@ -1,0 +1,11 @@
+# Unmodified third-party workload, no planted bug: rt-tests pmqtest (two pairs of threads at priority 80 and 79
+# passing POSIX message queue messages; on QNX 8.0 these are kernel message queues) next to rt-tests hackbench
+# (20 threads at the default priority 10 exchanging data through pipes, served by QNX's stock `pipe` resource
+# manager). Both are built from the rt-tests 2.11 release unmodified (third_party/rt-tests/build.sh).
+# Run 5 times under plain QEMU TCG and 5 times under QEMU -icount (--icount shift=0,sleep=off,align=off).
+# Gate: examples/pmqtest-hackbench.toml.
+pmqhb-01 | hackbench -p -T -g 2 -f 5 -l 200 + pmqtest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+pmqhb-02 | hackbench -p -T -g 2 -f 5 -l 200 + pmqtest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+pmqhb-03 | hackbench -p -T -g 2 -f 5 -l 200 + pmqtest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+pmqhb-04 | hackbench -p -T -g 2 -f 5 -l 200 + pmqtest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+pmqhb-05 | hackbench -p -T -g 2 -f 5 -l 200 + pmqtest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q

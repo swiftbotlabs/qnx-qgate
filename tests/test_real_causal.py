@@ -2,7 +2,7 @@
 tests/real/thirdparty/ (captured with scripts/retrace.py from bench/scenarios/, QEMU x86_64, one CPU).
 
 tests/real/MANIFEST lists each capture with its config, --platform and the exit code the gate must give
-(1 for a broken build, 0 for a fixed one). The full set of 120 re-traced runs is summarised in
+(1 for a broken build, 0 for a fixed one or a clean workload, 2 when the trace cannot be judged). The full set of 120 re-traced runs is summarised in
 bench/retrace-results.json; these are one broken and one fixed capture per check, kept small.
 A missing capture fails, never skips.
 """
@@ -91,6 +91,33 @@ class RealCausalTests(unittest.TestCase):
         # cyclictest itself printed Max: 24 us (good) and Max: 2953 us (bad) for these two runs
         self.assertLess(g.value, 24)
         self.assertAlmostEqual(b.value, 2953, delta=100)
+
+
+class UnmodifiedWorkload(unittest.TestCase):
+    """rt-tests pmqtest + hackbench, unmodified, no planted bug (bench/scenarios/pmqtest-hackbench.txt).
+
+    hackbench's 20 threads read and write pipes through QNX's `pipe` resource manager: most of their thousands of
+    REPLY-blocked waits are deferred replies (every pipe thread back in MsgReceive while the reader still waits).
+    A rule that counts a server waiting in MsgReceive as stuck reports a deadlock here; qgate must not."""
+
+    CFG = os.path.join(ROOT, "examples", "pmqtest-hackbench.toml")
+
+    def test_whole_system_deadlock_check_examines_the_workload_and_stays_quiet(self):
+        t = parse_file(cap("thirdparty", "pmqhb-tcg-01"))
+        self.assertIn("hackbench", t.proc_names.values())
+        self.assertIn("pmqtest", t.proc_names.values())
+        d, wins = A.send_reply_deadlock(t)
+        self.assertEqual((d["deadlocks"], wins), (0, []))
+        self.assertGreater(d["messages"], 10000)       # the check walked the real traffic, it did not see nothing
+        rc, v = verdict(cap("thirdparty", "pmqhb-tcg-01"), self.CFG, "qemu")
+        self.assertEqual(rc, 0)
+        self.assertEqual(v["no Send/Reply deadlock"].status, "pass")
+        self.assertEqual(v["pmqtest receiver #0 wake-up latency p99"].status, "info")   # wall-clock under plain QEMU
+
+    def test_trace_that_missed_the_workload_is_never_a_pass(self):
+        rc, v = verdict(cap("thirdparty", "pmqhb-icount-04"), self.CFG, "qemu-icount")
+        self.assertEqual(rc, 2)
+        self.assertEqual(v["pmqtest receiver #0 wake-up latency p99"].status, "error")
 
 
 if __name__ == "__main__":

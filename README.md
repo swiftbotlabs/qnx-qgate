@@ -43,13 +43,33 @@ compiles for QNX 8.0 with a small glue layer. Two of its programs:
   measures 7.6 to 9.5 µs and passes all 10. (With `-i 500`, cyclictest's own Max reaches 653 µs while the interrupt
   to thread part stays under 10 µs: cyclictest measures from the requested wake-up time, qgate from the interrupt.)
 
+**On an unmodified workload, with no planted bug.** rt-tests `pmqtest` (two pairs of threads at priority 80 and 79
+passing POSIX message-queue messages) next to rt-tests `hackbench` (20 threads at priority 10 moving data through pipes,
+served by QNX's own `pipe` resource manager), both built from the release unchanged, run 10 times: 5 under plain QEMU and
+5 under `-icount` ([`bench/workload-pmqtest-hackbench.md`](bench/workload-pmqtest-hackbench.md), config
+[`examples/pmqtest-hackbench.toml`](examples/pmqtest-hackbench.toml)). What qgate found:
+
+- **No deadlock and no false alarm, after real work.** The whole-system Send/Reply check (no thread names) passed in all
+  9 runs that captured the workload, after pairing 16,055 to 21,596 messages per run. Of hackbench's 15,354 to 20,250
+  waits on the pipe server per run, 8,980 to 19,679 were deferred replies: at some point during the wait every pipe
+  thread was back in `MsgReceive`. A rule that treats a server waiting in `MsgReceive` as stuck reports a deadlock on
+  this capture; `ci/run.sh` breaks qgate that way on purpose and requires the capture's test to fail.
+- **pmqtest's wake-up latency p99**: 2.83 to 3.83 µs in virtual time under `-icount` (enforced, limit 1,000 µs: PASS);
+  28 to 162 µs under plain QEMU, where it is reported, not enforced.
+- **One run it refused to judge.** In one `-icount` run the 2-second trace window closed before the programs started (the
+  trace holds only the shell's `sleep`). With no pmqtest thread in the trace qgate answered exit 2, never a pass. That
+  capture is a committed test too.
+- **A limit we found.** On QNX 8.0 these queues are kernel message queues (`MSG_QUEUE_SEND`/`MSG_QUEUE_RECEIVE`, thread
+  state `MQ_RECEIVE`; the `mqueue` server only shows up at `mq_open`). The trace does not say which queue a thread waits
+  on, so the chain check does not yet follow a wait on a queue to its writer.
+
 In the rtdemo set, 5 of the 10 broken builds route the mutex through a server: the mutex-only check sees 0 µs in all
 5, and the chain check catches them (1,593 to 5,180 µs).
 
 Reproduce (QNX SDP 8.0 sourced; rt-tests tarball from kernel.org):
 
 ```
-third_party/rt-tests/build.sh rt-tests-2.11.tar.xz out          # pi_stress (good + no-PI), cyclictest, qfaults, rtdemo
+third_party/rt-tests/build.sh rt-tests-2.11.tar.xz out          # pi_stress (good + no-PI), cyclictest, pmqtest, hackbench, qfaults, rtdemo
 bench/retrace_all.sh rt out/bin out/pi-good out/pi-bad          # 120 traced runs, one QEMU boot per scenario file
 python3 bench/verdicts.py rt --json bench/retrace-results.json --md bench/RESULTS.md   # exit 0 only if all hold
 ```
@@ -108,10 +128,10 @@ priority-30 thread ran, that inversion happened, however fast the emulated CPU w
 
 ## Evidence: real QNX 8.0 captures, committed
 
-`tests/real/` holds 30 unmodified `traceprinter` captures on QNX 8.0 (QEMU x86_64, one CPU, `tracelogger -w`), gzip'd:
+`tests/real/` holds 32 unmodified `traceprinter` captures on QNX 8.0 (QEMU x86_64, one CPU, `tracelogger -w`), gzip'd:
 20 of [`demo/rtdemo.c`](demo/rtdemo.c) (below), and in `faults/` and `thirdparty/` one broken and one fixed run for each
-newer check and for rt-tests ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
-`python3 -m unittest discover -s tests` runs 45 tests by default, 14 of them on real captures; a missing capture fails the
+newer check and for rt-tests, and two runs of the unmodified pmqtest + hackbench workload ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
+`python3 -m unittest discover -s tests` runs 48 tests by default, 16 of them on real captures; a missing capture fails the
 run. The rtdemo captures:
 
 | capture (`tests/real/`) | rtdemo | gate | what failed |
@@ -249,9 +269,10 @@ commit it tested (the log itself is committed right after it), with the date, ho
 ends with `RESULT: PASS (N gates)`.
 
 What it runs: the unit and real-capture tests, the README's two captures and every capture in `tests/real/MANIFEST`
-through the CLI, six positive controls (it breaks each check in a copy of the code and requires its tests to fail), a
+through the CLI, nine positive controls (eight break a check in a copy of the code and require its tests to fail; one
+hides `file` and requires the publish check to refuse to run), a
 check that the re-trace table above is the one `bench/verdicts.py` wrote, and a check that nothing from the QNX SDP, no
-binary and no secret is in the tree. It needs only Python 3.11+, gzip, git and `file`; no QNX SDP, no QEMU, no network.
+binary and no secret is in the tree or can reach the container image. It needs only Python 3.11+, gzip, git and `file`; no QNX SDP, no QEMU, no network.
 
 To reproduce it as a judge:
 

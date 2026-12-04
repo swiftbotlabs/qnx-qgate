@@ -1,0 +1,404 @@
+{
+ "config": "examples/pmqtest-hackbench.toml",
+ "client": "hackbench",
+ "server": "pipe",
+ "runs": [
+  {
+   "run": "pmqhb-01",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "procs_in_trace": [
+    "hackbench",
+    "pmqtest"
+   ],
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "pmqtest receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 34.674522859020655
+    },
+    "pmqtest receiver #2 wake-up latency p99": {
+     "status": "info",
+     "value": 111.36037193397989
+    }
+   },
+   "deadlock_check": {
+    "deadlocks": 0,
+    "messages": 17086,
+    "reply_edges": 46,
+    "send_edges_mapped": 56
+   },
+   "hackbench": {
+    "reply_waits": 16122,
+    "deferred_replies": 8980,
+    "wait_total_ms": 1709.4,
+    "longest_wait_ms": 10.17
+   },
+   "program_exit": "0",
+   "program_own_max_us": [
+    539,
+    39
+   ]
+  },
+  {
+   "run": "pmqhb-02",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "procs_in_trace": [
+    "hackbench",
+    "pmqtest"
+   ],
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "pmqtest receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 54.0962966533322
+    },
+    "pmqtest receiver #2 wake-up latency p99": {
+     "status": "info",
+     "value": 101.85803629788988
+    }
+   },
+   "deadlock_check": {
+    "deadlocks": 0,
+    "messages": 17030,
+    "reply_edges": 35,
+    "send_edges_mapped": 56
+   },
+   "hackbench": {
+    "reply_waits": 16325,
+    "deferred_replies": 14289,
+    "wait_total_ms": 680.1,
+    "longest_wait_ms": 9.42
+   },
+   "program_exit": "0",
+   "program_own_max_us": [
+    82,
+    32
+   ]
+  },
+  {
+   "run": "pmqhb-03",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "procs_in_trace": [
+    "hackbench",
+    "pmqtest"
+   ],
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "pmqtest receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 28.17292479222223
+    },
+    "pmqtest receiver #2 wake-up latency p99": {
+     "status": "info",
+     "value": 103.7755076046672
+    }
+   },
+   "deadlock_check": {
+    "deadlocks": 0,
+    "messages": 17599,
+    "reply_edges": 41,
+    "send_edges_mapped": 56
+   },
+   "hackbench": {
+    "reply_waits": 16871,
+    "deferred_replies": 14767,
+    "wait_total_ms": 658.9,
+    "longest_wait_ms": 9.32
+   },
+   "program_exit": "0",
+   "program_own_max_us": [
+    82,
+    55
+   ]
+  },
+  {
+   "run": "pmqhb-04",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "procs_in_trace": [
+    "hackbench",
+    "pmqtest"
+   ],
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "pmqtest receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 60.348833501879426
+    },
+    "pmqtest receiver #2 wake-up latency p99": {
+     "status": "info",
+     "value": 162.24787987988296
+    }
+   },
+   "deadlock_check": {
+    "deadlocks": 0,
+    "messages": 16055,
+    "reply_edges": 42,
+    "send_edges_mapped": 56
+   },
+   "hackbench": {
+    "reply_waits": 15354,
+    "deferred_replies": 13249,
+    "wait_total_ms": 710.6,
+    "longest_wait_ms": 12.56
+   },
+   "program_exit": "0",
+   "program_own_max_us": [
+    112,
+    55
+   ]
+  },
+  {
+   "run": "pmqhb-05",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "procs_in_trace": [
+    "hackbench",
+    "pmqtest"
+   ],
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "pmqtest receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 40.50995718543635
+    },
+    "pmqtest receiver #2 wake-up latency p99": {
+     "status": "info",
+     "value": 95.10737701284025
+    }
+   },
+   "deadlock_check": {
+    "deadlocks": 0,
+    "messages": 17605,
+    "reply_edges": 35,
+    "send_edges_mapped": 56
+   },
+   "hackbench": {
+    "reply_waits": 16889,
+    "deferred_replies": 14810,
+    "wait_total_ms": 665.9,
+    "longest_wait_ms": 6.3
+   },
+   "program_exit": "0",
+   "program_own_max_us": [
+    120,
+    136
+   ]
+  },
+  {
+   "run": "pmqhb-01",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "procs_in_trace": [
+    "hackbench",
+    "pmqtest"
+   ],
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "pmqtest receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.0250003025000303
+    },
+    "pmqtest receiver #2 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.8310002831000283
+    }
+   },
+   "deadlock_check": {
+    "deadlocks": 0,
+    "messages": 21024,
+    "reply_edges": 40,
+    "send_edges_mapped": 56
+   },
+   "hackbench": {
+    "reply_waits": 20250,
+    "deferred_replies": 19656,
+    "wait_total_ms": 135.1,
+    "longest_wait_ms": 1.32
+   },
+   "program_exit": "0",
+   "program_own_max_us": [
+    5,
+    5
+   ]
+  },
+  {
+   "run": "pmqhb-02",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "procs_in_trace": [
+    "hackbench",
+    "pmqtest"
+   ],
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "pmqtest receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.0250003025000303
+    },
+    "pmqtest receiver #2 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.0250003025000303
+    }
+   },
+   "deadlock_check": {
+    "deadlocks": 0,
+    "messages": 21046,
+    "reply_edges": 37,
+    "send_edges_mapped": 56
+   },
+   "hackbench": {
+    "reply_waits": 20250,
+    "deferred_replies": 19668,
+    "wait_total_ms": 132.1,
+    "longest_wait_ms": 1.19
+   },
+   "program_exit": "0",
+   "program_own_max_us": [
+    5,
+    5
+   ]
+  },
+  {
+   "run": "pmqhb-03",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "procs_in_trace": [
+    "hackbench",
+    "pmqtest"
+   ],
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "pmqtest receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.829000382900038
+    },
+    "pmqtest receiver #2 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.829000382900038
+    }
+   },
+   "deadlock_check": {
+    "deadlocks": 0,
+    "messages": 21596,
+    "reply_edges": 38,
+    "send_edges_mapped": 56
+   },
+   "hackbench": {
+    "reply_waits": 20250,
+    "deferred_replies": 19679,
+    "wait_total_ms": 128.3,
+    "longest_wait_ms": 1.19
+   },
+   "program_exit": "0",
+   "program_own_max_us": [
+    9,
+    5
+   ]
+  },
+  {
+   "run": "pmqhb-04",
+   "platform": "qemu-icount",
+   "gate_exit": 2,
+   "procs_in_trace": [],
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "pmqtest receiver #0 wake-up latency p99": {
+     "status": "error",
+     "value": null
+    },
+    "pmqtest receiver #2 wake-up latency p99": {
+     "status": "error",
+     "value": null
+    }
+   },
+   "deadlock_check": {
+    "deadlocks": 0,
+    "messages": 479,
+    "reply_edges": 11,
+    "send_edges_mapped": 11
+   },
+   "hackbench": {
+    "reply_waits": 0,
+    "deferred_replies": 0,
+    "wait_total_ms": 0.0,
+    "longest_wait_ms": 0.0
+   },
+   "program_exit": "0",
+   "program_own_max_us": [
+    3,
+    3
+   ]
+  },
+  {
+   "run": "pmqhb-05",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "procs_in_trace": [
+    "hackbench",
+    "pmqtest"
+   ],
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "pmqtest receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.0250003025000303
+    },
+    "pmqtest receiver #2 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.8380002838000284
+    }
+   },
+   "deadlock_check": {
+    "deadlocks": 0,
+    "messages": 21042,
+    "reply_edges": 36,
+    "send_edges_mapped": 56
+   },
+   "hackbench": {
+    "reply_waits": 20250,
+    "deferred_replies": 19662,
+    "wait_total_ms": 131.8,
+    "longest_wait_ms": 1.21
+   },
+   "program_exit": "0",
+   "program_own_max_us": [
+    5,
+    5
+   ]
+  }
+ ]
+}

@@ -4,6 +4,15 @@
 - Drop-in CI: `Dockerfile` (`python:3.11-slim` + `git` + `file`) runs `ci/run.sh` on the committed captures and is a
   ready `qgate` for your own traces; `.dockerignore` and a build-time guard keep QNX SDP output out of the image.
   A five-line "use qgate in your CI" shell snippet in the README and the codelab.
+- An unmodified third-party workload, no planted bug: rt-tests `pmqtest` + `hackbench` (`build.sh` builds both),
+  10 re-traced runs (`bench/scenarios/pmqtest-hackbench.txt`, summary by `bench/workload.py` in
+  `bench/workload-pmqtest-hackbench.{md,json}`), two captures in `tests/real/thirdparty/` with tests, and a CI positive
+  control: counting a server waiting in `MsgReceive` as stuck must fail the capture's test.
+- `deadlock` check: a trace with no Send/Reply traffic at all is an error (exit 2), not a pass; a pass now says how many
+  messages and clients it examined.
+- `scripts/qnx_serial.py`: QEMU is stopped on any exit, error or SIGTERM (a crash used to leave the guest running); a
+  damaged fetch fails with rc 6 instead of a traceback, and the fetch markers no longer appear in the shell's echo of the
+  command. `scripts/retrace.py --log` keeps the console session.
 - Fix: `scripts/check_publishable.sh` passed every binary when `file` was not installed (as in `python:*-slim`); it
   now refuses to run without `file`, `zcat` or `stat`. `ci/run.sh` has a positive control for it (23 gates).
 

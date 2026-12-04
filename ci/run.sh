@@ -81,6 +81,12 @@ gate "positive control: inversion check sees no intruders -> tests fail" 1 \
   mutate qgate/analyze.py "        inv = blocked and any(r in intruders for r in running.values())" "        inv = False" tests.test_real
 gate "positive control: absent victim passes again -> tests fail" 1 \
   mutate qgate/analyze.py '        raise KeyError(f"victim thread {victim.label!r} not in trace")   # fail closed: an absent victim is no pass' "        pass" tests.test_causal
+gate "positive control: server waiting in MsgReceive counted as stuck -> real hackbench capture fails" 1 \
+  mutate qgate/analyze.py "                if not succ(pt) <= cand:" \
+  '                if not succ(pt) <= cand | {q for q, s in state.items() if s == "RECEIVE"}:' \
+  tests.test_real_causal.UnmodifiedWorkload
+gate "positive control: deadlock check that examined nothing passes -> tests fail" 1 \
+  mutate qgate/gate.py 'c.value = d["total_us"] if examined else None' 'c.value = d["total_us"]' tests.test_causal
 
 # 5. the re-trace table in the README is the one bench/verdicts.py wrote
 table_matches() {

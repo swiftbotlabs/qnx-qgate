@@ -11,3 +11,7 @@ tests/real/thirdparty/pistress-bad-01.txt.gz      examples/pi_stress.toml    qem
 tests/real/thirdparty/pistress-good-01.txt.gz     examples/pi_stress.toml    qemu         0
 tests/real/thirdparty/cyclictest-bad-01.txt.gz    examples/cyclictest.toml   qemu-icount  1
 tests/real/thirdparty/cyclictest-good-01.txt.gz   examples/cyclictest.toml   qemu-icount  0
+# unmodified workload, no planted bug: rt-tests pmqtest + hackbench (bench/scenarios/pmqtest-hackbench.txt). icount-04 is
+# the one run of ten whose 2 s trace window closed before the programs started: the gate must say exit 2, never pass
+tests/real/thirdparty/pmqhb-tcg-01.txt.gz         examples/pmqtest-hackbench.toml qemu        0
+tests/real/thirdparty/pmqhb-icount-04.txt.gz      examples/pmqtest-hackbench.toml qemu-icount 2
