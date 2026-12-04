@@ -1,19 +1,19 @@
 qgate local CI
-date:    2026-12-04T08:16:10Z
-commit:  ad1f0dd
+date:    2026-12-04T08:35:35Z
+commit:  76f46c4
 host:    Linux aarch64, Python 3.14.4
 hosted CI: off for this account; this log is the CI record (reproduce: git checkout <commit>; ci/run.sh)
 
-PASS unit + real-capture tests (python -m unittest)                 rc=0 want=0  14.6s
-       Ran 45 tests in 14.515s
+PASS unit + real-capture tests (python -m unittest)                 rc=0 want=0  14.2s
+       Ran 45 tests in 14.169s
        OK
-PASS README check: rtdemo --no-pi capture fails the gate            rc=1 want=1   0.3s
+PASS README check: rtdemo --no-pi capture fails the gate            rc=1 want=1   0.4s
        INFO  ctrl wake-up latency p99: [qemu: reported only] 74.971 us (baseline 79.8733)
        INFO  ctrl deadline misses (500 us): [qemu: reported only] 16 misses > limit 0 misses
        FAIL  ctrl priority inversion: 391.78 us > limit 0 us
        FAIL  ctrl blocking chain inversion: 10727.1 us > limit 0 us; 182 window(s), longest 766.094 us: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran
        PASS  client MsgSend round trip p50: 53.8718 us (baseline 82.9254)
-PASS README check: rtdemo good capture passes the gate              rc=0 want=0   0.3s
+PASS README check: rtdemo good capture passes the gate              rc=0 want=0   0.4s
        INFO  ctrl wake-up latency p99: [qemu: reported only] 66.9249 us (baseline 79.8733)
        INFO  ctrl deadline misses (500 us): [qemu: reported only] 54 misses > limit 0 misses
        PASS  ctrl priority inversion: 0 us
@@ -21,7 +21,7 @@ PASS README check: rtdemo good capture passes the gate              rc=0 want=0 
        PASS  client MsgSend round trip p50: 59.5024 us (baseline 82.9254)
 PASS capture deadlock-broken-09 (examples/deadlock.toml)            rc=1 want=1   0.2s
        FAIL  no Send/Reply deadlock: 908407 us > limit 0 us; 1 deadlock(s) from 1092620.2 us (still deadlocked at end of trace): qfaults[938003]/t1 -REPLY-> qfaults[938005]/t1 -REPLY-> qfaults[938006]/t1 -REPLY-> qfaults[938007]/t1 -REPLY-> qfaults[938008]/t1 -REPLY-> qfaults[938009]/t1 -SEND-> qfaults[938003]/t1
-PASS capture deadlock-fixed-09 (examples/deadlock.toml)             rc=0 want=0   0.7s
+PASS capture deadlock-fixed-09 (examples/deadlock.toml)             rc=0 want=0   0.8s
        PASS  no Send/Reply deadlock: 0 us
 PASS capture irq-broken-04 (examples/irq.toml)                      rc=1 want=1   0.1s
        FAIL  handler missed interrupts: 395 missed > limit 0 missed (402 interrupt wake-ups, 0 overruns, 395 missed while the handler was busy or READY, 178 absent while it waited)
@@ -60,20 +60,23 @@ PASS positive control: missed-interrupt count disabled -> tests fail rc=1 want=1
        Ran 12 tests in 0.003s
        FAILED (failures=1)
 PASS positive control: pulse depth never grows -> tests fail        rc=1 want=1   0.1s
-       Ran 12 tests in 0.004s
+       Ran 12 tests in 0.003s
        FAILED (failures=3)
-PASS positive control: chain check ignores REPLY edges -> tests fail rc=1 want=1   0.1s
-       Ran 9 tests in 0.079s
+PASS positive control: chain check ignores REPLY edges -> tests fail rc=1 want=1   0.2s
+       Ran 9 tests in 0.115s
        FAILED (failures=2)
-PASS positive control: inversion check sees no intruders -> tests fail rc=1 want=1  11.6s
-       Ran 10 tests in 11.571s
+PASS positive control: inversion check sees no intruders -> tests fail rc=1 want=1  11.3s
+       Ran 10 tests in 11.232s
        FAILED (failures=3)
 PASS positive control: absent victim passes again -> tests fail     rc=1 want=1   0.1s
        Ran 12 tests in 0.003s
        FAILED (failures=1)
 PASS re-trace results: every broken build caught, no false alarm, README table = bench/RESULTS.md rc=0 want=0   0.0s
        | 120 re-traced runs, 6 bug classes, table matches README
-PASS publishable (no SDP files, binaries or secrets)                rc=0 want=0   0.6s
-       publishable: OK (98 files)
+PASS publishable (no SDP files, binaries or secrets)                rc=0 want=0   0.5s
+       publishable: OK (100 files)
+PASS positive control: publish check without `file` refuses to run  rc=1 want=1   0.0s
+PASS container: .dockerignore + Dockerfile keep QNX SDP output out of the image rc=0 want=0   0.0s
+       | .dockerignore covers 4 SDP output patterns; Dockerfile guard present
 
-RESULT: PASS (21 gates)
+RESULT: PASS (23 gates)
