@@ -40,7 +40,7 @@ class T:
         return parse_lines([ln + "\n" for ln in self.lines])
 
 
-def send_reply_ring(close_ring: bool, deferred: bool = False):
+def send_reply_ring(close_ring: bool, deferred: bool = False, mixed: bool = False):
     """Node A (pid 100) and node B (pid 200), one thread each. A sends to B; B then sends back to A.
 
     close_ring=False: B reports with a pulse instead, replies, and A goes on.
@@ -62,7 +62,19 @@ def send_reply_ring(close_ring: bool, deferred: bool = False):
     t.th(22, "REPLY", 100, 1).th(23, "RUNNING", 200, 1)
     t.ev(24, "COMM", "REC_MESSAGE", "rcvid:0x00000007 pid:200")
     t.ev(25, "KER_EXIT", "MSG_RECEIVEV/14").cont(rcvid="0x00000007", **{"info->pid": 0, "info->tid": 0})
-    if deferred:
+    if mixed:
+        # B's receiving thread needs a mutex held by B's second thread, which is sending to A: a ring of
+        # A -REPLY-> B/t1 -MUTEX-> B/t2 -SEND-> A (close_ring=False: B/t2 is merely busy, no ring)
+        t.ev(30, "KER_CALL", "SYNC_MUTEX_LOCK/80").cont(sync_p="0x0000004000001000", count=0, owner="0x00120002")
+        t.th(31, "MUTEX", 200, 1).th(32, "RUNNING", 200, 2)
+        if close_ring:
+            t.ev(33, "KER_CALL", "MSG_SENDV/11").cont(coid="0x00000004", sparts=1, rparts=0)
+            t.ev(34, "COMM", "SND_MESSAGE", "rcvid:0x00000003 pid:100")
+            t.th(35, "SEND", 200, 2)
+        else:
+            t.th(35, "NANOSLEEP", 200, 2)
+        t.th(36, "RUNNING", 1, 1, 0).th(5000, "READY", 1, 1, 0).th(5001, "RUNNING", 1, 1, 0)
+    elif deferred:
         t.ev(30, "KER_CALL", "MSG_RECEIVEV/14").cont(chid="0x00000001", rparts=1)
         t.th(31, "RECEIVE", 200, 1)
         t.th(5000, "READY", 1, 1, 0).th(5001, "RUNNING", 1, 1, 0)
@@ -180,6 +192,14 @@ class MutexDeadlock(unittest.TestCase):
     def test_owner_word_that_does_not_decode_turns_mutex_edges_off(self):
         d, _ = A.send_reply_deadlock(mutex_trace("mismatch"))
         self.assertEqual((d["deadlocks"], d["owner_word_mismatches"], d["mutex_edges_used"]), (0, 1, False))
+
+    def test_ring_of_messages_and_a_mutex_is_a_deadlock(self):
+        d, _ = A.send_reply_deadlock(send_reply_ring(close_ring=True, mixed=True))
+        self.assertEqual(d["deadlocks"], 1)
+        for edge in ("-REPLY->", "-MUTEX->", "-SEND->"):
+            self.assertIn(edge, d["cycle"])
+        d, _ = A.send_reply_deadlock(send_reply_ring(close_ring=False, mixed=True))
+        self.assertEqual(d["deadlocks"], 0)
 
     def test_gate_reports_the_mutex_ring(self):
         checks, _ = gate.run_checks(mutex_trace("abba"), {"check": [{"name": "dl", "kind": "deadlock"}]},
