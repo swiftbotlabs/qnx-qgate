@@ -175,6 +175,8 @@ def inversion(trace: Trace, victim: ThreadSel, others: list[ThreadSel]) -> tuple
     if victim.prio is None:
         raise ValueError("inversion: the victim needs a prio")
     vpt = victim.resolve(trace)
+    if vpt is None:
+        raise KeyError(f"victim thread {victim.label!r} not in trace")   # fail closed: an absent victim is no pass
     intruders = set()
     for o in others:
         pt = o.resolve(trace)

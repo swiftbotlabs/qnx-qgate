@@ -206,5 +206,13 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(checks[0].status, "error")
 
 
+class FailClosedTests(unittest.TestCase):
+    def test_inversion_with_absent_victim_is_an_error_not_a_pass(self):
+        cfg = {"thread": [{"label": "v", "proc": "nobody", "tid": 2, "prio": 50}],
+               "check": [{"name": "inv", "kind": "inversion", "victim": "v", "max_total_us": 0}]}
+        checks, _ = gate.run_checks(pulse_trace(work_us=50), cfg, platform="qemu")
+        self.assertEqual(checks[0].status, "error")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,37 @@
+title = "rt-tests pi_stress on QNX 8.0 (1 inversion group)"
+
+# pi_stress creates, per group: low (tid 2, prio 1), med (tid 3, prio 2), high (tid 4, prio 3); admin = main (prio 4).
+[[thread]]
+label = "low"
+proc = "pi_stress"
+tid = 2
+prio = 1
+holder = true
+
+[[thread]]
+label = "med"
+proc = "pi_stress"
+tid = 3
+prio = 2
+
+[[thread]]
+label = "high"
+proc = "pi_stress"
+tid = 4
+prio = 3
+
+[[check]]
+name = "high priority inversion"
+kind = "inversion"
+victim = "high"
+max_total_us = 0
+
+[[check]]
+name = "high blocking chain inversion"
+kind = "blocking_chain"
+victim = "high"
+max_total_us = 0
+
+[[check]]
+name = "no Send/Reply deadlock"
+kind = "deadlock"
