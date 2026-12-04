@@ -1,0 +1,115 @@
+#!/bin/bash
+# qgate's CI, run locally with one command:   ci/run.sh [LOG]      (default LOG: ci/last-run.log)
+#
+# Hosted CI (GitHub Actions) is switched off for this repository, so this script is the CI: it needs only
+# Python 3.11+, gzip, git and `file`. No QNX SDP needed: it gates the committed real QNX 8.0 captures.
+# Every gate is listed in the log with its exit code; the run fails if any gate fails or checks nothing.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+log=${1:-ci/last-run.log}
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/qgate-ci.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+fails=0 gates=0
+commit=$(git rev-parse --short HEAD 2>/dev/null || echo none)
+dirty=$(git status --porcelain --untracked-files=no 2>/dev/null | grep -v ' ci/last-run.log$' | wc -l)
+{
+  echo "qgate local CI"
+  echo "date:    $(date -u +%FT%TZ)"
+  echo "commit:  $commit$([ "$dirty" -gt 0 ] && echo " (+$dirty uncommitted changes)")"
+  echo "host:    $(uname -sm), $(python3 --version 2>&1)"
+  echo "hosted CI: off (GitHub Actions disabled for this repository); this log is the CI record"
+  echo
+} > "$log"
+
+gate() {  # gate NAME EXPECTED_RC CMD...   (EXPECTED_RC: 0, or 1 for a gate that must fail the build)
+  local name=$1 want=$2; shift 2
+  local t0 rc
+  t0=$(date +%s.%N)
+  "$@" > "$tmp/out" 2>&1
+  rc=$?
+  gates=$((gates + 1))
+  local verdict=PASS
+  [ "$rc" -eq "$want" ] || { verdict=FAIL; fails=$((fails + 1)); }
+  printf '%-4s %-62s rc=%s want=%s %5.1fs\n' "$verdict" "$name" "$rc" "$want" \
+    "$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{print b-a}')" >> "$log"
+  grep -E '^(Ran |OK|FAILED|FAIL |PASS |ERROR|INFO |publishable|BLOCKED|\| )' "$tmp/out" | sed 's/^/       /' | head -12 >> "$log"
+}
+
+# 1. unit + real-capture tests (fail if zero tests ran)
+tests_run() {
+  python3 -m unittest discover -s tests 2>&1 | tee "$tmp/ut"
+  grep -qE '^Ran [1-9][0-9]* tests' "$tmp/ut" && tail -1 "$tmp/ut" | grep -q '^OK'
+}
+gate "unit + real-capture tests (python -m unittest)" 0 tests_run
+
+# 2. the README's two-minute check on real captures: broken build fails, good build passes
+gate "README check: rtdemo --no-pi capture fails the gate" 1 \
+  python3 -m qgate.cli check tests/real/tcg/nopi.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu
+gate "README check: rtdemo good capture passes the gate" 0 \
+  python3 -m qgate.cli check tests/real/tcg/good-1.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu
+
+# 3. every committed capture of the new checks and of third-party code, through the CLI, against its manifest
+while read -r f cfg plat want; do
+  case "$f" in ''|\#*) continue;; esac
+  gate "capture $(basename "$f" .txt.gz) ($cfg)" "$want" python3 -m qgate.cli check "$f" -c "$cfg" --platform "$plat"
+done < tests/real/MANIFEST
+
+# 4. positive controls: break each check in a copy of the code; its tests must then FAIL
+mutate() {  # mutate PYFILE OLD NEW TESTMODULE
+  rm -rf "$tmp/m" && mkdir "$tmp/m" && cp -r qgate tests examples "$tmp/m/"
+  python3 - "$tmp/m/$1" "$2" "$3" <<'PY' || return 3
+import sys
+p, old, new = sys.argv[1:]
+s = open(p).read()
+if old not in s:
+    sys.exit("mutation target not found")
+open(p, "w").write(s.replace(old, new, 1))
+PY
+  (cd "$tmp/m" && python3 -m unittest "$4")
+}
+gate "positive control: deadlock fixpoint disabled -> tests fail" 1 \
+  mutate qgate/analyze.py "        return frozenset(cand)" "        return frozenset()" tests.test_causal
+gate "positive control: missed-interrupt count disabled -> tests fail" 1 \
+  mutate qgate/analyze.py "                    missed += 1" "                    absent += 1" tests.test_causal
+gate "positive control: pulse depth never grows -> tests fail" 1 \
+  mutate qgate/analyze.py "            depth += 1" "            depth += 0" tests.test_causal
+gate "positive control: chain check ignores REPLY edges -> tests fail" 1 \
+  mutate qgate/analyze.py "                nxt = served_by.get(node)" "                nxt = None" tests.test_chain
+gate "positive control: inversion check sees no intruders -> tests fail" 1 \
+  mutate qgate/analyze.py "        inv = blocked and any(r in intruders for r in running.values())" "        inv = False" tests.test_real
+gate "positive control: absent victim passes again -> tests fail" 1 \
+  mutate qgate/analyze.py '        raise KeyError(f"victim thread {victim.label!r} not in trace")   # fail closed' "        pass" tests.test_causal
+
+# 5. the re-trace table in the README is the one bench/verdicts.py wrote
+table_matches() {
+  python3 - <<'PY'
+import json, sys
+r = json.load(open("bench/retrace-results.json"))
+if not r["runs"] or r["problems"]:
+    sys.exit(f"results: {len(r['runs'])} runs, problems: {r['problems']}")
+md = open("bench/RESULTS.md").read()
+readme = open("README.md").read()
+rows = [l for l in md.splitlines() if l.startswith("| ") and "broken builds caught" not in l]
+for s in r["summary"]:
+    cell = f"**{s['broken_caught']}/{s['broken_runs']}** | **{s['fixed_flagged']}/{s['fixed_runs']}**"
+    if not any(cell in l and s["bug"] in l for l in rows):
+        sys.exit(f"RESULTS.md does not match results for {s['set']}")
+    if s["broken_caught"] != s["broken_runs"] or s["fixed_flagged"] != 0:
+        sys.exit(f"{s['set']}: {s['broken_caught']}/{s['broken_runs']} caught, {s['fixed_flagged']} false alarms")
+for l in rows:
+    if l not in readme:
+        sys.exit("README table differs from bench/RESULTS.md: " + l[:60])
+print(f"| {len(r['runs'])} re-traced runs, {len(r['summary'])} bug classes, table matches README")
+PY
+}
+gate "re-trace results: every broken build caught, no false alarm, README table = bench/RESULTS.md" 0 table_matches
+
+# 6. nothing from the QNX SDP, no binaries, no secrets in the tree
+gate "publishable (no SDP files, binaries or secrets)" 0 scripts/check_publishable.sh
+
+{
+  echo
+  if [ "$gates" -gt 0 ] && [ "$fails" -eq 0 ]; then echo "RESULT: PASS ($gates gates)"; else echo "RESULT: FAIL ($fails of $gates gates failed)"; fi
+} >> "$log"
+cat "$log"
+[ "$gates" -gt 0 ] && [ "$fails" -eq 0 ]
