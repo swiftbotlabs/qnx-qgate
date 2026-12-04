@@ -63,6 +63,7 @@ def main() -> int:
     ap.add_argument("--image", default=os.path.join(HERE, "..", ".qnx-image-retrace"))
     ap.add_argument("--icount", help="QEMU -icount spec, e.g. shift=0,sleep=off,align=off")
     ap.add_argument("--settle", type=float, default=0)
+    ap.add_argument("--log", help="write the whole serial console session to this file")
     ap.add_argument("--tl-prio", type=int, default=40,
                     help="run tracelogger at this priority (with `on -p`): above the test's CPU loads (<= 30 here), so a "
                          "busy CPU cannot starve it and make the kernel drop trace buffers, and below the threads under "
@@ -94,6 +95,8 @@ def main() -> int:
            "--settle", str(a.settle), "--cmd", f"waitfor /data/opt/{progs[0]} 60", "--cmd", "sleep 8"]
     if a.icount:
         cmd += ["--icount", a.icount]
+    if a.log:
+        cmd += ["--log", a.log]
     for name, prog, args, trace_s in sc:
         on = f"on -p {a.tl_prio} " if a.tl_prio else ""
         # "a ... + b ...": every program but the last runs in the background (e.g. a CPU load next to the test)

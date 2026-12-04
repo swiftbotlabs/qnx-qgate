@@ -5,7 +5,7 @@
 
 Exits after running the commands and powering QEMU off. Prints the console transcript.
 """
-import argparse, os, re, select, subprocess, sys, time
+import argparse, os, re, select, signal, subprocess, sys, time
 
 PROMPT = re.compile(rb"(# |\$ )$")
 
@@ -38,7 +38,17 @@ def main():
         if not re.fullmatch(r"[a-z0-9=,]{1,64}", a.icount):
             sys.exit("qnx_serial: bad --icount value")
         qemu += ["-icount", a.icount]
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))   # so `finally` below also runs on kill/timeout
     p = subprocess.Popen(qemu, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0)
+    try:
+        sys.exit(_session(a, p))
+    finally:   # any exit, error or interrupt: stop the guest so no QEMU is left behind
+        if p.poll() is None:
+            p.kill()
+            p.wait()
+
+
+def _session(a, p) -> int:
     buf = b""
     log = open(a.log, "wb") if a.log else None
     t0 = time.time()
@@ -84,18 +94,23 @@ def main():
                 print(f"\n[qnx_serial] timeout on: {c}", file=sys.stderr); rc = 4; break
         for remote, local in (a.fetch if rc == 0 else []):
             buf = b""
-            send(f"echo QGATE_B64_BEGIN; gzip -c {remote} | base64; echo QGATE_B64_END")
+            # the quotes keep the markers out of the shell's echo of this command line (a wrapped echo could
+            # otherwise put "\nQGATE_B64_BEGIN" on the console before the data does)
+            send(f"echo QGATE_B64_\"\"BEGIN; gzip -c {remote} | base64; echo QGATE_B64_\"\"END")
             if not read_until(re.compile(rb"QGATE_B64_END\r?\n.*(# |\$ )$", re.S), a.timeout):
                 print(f"\n[qnx_serial] fetch timeout: {remote}", file=sys.stderr); rc = 5; break
             m = re.search(rb"\nQGATE_B64_BEGIN\r?\n(.*?)QGATE_B64_END", buf, re.S)
-            import base64, gzip
-            data = gzip.decompress(base64.b64decode(re.sub(rb"[^A-Za-z0-9+/=]", b"", m.group(1))))
+            import base64, binascii, gzip, zlib
+            try:
+                data = gzip.decompress(base64.b64decode(re.sub(rb"[^A-Za-z0-9+/=]", b"", m.group(1)) if m else b""))
+            except (OSError, EOFError, binascii.Error, zlib.error) as ex:   # never write a damaged file
+                print(f"\n[qnx_serial] fetch damaged: {remote}: {ex}", file=sys.stderr); rc = 6; break
             open(local, "wb").write(data)
             print(f"\n[qnx_serial] fetched {remote} -> {local} ({len(data)} bytes)", file=sys.stderr)
     p.stdin.write(b"\x01x"); p.stdin.flush()
     try: p.wait(10)
     except subprocess.TimeoutExpired: p.kill()
-    sys.exit(rc)
+    return rc
 
 if __name__ == "__main__":
     main()
