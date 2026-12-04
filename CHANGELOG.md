@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 (2026-12-04)
+- New causal checks, each with unit tests, real QNX 8.0 captures and a planted positive control in `ci/run.sh`:
+  - `deadlock`: Send/Reply deadlock rings across processes, from the kernel trace alone, no thread config.
+  - `irq_latency`: interrupt -> handler thread latency, overruns, and (for a periodic source) interrupts missed
+    because the handler was still busy or waiting for the CPU.
+  - `pulse_backlog`: a receiver that cannot keep up with its pulses (enforced: share still queued at the end).
+- Third-party code built from source for QNX 8.0: rt-tests `pi_stress` and `cyclictest` (`third_party/rt-tests/`).
+- Fix verified by re-trace: `bench/scenarios/` (120 runs), `bench/retrace_all.sh`, `bench/verdicts.py`,
+  results in `bench/retrace-results.json` and `bench/RESULTS.md`.
+- `scripts/retrace.py`: many builds traced in one QEMU boot; tracelogger at priority 40.
+- `demo/qfaults.c`: planted deadlock, interrupt and pulse faults with fixed versions (HPET as the interrupt source).
+- Fixes: `inversion` failed open (PASS) when the victim was absent from the trace; messages are paired by rcvid when
+  `MsgReceive()` is called without an info struct.
+- `ci/run.sh`: the CI, run locally (hosted CI is off); log in `ci/last-run.log`. Codelab: a Send/Reply deadlock step.
+
 ## 0.2.0 (2026-12-04)
 - New check `blocking_chain`: priority inversion through any chain of `MsgSend` servers and mutex holders, rebuilt
   from the kernel trace alone (servers from `MsgReceive`, holders from `SyncMutexUnlock`, priorities from the trace).

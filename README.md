@@ -5,13 +5,62 @@ control loop starts missing deadlines. **qgate** checks every commit instead. It
 event trace while your scenario runs (in QEMU or on a board), works out from the kernel events who ran, who waited and
 on what, and fails the build when that behaviour regresses.
 
-## Start here: the codelab (29 minutes)
+## What it catches
+
+qgate fails the build on causal facts read from the kernel trace. They hold under plain QEMU as well as on a board,
+so the gate is not flaky in CI:
+
+- **Priority inversion**, on a mutex or hidden behind a chain of `MsgSend()` servers. The chain is rebuilt from
+  `MsgReceive`, `SyncMutexUnlock` and the priorities in the trace.
+- **Send/Reply deadlocks**: any ring of threads `SEND`- or `REPLY`-blocked on each other, across processes, with no
+  thread names configured.
+- **Starved interrupt handlers**: periods of a device interrupt that were lost because the handler thread was still
+  busy or waiting for the CPU (QNX keeps the line masked until `InterruptWait()`), plus interrupt-to-thread latency.
+- **Pulse backlog**: a receiver that cannot keep up with the pulses sent to it.
+
+**Fix verified by re-trace, on QNX 8.0.** For each bug class we built 10 broken and 10 fixed versions, ran each on
+QNX 8.0 under QEMU with the instrumented kernel, and gated every trace. 120 runs; every broken build caught, no fixed
+build flagged ([`bench/RESULTS.md`](bench/RESULTS.md), per-run detail in
+[`bench/retrace-results.json`](bench/retrace-results.json)):
+
+| bug planted | gate check(s) | broken builds caught | fixed builds flagged | platform |
+|---|---|---|---|---|
+| Send/Reply ring (K = 2..6 processes) | `no Send/Reply deadlock` | **10/10** | **0/10** | qemu |
+| interrupt handler below a CPU load | `handler missed interrupts` | **10/10** | **0/10** | qemu |
+| pulse consumer slower than producer | `consumer keeps up with its pulses` | **10/10** | **0/10** | qemu |
+| rt-tests pi_stress, mutex without priority inheritance | `high priority inversion`, `high blocking chain inversion` | **10/10** | **0/10** | qemu |
+| rt-tests cyclictest priority below a CPU load | `timer interrupt -> cyclictest thread, max` | **10/10** | **0/10** | qemu-icount |
+| rtdemo --no-pi, direct and behind a server | `ctrl priority inversion`, `ctrl blocking chain inversion` | **10/10** | **0/10** | qemu |
+
+**On third-party code, built from source.** [rt-tests](third_party/rt-tests/README.md), the Linux real-time test suite,
+compiles for QNX 8.0 with a small glue layer. Two of its programs:
+
+- `pi_stress` with its mutex's priority inheritance removed (a one-line patch) **runs to completion and exits 0 in all
+  10 runs**, reporting every inversion as performed. qgate fails all 10 from the trace: 1,066 to 5,780 µs of
+  inversion, about one window per inversion (`high(3) -MUTEX-> low(1) READY while med(2) ran`). Unpatched, all 10 pass.
+- `cyclictest` at priority 20 next to a priority-30 load: qgate's timer-interrupt-to-thread latency is 2,790 to
+  9,897 µs (virtual time, QEMU `-icount`), against cyclictest's own Max of 2,953 to 10,832 µs. At priority 80 qgate
+  measures 7.6 to 9.5 µs and passes all 10. (With `-i 500`, cyclictest's own Max reaches 653 µs while the interrupt
+  to thread part stays under 10 µs: cyclictest measures from the requested wake-up time, qgate from the interrupt.)
+
+In the rtdemo set, 5 of the 10 broken builds route the mutex through a server: the mutex-only check sees 0 µs in all
+5, and the chain check catches them (1,593 to 5,180 µs).
+
+Reproduce (QNX SDP 8.0 sourced; rt-tests tarball from kernel.org):
+
+```
+third_party/rt-tests/build.sh rt-tests-2.11.tar.xz out          # pi_stress (good + no-PI), cyclictest, qfaults, rtdemo
+bench/retrace_all.sh rt out/bin out/pi-good out/pi-bad          # 120 traced runs, one QEMU boot per scenario file
+python3 bench/verdicts.py rt --json bench/retrace-results.json --md bench/RESULTS.md   # exit 0 only if all hold
+```
+
+## Start here: the codelab (30 minutes)
 
 **[Catch a priority inversion in a QNX 8.0 app with the kernel trace](https://apps.swiftbotlab.workers.dev/qnx-qgate/codelab)**
 (source: [`docs/codelab.md`](docs/codelab.md)). Step by step, you boot QNX 8.0 in QEMU (no board, no KVM), plant a
 priority-inversion regression in a small control-loop app, read it in the kernel trace, watch the gate fail the build
 (`exit 1`), fix it, watch it pass (`exit 0`), and then hide the same bug behind a message-passing server and catch it
-there too.
+there too, and catch a Send/Reply deadlock between six processes.
 
 No SDP yet? See the gate on real QNX 8.0 captures in two minutes (Python 3.11+, no dependencies):
 
@@ -47,6 +96,10 @@ after something went wrong. qgate is the step that runs without anyone looking, 
 | `inversion` | a high-priority thread waits in `THMUTEX` while an unrelated lower-priority thread runs | causal | everywhere, including plain QEMU |
 | `blocking_chain` | the same, through any chain of `MsgSend` servers and mutex holders: the thread at the end of the victim's chain is `READY` while a lower-priority thread outside the chain runs. Holders come from `SyncMutexUnlock`, servers from `MsgReceive`, priorities from the trace itself | causal | everywhere, including plain QEMU |
 | `kernel_call` | a kernel call's duration (e.g. `MsgSend` round trip p50) regresses beyond `regress_pct` + `slack` of the baseline | relative timing | everywhere |
+| `deadlock` | a set of threads `SEND`/`REPLY`-blocked only on each other (a ring across processes). Edges come from `MsgSend` coid -> `ConnectAttach` channel -> the threads receiving on it, and from the thread that received each message; a server waiting in `MsgReceive` (a deferred reply) never counts. No thread config | causal | everywhere |
+| `irq_latency` (`missed`, `overruns`) | a periodic interrupt has periods with no delivery while its handler thread was `READY` or `RUNNING` the whole time around them; or it fires again while the handler is still `READY` | causal | everywhere |
+| `pulse_backlog` (`queued_pct`) | more than a set share of the pulses sent to a receiver is still queued at the end of the trace | causal (counts) | everywhere |
+| `irq_latency` (`p99`, `max`), `pulse_backlog` (`max_depth`, age) | interrupt -> handler running; queue depth and pulse age | wall-clock | on hardware and `-icount`; reported in plain QEMU |
 | `sched_latency`, `periodic` | wake-up latency, release jitter, response time or deadline misses over a limit or the baseline | wall-clock | on hardware, and in QEMU with `-icount`; reported only in plain QEMU |
 
 The split matters. Under plain QEMU, wall-clock numbers swing from run to run, so a gate built on them is either flaky
@@ -55,9 +108,11 @@ priority-30 thread ran, that inversion happened, however fast the emulated CPU w
 
 ## Evidence: real QNX 8.0 captures, committed
 
-`tests/real/` holds 20 unmodified `traceprinter` captures of [`demo/rtdemo.c`](demo/rtdemo.c) on QNX 8.0
-(QEMU x86_64, one CPU, `tracelogger -w`), gzip'd. `python3 -m unittest discover -s tests` runs 29 tests,
-10 of them on these captures, by default; a missing capture fails the run.
+`tests/real/` holds 30 unmodified `traceprinter` captures on QNX 8.0 (QEMU x86_64, one CPU, `tracelogger -w`), gzip'd:
+20 of [`demo/rtdemo.c`](demo/rtdemo.c) (below), and in `faults/` and `thirdparty/` one broken and one fixed run for each
+newer check and for rt-tests ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
+`python3 -m unittest discover -s tests` runs 45 tests by default, 14 of them on real captures; a missing capture fails the
+run. The rtdemo captures:
 
 | capture (`tests/real/`) | rtdemo | gate | what failed |
 |---|---|---|---|
@@ -113,8 +168,8 @@ So qgate has a third platform, `--platform qemu-icount`: wall-clock checks are e
 a baseline captured the same way (`examples/rtdemo-icount-baseline.json`). They catch regressions in the code's own
 timing; they are not real-hardware latencies.
 
-> All numbers in this repository describe this demo app's runs under QEMU emulation. They are not performance
-> measurements of QNX.
+> All numbers in this repository describe runs of our demo apps and of rt-tests under QEMU emulation. They are not
+> performance measurements of QNX.
 
 ## Use
 
@@ -128,8 +183,9 @@ qgate check TRACE -c qgate.toml -b baseline.json --platform qemu --junit junit.x
 its `traceprinter` text output, plain or `.gz`/`.xz`; the kind is detected from the content. `--platform` is
 `hardware` (default), `qemu` or `qemu-icount`.
 
-Config ([`examples/rtdemo.toml`](examples/rtdemo.toml)): threads by process name (or pid) and tid; checks `inversion`,
-`blocking_chain`, `kernel_call`, `sched_latency`, `periodic`; limits `max_*` and/or `regress_pct` + `slack` against the
+Config ([`examples/rtdemo.toml`](examples/rtdemo.toml); also `deadlock.toml`, `irq.toml`, `pulse.toml`,
+`pi_stress.toml`, `cyclictest.toml`): threads by process name (or pid) and tid; checks `inversion`, `blocking_chain`,
+`deadlock`, `irq_latency`, `pulse_backlog`, `kernel_call`, `sched_latency`, `periodic`; limits `max_*` and/or `regress_pct` + `slack` against the
 baseline; `on = "hardware"` for wall-clock checks.
 
 ## Capture on QNX 8.0 in QEMU
@@ -141,6 +197,7 @@ scripts/capture.sh nopi --no-pi
 scripts/capture.sh chain --via-server --no-pi
 QGATE_ICOUNT=shift=0,sleep=off,align=off QGATE_SETTLE=20 scripts/capture.sh good-ic   # deterministic guest clock
 ```
+Many builds in one boot: `scripts/retrace.py SCENARIOS.txt --bin DIR --out DIR` (see `bench/scenarios/`).
 `scripts/qnx_serial.py` drives the QEMU serial console. It needs no network or KVM, so it runs on a plain CI runner or
 a laptop. Files come back over the console (gzip + base64).
 
@@ -150,16 +207,30 @@ there under `qemu-user`.
 
 ## CI
 
-`.github/workflows/ci.yml` runs all tests, the real-trace ones included, on x86_64 and ARM64 runners. The on-target job is
-for your own self-hosted runner with your own QNX SDP install: the SDP and its licence credentials never belong on shared
-CI machines.
+**Hosted CI is off for this repository** (GitHub Actions disabled), so there is no public Actions run to point to. The CI
+is one local command, and the full log of its last run is committed:
+
+```
+ci/run.sh          # writes ci/last-run.log
+```
+
+It runs the unit and real-capture tests, gates the README's two captures and every capture in `tests/real/MANIFEST`
+through the CLI, runs six positive controls (it breaks each check in a copy of the code and requires its tests to
+fail), checks that the re-trace table above is the one `bench/verdicts.py` wrote, and checks that nothing from the QNX
+SDP, no binary and no secret is in the tree. [`ci/last-run.log`](ci/last-run.log) records the date, the commit and every
+gate's exit code. `.github/workflows/ci.yml` only runs when started by hand, as a template for forks; its on-target job
+is for your own self-hosted runner with your own SDP install (the SDP and its licence credentials never belong on
+shared CI machines).
 
 ## Layout
 
-`qgate/` analyser (trace parser, metrics, chains, gate, JUnit + HTML report) · `demo/` rtdemo · `scripts/` capture,
-spread and publish checks · `examples/` configs and baselines · `tests/` unit tests (synthetic traces in the
-`traceprinter` layout) and real-trace tests (`tests/real/`) · `docs/` the codelab (`codelab.md`; `codelab.html` is built
+`qgate/` analyser (trace parser, metrics, chains, deadlocks, interrupts, pulses, gate, JUnit + HTML report) · `demo/`
+rtdemo and qfaults · `third_party/rt-tests/` QNX glue and build script for rt-tests · `bench/` re-trace scenarios,
+runner and results · `ci/` the local CI and its last log · `scripts/` capture, re-trace, spread and publish checks ·
+`examples/` configs and baselines · `tests/` unit tests (synthetic traces in the `traceprinter` layout) and real-trace
+tests (`tests/real/`) · `docs/` the codelab (`codelab.md`; `codelab.html` is built
 by `python3 docs/build.py`) · [`CHANGELOG.md`](CHANGELOG.md).
 
-No QNX software, binaries or images are included in this repository; the traces in `tests/real/` are text output of our
-own demo app. Licence: Apache-2.0.
+No QNX software, binaries or images are included in this repository, and no rt-tests source; the traces in
+`tests/real/` are text output of runs of our demo apps and of rt-tests built from source. Licence: Apache-2.0
+(`third_party/rt-tests/pi_stress-no-pi.patch`: GPL-2.0-or-later, like the file it changes).
