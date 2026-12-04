@@ -112,6 +112,17 @@ class DeadlockTests(unittest.TestCase):
         checks, _ = gate.run_checks(send_reply_ring(close_ring=True), cfg, platform="qemu")
         self.assertEqual(checks[0].status, "pass")   # the ring does not involve process "other"
 
+    def test_gate_deadlock_check_with_nothing_to_examine_is_an_error(self):
+        # a trace with threads but no MsgSend/MsgReceive at all: the check saw nothing, so it must not pass
+        t = T().proc(0, 100, "/opt/idle")
+        t.th(1, "RUNNING", 100, 1).th(2, "NANOSLEEP", 100, 1).th(500, "READY", 100, 1).th(501, "RUNNING", 100, 1)
+        checks, _ = gate.run_checks(t.trace(), {"check": [{"name": "dl", "kind": "deadlock"}]}, platform="qemu")
+        self.assertEqual(checks[0].status, "error")
+        checks, _ = gate.run_checks(send_reply_ring(close_ring=False), {"check": [{"name": "dl", "kind": "deadlock"}]},
+                                    platform="qemu")
+        self.assertEqual(checks[0].status, "pass")
+        self.assertIn("messages paired", checks[0].message)
+
 
 def irq_trace(starve_ms: float):
     """Handler (pid 300 tid 2) on intr 2, period 1000 us, 10 periods. Between 3 ms and 3 ms + starve_ms the

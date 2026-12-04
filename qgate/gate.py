@@ -125,9 +125,14 @@ def run_checks(trace: Trace, cfg: dict, baseline: dict | None = None,
                 d, wins = A.send_reply_deadlock(trace, spec.get("proc"), float(spec.get("min_us", 0)))
                 c.detail = d
                 spans[name] = wins
-                c.value = d["total_us"]
+                # no message and no Send/Reply edge seen: nothing was checked, which is never a pass
+                examined = d["messages"] + d["reply_edges"] + d["send_edges_mapped"]
+                c.value = d["total_us"] if examined else None
                 spec = {"max_total_us": 0, **spec}
                 _judge(c, spec, baseline, "max_total_us")
+                if examined and not d.get("cycle"):
+                    c.message += (f" ({d['messages']} messages paired, {d['reply_edges']} clients and "
+                                  f"{d['send_edges_mapped']} connections in the wait-for graph)")
                 if d.get("cycle"):
                     c.message += (f"; {d['deadlocks']} deadlock(s) from {d['first_at_us']:.1f} us"
                                   f"{' (still deadlocked at end of trace)' if d.get('still_deadlocked_at_end') else ''}"
