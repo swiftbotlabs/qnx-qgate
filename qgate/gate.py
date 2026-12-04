@@ -179,6 +179,10 @@ def run_checks(trace: Trace, cfg: dict, baseline: dict | None = None,
                     c.unit = "pulses"
                     c.value = float(d["max_depth"])
                     _judge(c, spec, baseline, "max_depth")
+                elif metric == "queued_pct":
+                    c.unit = "%"
+                    c.value = float(d["queued_pct"])
+                    _judge(c, spec, baseline, "max_pct")
                 else:
                     c.value = d.get("age_us", {}).get(metric)
                     _judge(c, spec, baseline, "max_us")

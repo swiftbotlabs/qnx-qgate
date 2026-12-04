@@ -5,12 +5,24 @@ label = "consumer"
 proc = "qfaults"
 tid = 2
 
+# The receiver keeps up: at the end of the trace, at most 5% of all pulses sent are still queued.
+# A receiver slower than its producer never drains its queue, so this share grows with the rate mismatch; short
+# bursts (a preempted consumer catching up) leave it near 0. Counted from kernel events, enforced everywhere.
 [[check]]
-name = "consumer pulse backlog"
+name = "consumer keeps up with its pulses"
+kind = "pulse_backlog"
+receiver = "consumer"
+metric = "queued_pct"
+max_pct = 5
+
+# Queue depth and pulse age depend on timing: enforced on hardware and under QEMU -icount, reported under plain QEMU.
+[[check]]
+name = "consumer pulse backlog (max depth)"
 kind = "pulse_backlog"
 receiver = "consumer"
 metric = "max_depth"
 max_depth = 8
+on = "hardware"
 
 [[check]]
 name = "consumer pulse age p99"

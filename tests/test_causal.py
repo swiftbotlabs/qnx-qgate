@@ -192,12 +192,21 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(d["sent"], 20)
         self.assertGreaterEqual(d["max_depth"], 7)
         self.assertGreater(d["final_depth"], 5)
+        self.assertGreater(d["queued_pct"], 25)
         self.assertTrue(spans)
 
     def test_fast_consumer_stays_at_one(self):
         d, spans = A.pulse_backlog(pulse_trace(work_us=50), {400})
-        self.assertEqual((d["sent"], d["max_depth"], d["final_depth"]), (20, 1, 0))
+        self.assertEqual((d["sent"], d["max_depth"], d["final_depth"], d["queued_pct"]), (20, 1, 0, 0.0))
         self.assertEqual(spans, [])
+
+    def test_gate_on_queued_share(self):
+        cfg = {"thread": [{"label": "c", "proc": "app", "tid": 2}],
+               "check": [{"name": "keeps up", "kind": "pulse_backlog", "receiver": "c", "metric": "queued_pct",
+                          "max_pct": 5}]}
+        slow, _ = gate.run_checks(pulse_trace(work_us=150), cfg, platform="qemu")
+        fast, _ = gate.run_checks(pulse_trace(work_us=50), cfg, platform="qemu")
+        self.assertEqual((slow[0].status, fast[0].status), ("fail", "pass"))
 
     def test_gate_receiver_without_pulses_is_an_error(self):
         cfg = {"thread": [{"label": "c", "proc": "nobody", "tid": 2}],

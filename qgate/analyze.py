@@ -711,7 +711,9 @@ def irq_latency(trace: Trace, sel: ThreadSel, intr: str | None = None, window_us
 # receiver that cannot keep up builds a queue in the kernel that grows without bound, and every queued pulse is
 # handled later and later. The kernel trace logs each pulse sent (COMM SND_PULSE / SND_PULSE_EXE, with the
 # receiving pid) and each pulse received (COMM REC_PULSE): the backlog is the running difference, per receiving
-# process. Age is the time a pulse waited, matching sends and receives in order.
+# process. Age is the time a pulse waited, matching sends and receives in order. queued_pct is the share of all
+# pulses sent that are still queued when the trace ends: near 0 for a receiver that keeps up, whatever short
+# bursts it had; it grows with the rate mismatch for one that cannot (the queue never drains).
 # ---------------------------------------------------------------------------------------------
 
 def pulse_backlog(trace: Trace, pids: set[int]) -> tuple[dict, list[tuple[float, float]]]:
@@ -751,7 +753,7 @@ def pulse_backlog(trace: Trace, pids: set[int]) -> tuple[dict, list[tuple[float,
     if over_at is not None and trace.events:
         spans.append((trace.us(over_at - trace.t0), trace.us(trace.events[-1].cycles - trace.t0)))
     out: dict = {"sent": sent, "received": received, "dropped": dropped, "max_depth": max_depth,
-                 "final_depth": depth}
+                 "final_depth": depth, "queued_pct": round(100.0 * depth / sent, 3) if sent else 0.0}
     s = Stats.of(ages)
     if s:
         out["age_us"] = s.as_dict()
