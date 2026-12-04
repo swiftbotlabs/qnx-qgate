@@ -109,6 +109,34 @@ gate "re-trace results: every broken build caught, no false alarm, README table 
 # 6. nothing from the QNX SDP, no binaries, no secrets in the tree
 gate "publishable (no SDP files, binaries or secrets)" 0 scripts/check_publishable.sh
 
+# 7. the container build: same publish rules, and the check refuses to run where `file` is missing (python:*-slim)
+no_file_refused() {  # returns 1 only when check_publishable refuses to run without `file`
+  mkdir -p "$tmp/nofile"
+  for t in bash sh env git zcat gzip stat grep head sed find wc cat dirname; do
+    p=$(command -v "$t") && ln -sf "$p" "$tmp/nofile/$t"
+  done
+  PATH="$tmp/nofile" scripts/check_publishable.sh > "$tmp/nf" 2>&1
+  cat "$tmp/nf"
+  grep -q "'file' not installed" "$tmp/nf" && return 1
+  return 0
+}
+gate "positive control: publish check without \`file\` refuses to run" 1 no_file_refused
+dockerignore_covers() {  # every QNX SDP output kept out of git is kept out of the image too
+  python3 - <<'PY2'
+import sys
+gi = [l.strip().rstrip("/") for l in open(".gitignore") if l.strip() and not l.startswith("#")]
+sdp = [p for p in gi if p in (".qnx-image*", "traces", "demo/rtdemo", "*.kev")]
+di = [l.strip() for l in open(".dockerignore") if l.strip() and not l.startswith("#")]
+miss = [p for p in sdp if p not in di and "**/" + p not in di]
+if len(sdp) != 4 or miss:
+    sys.exit(f"SDP patterns in .gitignore: {sdp}; missing from .dockerignore: {miss}")
+if "find . \\( -name '*.kev' -o -name '.qnx-image*'" not in open("Dockerfile").read():
+    sys.exit("Dockerfile lost its build-context guard")
+print(f"| .dockerignore covers {len(sdp)} SDP output patterns; Dockerfile guard present")
+PY2
+}
+gate "container: .dockerignore + Dockerfile keep QNX SDP output out of the image" 0 dockerignore_covers
+
 {
   echo
   if [ "$gates" -gt 0 ] && [ "$fails" -eq 0 ]; then echo "RESULT: PASS ($gates gates)"; else echo "RESULT: FAIL ($fails of $gates gates failed)"; fi

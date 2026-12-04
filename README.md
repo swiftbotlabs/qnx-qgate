@@ -188,6 +188,33 @@ Config ([`examples/rtdemo.toml`](examples/rtdemo.toml); also `deadlock.toml`, `i
 `deadlock`, `irq_latency`, `pulse_backlog`, `kernel_call`, `sched_latency`, `periodic`; limits `max_*` and/or `regress_pct` + `slack` against the
 baseline; `on = "hardware"` for wall-clock checks.
 
+## Use qgate in your CI
+
+Five lines of shell for any CI system (GitHub, GitLab, Jenkins, Buildkite, a cron job): Python 3.11+, no dependencies,
+no install step. Put the trace your pipeline captured in `$TRACE`, and your config and baseline next to your code:
+
+```
+git clone --depth 1 https://github.com/swiftbotlabs/qnx-qgate .qgate   # pin a commit with: git -C .qgate checkout <hash>
+export PYTHONPATH="$PWD/.qgate"
+python3 -m qgate.cli check "$TRACE" -c qgate.toml -b baseline.json --platform qemu \
+  --junit qgate-junit.xml --html qgate-report.html
+# exit 0 = pass; 1 = a check failed and 2 = a check could not be evaluated: both fail the job
+```
+
+`$TRACE` is `traceprinter` text (plain, `.gz` or `.xz`), or the `.kev` itself on a runner where the SDP's
+`traceprinter` is on `PATH`. Your CI keeps the JUnit file as a test result and the HTML report as an artifact.
+
+**As a container.** [`Dockerfile`](Dockerfile) (`python:3.11-slim`, plus `git` and `file`) packages qgate and its own CI:
+
+```
+docker build -t qgate .qgate && docker run --rm qgate     # qgate's own CI on its committed QNX 8.0 captures: exit 0
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/w" -w /w qgate \
+  qgate check "$TRACE" -c qgate.toml -b baseline.json --platform qemu --junit qgate-junit.xml   # your trace
+```
+
+`podman` takes the same commands. The build refuses to run if a QNX image or a binary `.kev` reached the build context
+(`.dockerignore` keeps them out; the QNX licence forbids redistributing QNX software).
+
 ## Capture on QNX 8.0 in QEMU
 
 ```
@@ -213,6 +240,9 @@ workflow file in the repository. The full gate runs with one local command:
 ```
 ci/run.sh          # exit 0 = PASS; writes ci/last-run.log
 ```
+
+Or in a container, with nothing installed but docker or podman: `docker build -t qgate . && docker run --rm qgate`
+([`Dockerfile`](Dockerfile); the log goes to stdout).
 
 Its last full log is committed at [`ci/last-run.log`](ci/last-run.log). The log's `commit:` line is the hash of the
 commit it tested (the log itself is committed right after it), with the date, host and every gate's exit code, and it

@@ -6,6 +6,9 @@
 #          private keys, tokens, licence keys.
 set -u
 cd "$(dirname "$0")/.."
+for t in file zcat stat; do   # fail closed: without `file` the binary check would pass everything
+  command -v "$t" >/dev/null || { echo "check_publishable: '$t' not installed"; exit 1; }
+done
 bad=0
 files=$(git ls-files 2>/dev/null); [ -z "$files" ] && files=$(find . -type f -not -path "./.git/*" -not -path "*/__pycache__/*" | sed "s|^./||")
 n=0

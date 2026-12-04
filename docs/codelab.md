@@ -258,6 +258,20 @@ Want wall-clock checks in QEMU too? Boot with `-icount shift=0,sleep=off,align=o
 (`QGATE_ICOUNT=shift=0,sleep=off,align=off QGATE_SETTLE=20 scripts/capture.sh ...`). The guest clock then follows the
 instruction count, not the host clock. In five identical runs the `MsgSend` median was 26.924 µs every time and no run missed a deadline, against 57.6 to 84.8 µs and 17 to 67 misses without it (`tests/real/`). Use `--platform qemu-icount` and a baseline captured the same way.
 
+To run the gate in your own pipeline (any CI system: five lines of shell, Python 3.11+, nothing to install), put the
+trace your pipeline captured in `$TRACE` and your config and baseline next to your code:
+
+```
+git clone --depth 1 https://github.com/swiftbotlabs/qnx-qgate .qgate   # pin a commit with: git -C .qgate checkout <hash>
+export PYTHONPATH="$PWD/.qgate"
+python3 -m qgate.cli check "$TRACE" -c qgate.toml -b baseline.json --platform qemu \
+  --junit qgate-junit.xml --html qgate-report.html
+# exit 0 = pass; 1 = a check failed and 2 = a check could not be evaluated: both fail the job
+```
+
+No Python on the runner? The repository's `Dockerfile` (`python:3.11-slim`) packages the same thing:
+`docker build -t qgate .qgate && docker run --rm qgate` runs qgate's own CI on its committed QNX 8.0 captures (exit 0).
+
 Tip: the SDP host tools are x86_64 Linux binaries. On an ARM64 Linux host they also run under `qemu-user` (binfmt),
 which is how this codelab was tested.
 

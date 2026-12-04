@@ -1,0 +1,11 @@
+# Keep QNX SDP outputs (images, binary traces) and local scratch out of the image: the QNX licence forbids
+# redistributing QNX software. The Dockerfile also refuses to build if any of them get through.
+**/.qnx-image*
+**/traces
+**/*.kev
+**/*.ifs
+**/__pycache__
+**/report*.html
+**/junit*.xml
+**/*.bak-*
+demo/rtdemo

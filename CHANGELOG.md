@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Drop-in CI: `Dockerfile` (`python:3.11-slim` + `git` + `file`) runs `ci/run.sh` on the committed captures and is a
+  ready `qgate` for your own traces; `.dockerignore` and a build-time guard keep QNX SDP output out of the image.
+  A five-line "use qgate in your CI" shell snippet in the README and the codelab.
+- Fix: `scripts/check_publishable.sh` passed every binary when `file` was not installed (as in `python:*-slim`); it
+  now refuses to run without `file`, `zcat` or `stat`. `ci/run.sh` has a positive control for it (23 gates).
+
 ## 0.3.0 (2026-12-04)
 - New causal checks, each with unit tests, real QNX 8.0 captures and a planted positive control in `ci/run.sh`:
   - `deadlock`: Send/Reply deadlock rings across processes, from the kernel trace alone, no thread config.

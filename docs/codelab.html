@@ -199,6 +199,16 @@ emulation speed doesn't change, so they are enforced everywhere.</p>
 <p>Want wall-clock checks in QEMU too? Boot with <code>-icount shift=0,sleep=off,align=off</code>
 (<code>QGATE_ICOUNT=shift=0,sleep=off,align=off QGATE_SETTLE=20 scripts/capture.sh ...</code>). The guest clock then follows the
 instruction count, not the host clock. In five identical runs the <code>MsgSend</code> median was 26.924 µs every time and no run missed a deadline, against 57.6 to 84.8 µs and 17 to 67 misses without it (<code>tests/real/</code>). Use <code>--platform qemu-icount</code> and a baseline captured the same way.</p>
+<p>To run the gate in your own pipeline (any CI system: five lines of shell, Python 3.11+, nothing to install), put the
+trace your pipeline captured in <code>$TRACE</code> and your config and baseline next to your code:</p>
+<pre><code>git clone --depth 1 https://github.com/swiftbotlabs/qnx-qgate .qgate   # pin a commit with: git -C .qgate checkout &lt;hash&gt;
+export PYTHONPATH=&quot;$PWD/.qgate&quot;
+python3 -m qgate.cli check &quot;$TRACE&quot; -c qgate.toml -b baseline.json --platform qemu \
+  --junit qgate-junit.xml --html qgate-report.html
+# exit 0 = pass; 1 = a check failed and 2 = a check could not be evaluated: both fail the job
+</code></pre>
+<p>No Python on the runner? The repository's <code>Dockerfile</code> (<code>python:3.11-slim</code>) packages the same thing:
+<code>docker build -t qgate .qgate &amp;&amp; docker run --rm qgate</code> runs qgate's own CI on its committed QNX 8.0 captures (exit 0).</p>
 <p>Tip: the SDP host tools are x86_64 Linux binaries. On an ARM64 Linux host they also run under <code>qemu-user</code> (binfmt),
 which is how this codelab was tested.</p></section><section class="step" id="s12"><h2>12. What you learned</h2><div class="dur">1:00</div><ul>
 <li>How to build and boot a QNX 8.0 image in QEMU with <code>mkqnximage</code>, and get files on and off it.</li>
