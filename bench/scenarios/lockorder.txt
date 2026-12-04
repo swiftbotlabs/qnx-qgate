@@ -1,0 +1,24 @@
+# demo/qfaults.c lockorder: two threads of one process, two mutexes. broken = from T ms on, the flusher takes them in
+# the reverse order (AB-BA); fixed = always the same order. Plain QEMU TCG. Gate: examples/lockorder.toml.
+# T = 90..900 ms, inside the 1 s run. (A first session used T = 100..1000: the T = 1000 run ended at 999 flusher
+# rounds, so its reversed order never ran; qgate passed it, correctly. Re-run with every T inside the run.)
+lockorder-broken-01 | qfaults lockorder --trip-ms 90 --seconds 1
+lockorder-broken-02 | qfaults lockorder --trip-ms 180 --seconds 1
+lockorder-broken-03 | qfaults lockorder --trip-ms 270 --seconds 1
+lockorder-broken-04 | qfaults lockorder --trip-ms 360 --seconds 1
+lockorder-broken-05 | qfaults lockorder --trip-ms 450 --seconds 1
+lockorder-broken-06 | qfaults lockorder --trip-ms 540 --seconds 1
+lockorder-broken-07 | qfaults lockorder --trip-ms 630 --seconds 1
+lockorder-broken-08 | qfaults lockorder --trip-ms 720 --seconds 1
+lockorder-broken-09 | qfaults lockorder --trip-ms 810 --seconds 1
+lockorder-broken-10 | qfaults lockorder --trip-ms 900 --seconds 1
+lockorder-fixed-01 | qfaults lockorder --trip-ms 90 --fixed --seconds 1
+lockorder-fixed-02 | qfaults lockorder --trip-ms 180 --fixed --seconds 1
+lockorder-fixed-03 | qfaults lockorder --trip-ms 270 --fixed --seconds 1
+lockorder-fixed-04 | qfaults lockorder --trip-ms 360 --fixed --seconds 1
+lockorder-fixed-05 | qfaults lockorder --trip-ms 450 --fixed --seconds 1
+lockorder-fixed-06 | qfaults lockorder --trip-ms 540 --fixed --seconds 1
+lockorder-fixed-07 | qfaults lockorder --trip-ms 630 --fixed --seconds 1
+lockorder-fixed-08 | qfaults lockorder --trip-ms 720 --fixed --seconds 1
+lockorder-fixed-09 | qfaults lockorder --trip-ms 810 --fixed --seconds 1
+lockorder-fixed-10 | qfaults lockorder --trip-ms 900 --fixed --seconds 1

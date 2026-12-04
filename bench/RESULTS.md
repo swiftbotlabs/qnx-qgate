@@ -6,3 +6,4 @@
 | rt-tests pi_stress, mutex without priority inheritance | `high priority inversion`, `high blocking chain inversion` | **10/10** | **0/10** | qemu |
 | rt-tests cyclictest priority below a CPU load | `timer interrupt -> cyclictest thread, max` | **10/10** | **0/10** | qemu-icount |
 | rtdemo --no-pi, direct and behind a server | `ctrl priority inversion`, `ctrl blocking chain inversion` | **10/10** | **0/10** | qemu |
+| two mutexes taken in opposite orders (AB-BA) | `no deadlock (mutexes or Send/Reply)` | **10/10** | **0/10** | qemu |

@@ -1,0 +1,9 @@
+title = "Deadlock gate, mutexes included (whole system, no thread config)"
+
+# The same wait-for graph as deadlock.toml: SEND/REPLY edges from message passing, and MUTEX edges from each
+# SyncMutexLock() call's owner word (low 16 bits = the owner's tid; checked against every unlock in the trace).
+# Fails on any set of threads that wait only on each other: AB-BA lock order, or a ring mixing mutexes and messages.
+[[check]]
+name = "no deadlock (mutexes or Send/Reply)"
+kind = "deadlock"
+max_total_us = 0

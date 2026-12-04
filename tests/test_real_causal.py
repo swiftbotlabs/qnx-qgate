@@ -93,6 +93,30 @@ class RealCausalTests(unittest.TestCase):
         self.assertAlmostEqual(b.value, 2953, delta=100)
 
 
+class MutexLockOrder(unittest.TestCase):
+    """demo/qfaults.c lockorder on QNX 8.0: two threads take two mutexes in opposite orders (AB-BA)."""
+
+    CFG = os.path.join(ROOT, "examples", "lockorder.toml")
+
+    def test_ab_ba_deadlock_found_from_the_mutex_owner_word(self):
+        t = parse_file(cap("faults", "lockorder-broken-01"))
+        d, _ = A.send_reply_deadlock(t)
+        self.assertEqual(d["deadlocks"], 1)
+        self.assertTrue(d["still_deadlocked_at_end"])
+        self.assertRegex(d["cycle"], r"qfaults\[\d+\]/t2 -MUTEX-> qfaults\[\d+\]/t3 -MUTEX-> qfaults\[\d+\]/t2")
+        self.assertGreater(d["owner_word_checked"], 10)          # the decode was checked on real unlocks ...
+        self.assertEqual(d["owner_word_mismatches"], 0)          # ... and named the unlocking thread every time
+        rc, _ = verdict(cap("faults", "lockorder-broken-01"), self.CFG, "qemu")
+        self.assertEqual(rc, 1)
+
+    def test_same_order_has_contention_but_no_deadlock(self):
+        d, _ = A.send_reply_deadlock(parse_file(cap("faults", "lockorder-fixed-01")))
+        self.assertEqual(d["deadlocks"], 0)
+        self.assertGreater(d["mutex_waits"], 100)                # the threads did wait on each other's mutexes
+        rc, _ = verdict(cap("faults", "lockorder-fixed-01"), self.CFG, "qemu")
+        self.assertEqual(rc, 0)
+
+
 class UnmodifiedWorkload(unittest.TestCase):
     """rt-tests pmqtest + hackbench, unmodified, no planted bug (bench/scenarios/pmqtest-hackbench.txt).
 

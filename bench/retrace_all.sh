@@ -10,7 +10,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 out=$1 bin=$2 pig=$3 pib=$4; shift 4
-names=${*:-cyclictest deadlock irq pulse pistress-good pistress-bad rtdemo}
+names=${*:-cyclictest deadlock irq pulse pistress-good pistress-bad rtdemo lockorder}
 mkdir -p "$out"
 for n in $names; do
   b=$bin; extra=()

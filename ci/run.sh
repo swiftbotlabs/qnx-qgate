@@ -87,6 +87,12 @@ gate "positive control: server waiting in MsgReceive counted as stuck -> real ha
   tests.test_real_causal.UnmodifiedWorkload
 gate "positive control: deadlock check that examined nothing passes -> tests fail" 1 \
   mutate qgate/gate.py 'c.value = d["total_us"] if examined else None' 'c.value = d["total_us"]' tests.test_causal
+gate "positive control: deadlock check ignores mutex owners -> tests fail" 1 \
+  mutate qgate/analyze.py "            return {ow} if ow and use_mutex and ow in threads_of.get(ow[0], ()) else set()" \
+  "            return set()" tests.test_real_causal.MutexLockOrder
+gate "positive control: an old lock call names the owner of a later wait -> tests fail" 1 \
+  mutate qgate/analyze.py "                    mutex_wait.pop(pt, None)   # any other call" "                    pass   # any other call" \
+  tests.test_causal
 
 # 5. the re-trace table in the README is the one bench/verdicts.py wrote
 table_matches() {

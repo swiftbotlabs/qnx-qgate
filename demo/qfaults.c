@@ -21,6 +21,13 @@
  *       Background CPU load only: one SCHED_FIFO thread at priority H burning B us every X us (used next to
  *       third-party programs such as cyclictest).
  *
+ *   qfaults lockorder [--trip-ms T] [--fixed] [--seconds S]
+ *       Two threads of one process share two mutexes, `cfg` and `log`. The writer (prio 20) loops: lock cfg, work
+ *       100 us, lock log, work 10 us, unlock both. The flusher (prio 21) wakes every 1 ms and takes both too.
+ *       BROKEN: after T ms the flusher takes them in the other order (log, then cfg; a rarely used path): when it
+ *       wakes while the writer holds cfg, each thread waits for the mutex the other holds, forever (AB-BA).
+ *       FIXED: the flusher always takes cfg first. Prints how many times each thread got through.
+ *
  *   qfaults pulse --period-us P --work-us W [--seconds S]
  *       A producer thread (prio 30) sends a pulse every P us to a consumer thread (prio 20) that needs W us per
  *       pulse. BROKEN: W > P, pulses queue up in the kernel faster than they are received. FIXED: W < P.
@@ -172,6 +179,68 @@ static int run_deadlock(int argc, char **argv) {
     return 0;
 }
 
+/* ------------------------------------------------------------------------------------------ lockorder */
+
+static pthread_mutex_t m_cfg = PTHREAD_MUTEX_INITIALIZER, m_log = PTHREAD_MUTEX_INITIALIZER;
+static volatile unsigned long writer_rounds = 0, flusher_rounds = 0;
+static int lo_trip_ms = 100, lo_fixed = 0;
+
+static void *lo_writer(void *arg) {
+    (void)arg;
+    pin_and_prio(20);
+    for (;;) {
+        pthread_mutex_lock(&m_cfg);
+        spin_us(100);
+        pthread_mutex_lock(&m_log);
+        spin_us(10);
+        pthread_mutex_unlock(&m_log);
+        pthread_mutex_unlock(&m_cfg);
+        writer_rounds++;
+    }
+    return NULL;
+}
+
+static void *lo_flusher(void *arg) {
+    (void)arg;
+    pin_and_prio(21);
+    struct timespec next;
+    clock_gettime(CLOCK_MONOTONIC, &next);
+    for (long tick = 1;; tick++) {
+        ts_add_ns(&next, 1000000);
+        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+        pthread_mutex_t *first = &m_cfg, *second = &m_log;
+        if (!lo_fixed && tick >= lo_trip_ms) { first = &m_log; second = &m_cfg; }   /* the bug: reversed order */
+        pthread_mutex_lock(first);
+        spin_us(5);
+        pthread_mutex_lock(second);
+        spin_us(5);
+        pthread_mutex_unlock(second);
+        pthread_mutex_unlock(first);
+        flusher_rounds++;
+    }
+    return NULL;
+}
+
+static int run_lockorder(int argc, char **argv) {
+    lo_trip_ms = (int)arg_long(argc, argv, "--trip-ms", 100, 1, 100000);
+    lo_fixed = has_flag(argc, argv, "--fixed");
+    pin_and_prio(30);
+    pthread_t w, f;
+    if (pthread_create(&w, NULL, lo_writer, NULL) || pthread_create(&f, NULL, lo_flusher, NULL)) {
+        perror("pthread_create");
+        return 1;
+    }
+    unsigned long w0 = 0, f0 = 0;
+    for (int i = 0; i < seconds * 10; i++) {   /* sample progress every 100 ms */
+        w0 = writer_rounds; f0 = flusher_rounds;
+        usleep(100000);
+    }
+    int stuck = writer_rounds == w0 && flusher_rounds == f0;
+    printf("qfaults: lockorder trip_ms=%d variant=%s writer_rounds=%lu flusher_rounds=%lu stuck=%d\n",
+           lo_trip_ms, lo_fixed ? "fixed" : "broken", writer_rounds, flusher_rounds, stuck);
+    return 0;   /* exiting ends the process and its threads, deadlocked or not */
+}
+
 /* ------------------------------------------------------------------------------------------------ irq */
 
 static volatile int irq_running = 1;
@@ -317,7 +386,7 @@ static int run_pulse(int argc, char **argv) {
 
 int main(int argc, char **argv) {
     if (argc < 2) {
-        fprintf(stderr, "usage: qfaults deadlock|irq|pulse [options]\n");
+        fprintf(stderr, "usage: qfaults deadlock|irq|load|lockorder|pulse [options]\n");
         return 2;
     }
     seconds = (int)arg_long(argc, argv, "--seconds", 2, 1, 3600);
@@ -325,6 +394,7 @@ int main(int argc, char **argv) {
     if (strcmp(argv[1], "irq") == 0) return run_irq(argc, argv);
     if (strcmp(argv[1], "pulse") == 0) return run_pulse(argc, argv);
     if (strcmp(argv[1], "load") == 0) return run_load(argc, argv);
+    if (strcmp(argv[1], "lockorder") == 0) return run_lockorder(argc, argv);
     fprintf(stderr, "qfaults: unknown mode %s\n", argv[1]);
     return 2;
 }

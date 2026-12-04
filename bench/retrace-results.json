@@ -214,7 +214,7 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (1332 messages paired, 15 clients and 51 connections in the wait-for graph, 4 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -235,7 +235,7 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (1302 messages paired, 13 clients and 51 connections in the wait-for graph, 0 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -256,7 +256,7 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (2153 messages paired, 15 clients and 70 connections in the wait-for graph, 0 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -277,7 +277,7 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (2383 messages paired, 16 clients and 70 connections in the wait-for graph, 3 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -298,7 +298,7 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (3305 messages paired, 16 clients and 95 connections in the wait-for graph, 0 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -319,7 +319,7 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (3413 messages paired, 17 clients and 95 connections in the wait-for graph, 4 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -340,7 +340,7 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (4314 messages paired, 15 clients and 124 connections in the wait-for graph, 0 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -361,7 +361,7 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (4360 messages paired, 18 clients and 124 connections in the wait-for graph, 0 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -382,7 +382,7 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (5468 messages paired, 19 clients and 157 connections in the wait-for graph, 3 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -403,7 +403,7 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (5542 messages paired, 19 clients and 157 connections in the wait-for graph, 4 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1674,7 +1674,7 @@
      "value": 0
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (770 messages paired, 15 clients and 22 connections in the wait-for graph, 306 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1705,7 +1705,7 @@
      "value": 0
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (749 messages paired, 11 clients and 22 connections in the wait-for graph, 602 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1736,7 +1736,7 @@
      "value": 0
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (769 messages paired, 12 clients and 22 connections in the wait-for graph, 901 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1767,7 +1767,7 @@
      "value": 0
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (790 messages paired, 13 clients and 22 connections in the wait-for graph, 1201 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1798,7 +1798,7 @@
      "value": 0
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (890 messages paired, 13 clients and 22 connections in the wait-for graph, 1504 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1829,7 +1829,7 @@
      "value": 0
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (951 messages paired, 13 clients and 22 connections in the wait-for graph, 305 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1860,7 +1860,7 @@
      "value": 0
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (747 messages paired, 11 clients and 22 connections in the wait-for graph, 601 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1891,7 +1891,7 @@
      "value": 0
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (769 messages paired, 11 clients and 22 connections in the wait-for graph, 901 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1922,7 +1922,7 @@
      "value": 0
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (791 messages paired, 13 clients and 22 connections in the wait-for graph, 1201 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1953,7 +1953,7 @@
      "value": 0
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (809 messages paired, 12 clients and 22 connections in the wait-for graph, 1503 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -1984,7 +1984,7 @@
      "value": 1308.336
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (743 messages paired, 14 clients and 22 connections in the wait-for graph, 306 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -2015,7 +2015,7 @@
      "value": 2363.305
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (748 messages paired, 12 clients and 22 connections in the wait-for graph, 601 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -2046,7 +2046,7 @@
      "value": 3328.941
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (767 messages paired, 12 clients and 22 connections in the wait-for graph, 901 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -2077,7 +2077,7 @@
      "value": 4259.877
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (791 messages paired, 12 clients and 22 connections in the wait-for graph, 1201 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -2108,7 +2108,7 @@
      "value": 5560.988
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (881 messages paired, 12 clients and 22 connections in the wait-for graph, 1504 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -2139,7 +2139,7 @@
      "value": 1065.715
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (953 messages paired, 12 clients and 22 connections in the wait-for graph, 305 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -2170,7 +2170,7 @@
      "value": 2525.499
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (698 messages paired, 12 clients and 22 connections in the wait-for graph, 601 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -2201,7 +2201,7 @@
      "value": 3474.013
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (770 messages paired, 12 clients and 22 connections in the wait-for graph, 901 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -2232,7 +2232,7 @@
      "value": 4442.573
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (911 messages paired, 14 clients and 22 connections in the wait-for graph, 1204 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -2263,7 +2263,7 @@
      "value": 5780.088
     },
     "no Send/Reply deadlock": {
-     "message": "0 us",
+     "message": "0 us (810 messages paired, 11 clients and 22 connections in the wait-for graph, 1502 mutex waits with a known owner)",
      "status": "pass",
      "value": 0
     }
@@ -3620,6 +3620,426 @@
    "qgate_exit": 1,
    "run": "rtdemo-bad-10",
    "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "1.1152e+06 us > limit 0 us; 1 deadlock(s) from 1119801.4 us (still deadlocked at end of trace): qfaults[589836]/t2 -MUTEX-> qfaults[589836]/t3 -MUTEX-> qfaults[589836]/t2",
+     "status": "fail",
+     "value": 1115200.281
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 90 --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 10571,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=90 variant=broken writer_rounds=741 flusher_rounds=89 stuck=1"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "lockorder-broken-01",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "790858 us > limit 0 us; 1 deadlock(s) from 1209755.7 us (still deadlocked at end of trace): qfaults[618508]/t2 -MUTEX-> qfaults[618508]/t3 -MUTEX-> qfaults[618508]/t2",
+     "status": "fail",
+     "value": 790858.228
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 180 --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 12091,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=180 variant=broken writer_rounds=1407 flusher_rounds=179 stuck=1"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "lockorder-broken-02",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "706112 us > limit 0 us; 1 deadlock(s) from 1294705.5 us (still deadlocked at end of trace): qfaults[647180]/t2 -MUTEX-> qfaults[647180]/t3 -MUTEX-> qfaults[647180]/t2",
+     "status": "fail",
+     "value": 706111.659
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 270 --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 14119,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=270 variant=broken writer_rounds=2215 flusher_rounds=269 stuck=1"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "lockorder-broken-03",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "613168 us > limit 0 us; 1 deadlock(s) from 1387927.3 us (still deadlocked at end of trace): qfaults[675852]/t2 -MUTEX-> qfaults[675852]/t3 -MUTEX-> qfaults[675852]/t2",
+     "status": "fail",
+     "value": 613168.475
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 360 --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 16486,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=360 variant=broken writer_rounds=2996 flusher_rounds=359 stuck=1"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "lockorder-broken-04",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "524126 us > limit 0 us; 1 deadlock(s) from 1476772.5 us (still deadlocked at end of trace): qfaults[704524]/t2 -MUTEX-> qfaults[704524]/t3 -MUTEX-> qfaults[704524]/t2",
+     "status": "fail",
+     "value": 524126.285
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 450 --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 16120,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=450 variant=broken writer_rounds=3833 flusher_rounds=449 stuck=1"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "lockorder-broken-05",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "431467 us > limit 0 us; 1 deadlock(s) from 1569745.9 us (still deadlocked at end of trace): qfaults[733196]/t2 -MUTEX-> qfaults[733196]/t3 -MUTEX-> qfaults[733196]/t2",
+     "status": "fail",
+     "value": 431467.169
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 540 --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 19287,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=540 variant=broken writer_rounds=4512 flusher_rounds=540 stuck=1"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "lockorder-broken-06",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "349442 us > limit 0 us; 1 deadlock(s) from 1651436.0 us (still deadlocked at end of trace): qfaults[761868]/t2 -MUTEX-> qfaults[761868]/t3 -MUTEX-> qfaults[761868]/t2",
+     "status": "fail",
+     "value": 349442.259
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 630 --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 17874,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=630 variant=broken writer_rounds=5371 flusher_rounds=630 stuck=1"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "lockorder-broken-07",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "256523 us > limit 0 us; 1 deadlock(s) from 1745362.0 us (still deadlocked at end of trace): qfaults[790540]/t2 -MUTEX-> qfaults[790540]/t3 -MUTEX-> qfaults[790540]/t2",
+     "status": "fail",
+     "value": 256523.463
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 720 --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 24614,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=720 variant=broken writer_rounds=5937 flusher_rounds=719 stuck=1"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "lockorder-broken-08",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "162868 us > limit 0 us; 1 deadlock(s) from 1837518.2 us (still deadlocked at end of trace): qfaults[819212]/t2 -MUTEX-> qfaults[819212]/t3 -MUTEX-> qfaults[819212]/t2",
+     "status": "fail",
+     "value": 162868.44
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 810 --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 28711,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=810 variant=broken writer_rounds=6659 flusher_rounds=809 stuck=1"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "lockorder-broken-09",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "71758.3 us > limit 0 us; 1 deadlock(s) from 1928982.8 us (still deadlocked at end of trace): qfaults[847884]/t2 -MUTEX-> qfaults[847884]/t3 -MUTEX-> qfaults[847884]/t2",
+     "status": "fail",
+     "value": 71758.272
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 900 --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 20016,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=900 variant=broken writer_rounds=7128 flusher_rounds=900 stuck=1"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "lockorder-broken-10",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "0 us (309 messages paired, 12 clients and 22 connections in the wait-for graph, 743 mutex waits with a known owner)",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 90 --fixed --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 27364,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=90 variant=fixed writer_rounds=8436 flusher_rounds=1008 stuck=0"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "lockorder-fixed-01",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "0 us (302 messages paired, 12 clients and 22 connections in the wait-for graph, 642 mutex waits with a known owner)",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 180 --fixed --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 24217,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=180 variant=fixed writer_rounds=8521 flusher_rounds=1008 stuck=0"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "lockorder-fixed-02",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "0 us (309 messages paired, 10 clients and 22 connections in the wait-for graph, 938 mutex waits with a known owner)",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 270 --fixed --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 31049,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=270 variant=fixed writer_rounds=8285 flusher_rounds=1008 stuck=0"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "lockorder-fixed-03",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "0 us (349 messages paired, 13 clients and 22 connections in the wait-for graph, 550 mutex waits with a known owner)",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 360 --fixed --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 24679,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=360 variant=fixed writer_rounds=8481 flusher_rounds=1009 stuck=0"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "lockorder-fixed-04",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "0 us (299 messages paired, 11 clients and 22 connections in the wait-for graph, 487 mutex waits with a known owner)",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 450 --fixed --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 21066,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=450 variant=fixed writer_rounds=8460 flusher_rounds=1008 stuck=0"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "lockorder-fixed-05",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "0 us (327 messages paired, 13 clients and 22 connections in the wait-for graph, 483 mutex waits with a known owner)",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 540 --fixed --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 22158,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=540 variant=fixed writer_rounds=8519 flusher_rounds=1008 stuck=0"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "lockorder-fixed-06",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "0 us (298 messages paired, 11 clients and 22 connections in the wait-for graph, 479 mutex waits with a known owner)",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 630 --fixed --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 20789,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=630 variant=fixed writer_rounds=8546 flusher_rounds=1007 stuck=0"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "lockorder-fixed-07",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "0 us (281 messages paired, 11 clients and 22 connections in the wait-for graph, 932 mutex waits with a known owner)",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 720 --fixed --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 30141,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=720 variant=fixed writer_rounds=8353 flusher_rounds=1008 stuck=0"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "lockorder-fixed-08",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "0 us (329 messages paired, 13 clients and 22 connections in the wait-for graph, 483 mutex waits with a known owner)",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 810 --fixed --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 22823,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=810 variant=fixed writer_rounds=8495 flusher_rounds=1007 stuck=0"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "lockorder-fixed-09",
+   "set": "lockorder"
+  },
+  {
+   "checks": {
+    "no deadlock (mutexes or Send/Reply)": {
+     "message": "0 us (311 messages paired, 11 clients and 22 connections in the wait-for graph, 955 mutex waits with a known owner)",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults lockorder --trip-ms 900 --fixed --seconds 1",
+   "config": "examples/lockorder.toml",
+   "events": 31334,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: lockorder trip_ms=900 variant=fixed writer_rounds=8379 flusher_rounds=1008 stuck=0"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "lockorder-fixed-10",
+   "set": "lockorder"
   }
  ],
  "summary": [
@@ -3696,6 +4116,18 @@
    "fixed_runs": 10,
    "platform": "qemu",
    "set": "rtdemo"
+  },
+  {
+   "broken_caught": 10,
+   "broken_runs": 10,
+   "bug": "two mutexes taken in opposite orders (AB-BA)",
+   "checks": [
+    "no deadlock (mutexes or Send/Reply)"
+   ],
+   "fixed_flagged": 0,
+   "fixed_runs": 10,
+   "platform": "qemu",
+   "set": "lockorder"
   }
  ]
 }

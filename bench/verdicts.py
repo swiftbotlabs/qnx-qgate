@@ -34,6 +34,8 @@ SETS = {
                    ["timer interrupt -> cyclictest thread, max"]),
     "rtdemo": ("examples/rtdemo.toml", "qemu", "rtdemo --no-pi, direct and behind a server",
                ["ctrl priority inversion", "ctrl blocking chain inversion"]),
+    "lockorder": ("examples/lockorder.toml", "qemu", "two mutexes taken in opposite orders (AB-BA)",
+                  ["no deadlock (mutexes or Send/Reply)"]),
 }
 SCEN_RE = re.compile(r"^\s*([A-Za-z0-9_.-]+)\s*\|\s*(.*)$")
 

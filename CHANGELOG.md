@@ -4,6 +4,13 @@
 - Drop-in CI: `Dockerfile` (`python:3.11-slim` + `git` + `file`) runs `ci/run.sh` on the committed captures and is a
   ready `qgate` for your own traces; `.dockerignore` and a build-time guard keep QNX SDP output out of the image.
   A five-line "use qgate in your CI" shell snippet in the README and the codelab.
+- `deadlock` check: mutexes too. A thread blocked in `SyncMutexLock()` waits for the owner the kernel logs with that
+  call (low 16 bits of the owner word = owner tid, checked against every unlock in the trace; on a mismatch mutex edges
+  are off and the message says so). AB-BA lock order and rings mixing mutexes and messages are found. New
+  `qfaults lockorder`, `examples/lockorder.toml`, 20 re-traced runs (10/10 caught, 0/10 flagged; 140 runs in all),
+  two captures in `tests/real/faults/`, synthetic look-alikes (contention, stale lock call, undecodable owner) and two
+  CI positive controls. Soak: on 161 raw traces the verdict changed only on the 5 AB-BA runs then on disk;
+  41,126 unlocks decode-checked, 0 mismatches.
 - An unmodified third-party workload, no planted bug: rt-tests `pmqtest` + `hackbench` (`build.sh` builds both),
   10 re-traced runs (`bench/scenarios/pmqtest-hackbench.txt`, summary by `bench/workload.py` in
   `bench/workload-pmqtest-hackbench.{md,json}`), two captures in `tests/real/thirdparty/` with tests, and a CI positive

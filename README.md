@@ -12,14 +12,15 @@ so the gate is not flaky in CI:
 
 - **Priority inversion**, on a mutex or hidden behind a chain of `MsgSend()` servers. The chain is rebuilt from
   `MsgReceive`, `SyncMutexUnlock` and the priorities in the trace.
-- **Send/Reply deadlocks**: any ring of threads `SEND`- or `REPLY`-blocked on each other, across processes, with no
-  thread names configured.
+- **Deadlocks, message and mutex**: any ring of threads `SEND`-, `REPLY`- or `MUTEX`-blocked on each other, across
+  processes, with no thread names configured. AB-BA lock order is found from the mutex owner the kernel logs with each
+  `SyncMutexLock()` call, and so are rings that mix mutexes and messages.
 - **Starved interrupt handlers**: periods of a device interrupt that were lost because the handler thread was still
   busy or waiting for the CPU (QNX keeps the line masked until `InterruptWait()`), plus interrupt-to-thread latency.
 - **Pulse backlog**: a receiver that cannot keep up with the pulses sent to it.
 
 **Fix verified by re-trace, on QNX 8.0.** For each bug class we built 10 broken and 10 fixed versions, ran each on
-QNX 8.0 under QEMU with the instrumented kernel, and gated every trace. 120 runs; every broken build caught, no fixed
+QNX 8.0 under QEMU with the instrumented kernel, and gated every trace. 140 runs; every broken build caught, no fixed
 build flagged ([`bench/RESULTS.md`](bench/RESULTS.md), per-run detail in
 [`bench/retrace-results.json`](bench/retrace-results.json)):
 
@@ -31,6 +32,7 @@ build flagged ([`bench/RESULTS.md`](bench/RESULTS.md), per-run detail in
 | rt-tests pi_stress, mutex without priority inheritance | `high priority inversion`, `high blocking chain inversion` | **10/10** | **0/10** | qemu |
 | rt-tests cyclictest priority below a CPU load | `timer interrupt -> cyclictest thread, max` | **10/10** | **0/10** | qemu-icount |
 | rtdemo --no-pi, direct and behind a server | `ctrl priority inversion`, `ctrl blocking chain inversion` | **10/10** | **0/10** | qemu |
+| two mutexes taken in opposite orders (AB-BA) | `no deadlock (mutexes or Send/Reply)` | **10/10** | **0/10** | qemu |
 
 **On third-party code, built from source.** [rt-tests](third_party/rt-tests/README.md), the Linux real-time test suite,
 compiles for QNX 8.0 with a small glue layer. Two of its programs:
@@ -70,7 +72,7 @@ Reproduce (QNX SDP 8.0 sourced; rt-tests tarball from kernel.org):
 
 ```
 third_party/rt-tests/build.sh rt-tests-2.11.tar.xz out          # pi_stress (good + no-PI), cyclictest, pmqtest, hackbench, qfaults, rtdemo
-bench/retrace_all.sh rt out/bin out/pi-good out/pi-bad          # 120 traced runs, one QEMU boot per scenario file
+bench/retrace_all.sh rt out/bin out/pi-good out/pi-bad          # 140 traced runs, one QEMU boot per scenario file
 python3 bench/verdicts.py rt --json bench/retrace-results.json --md bench/RESULTS.md   # exit 0 only if all hold
 ```
 
@@ -116,7 +118,7 @@ after something went wrong. qgate is the step that runs without anyone looking, 
 | `inversion` | a high-priority thread waits in `THMUTEX` while an unrelated lower-priority thread runs | causal | everywhere, including plain QEMU |
 | `blocking_chain` | the same, through any chain of `MsgSend` servers and mutex holders: the thread at the end of the victim's chain is `READY` while a lower-priority thread outside the chain runs. Holders come from `SyncMutexUnlock`, servers from `MsgReceive`, priorities from the trace itself | causal | everywhere, including plain QEMU |
 | `kernel_call` | a kernel call's duration (e.g. `MsgSend` round trip p50) regresses beyond `regress_pct` + `slack` of the baseline | relative timing | everywhere |
-| `deadlock` | a set of threads `SEND`/`REPLY`-blocked only on each other (a ring across processes). Edges come from `MsgSend` coid -> `ConnectAttach` channel -> the threads receiving on it, and from the thread that received each message; a server waiting in `MsgReceive` (a deferred reply) never counts. No thread config | causal | everywhere |
+| `deadlock` | a set of threads `SEND`/`REPLY`/`MUTEX`-blocked only on each other (a ring across processes, an AB-BA lock order, or both mixed). Edges come from `MsgSend` coid -> `ConnectAttach` channel -> the threads receiving on it, from the thread that received each message, and from the mutex owner word of the waiter's own `SyncMutexLock` call (low 16 bits = owner tid, checked against every unlock in the trace; on a mismatch mutex edges are off and the message says so); a server waiting in `MsgReceive` (a deferred reply) never counts. A trace with no message and no mutex wait is an error, not a pass. No thread config | causal | everywhere |
 | `irq_latency` (`missed`, `overruns`) | a periodic interrupt has periods with no delivery while its handler thread was `READY` or `RUNNING` the whole time around them; or it fires again while the handler is still `READY` | causal | everywhere |
 | `pulse_backlog` (`queued_pct`) | more than a set share of the pulses sent to a receiver is still queued at the end of the trace | causal (counts) | everywhere |
 | `irq_latency` (`p99`, `max`), `pulse_backlog` (`max_depth`, age) | interrupt -> handler running; queue depth and pulse age | wall-clock | on hardware and `-icount`; reported in plain QEMU |
@@ -128,10 +130,10 @@ priority-30 thread ran, that inversion happened, however fast the emulated CPU w
 
 ## Evidence: real QNX 8.0 captures, committed
 
-`tests/real/` holds 32 unmodified `traceprinter` captures on QNX 8.0 (QEMU x86_64, one CPU, `tracelogger -w`), gzip'd:
+`tests/real/` holds 34 unmodified `traceprinter` captures on QNX 8.0 (QEMU x86_64, one CPU, `tracelogger -w`), gzip'd:
 20 of [`demo/rtdemo.c`](demo/rtdemo.c) (below), and in `faults/` and `thirdparty/` one broken and one fixed run for each
-newer check and for rt-tests, and two runs of the unmodified pmqtest + hackbench workload ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
-`python3 -m unittest discover -s tests` runs 48 tests by default, 16 of them on real captures; a missing capture fails the
+newer check (AB-BA mutex lock order included) and for rt-tests, and two runs of the unmodified pmqtest + hackbench workload ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
+`python3 -m unittest discover -s tests` runs 55 tests by default, 18 of them on real captures; a missing capture fails the
 run. The rtdemo captures:
 
 | capture (`tests/real/`) | rtdemo | gate | what failed |
@@ -269,7 +271,7 @@ commit it tested (the log itself is committed right after it), with the date, ho
 ends with `RESULT: PASS (N gates)`.
 
 What it runs: the unit and real-capture tests, the README's two captures and every capture in `tests/real/MANIFEST`
-through the CLI, nine positive controls (eight break a check in a copy of the code and require its tests to fail; one
+through the CLI, eleven positive controls (ten break a check in a copy of the code and require its tests to fail; one
 hides `file` and requires the publish check to refuse to run), a
 check that the re-trace table above is the one `bench/verdicts.py` wrote, and a check that nothing from the QNX SDP, no
 binary and no secret is in the tree or can reach the container image. It needs only Python 3.11+, gzip, git and `file`; no QNX SDP, no QEMU, no network.
