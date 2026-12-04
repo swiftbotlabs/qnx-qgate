@@ -95,3 +95,82 @@ if __name__ == "__main__":
     a = ap.parse_args()
     with open(a.o, "w") as fh:
         fh.write(gen(a.no_pi, sendlat=a.sendlat))
+
+
+def gen_chain(no_pi: bool = False, cycles: int = 100, unlock_call: bool = True) -> str:
+    """SYNTHETIC chain scenario in the QNX 8.0 traceprinter layout (priorities, wide-mode continuation lines).
+
+    rtdemo --via-server: ctrl (pid 700 tid 2, prio 50) MsgSend()s to store (tid 7, prio 12) every 1 ms. The store
+    takes a mutex that logger (tid 3, prio 10) holds every 10th cycle; telem (tid 4, prio 30) is woken meanwhile.
+    PI: the logger inherits 50 and finishes first. no_pi: telem runs while ctrl -REPLY-> store -MUTEX-> logger waits.
+    """
+    ev: list[tuple[int, str]] = []
+    P = 700
+
+    def at(us: float, text: str) -> None:
+        ev.append((START + int(us * 1000), text))
+
+    def th(us, state, tid, prio):
+        at(us, f"THREAD          :TH{state:<14} pid:{P} tid:{tid} priority:{prio} policy:1")
+
+    at(0, "CONTROL         :TIME               msb:0x00000000 lsb(offset):0x%08x" % START)
+    at(0.1, f"PROCESS         :PROCCREATE_NAME\n                      ppid:1\n                       pid:{P}\n"
+            "                      name:/data/opt/rtdemo")
+    for k in range(cycles):
+        T = 100.0 + k * 1000.0
+        hold = k % 10 == 3
+        if hold:  # logger took the lock just before ctrl wakes
+            th(T - 20, "RUNNING", 3, 10)
+        th(T, "READY", 2, 50)
+        th(T + 2, "RUNNING", 2, 50)
+        at(T + 3, "USREVENT        :EVENT:1           , d0:0x%08x d1:0x00000000" % k)
+        at(T + 50, "KER_CALL        :MSG_SENDV/11      \n                      coid:0x40000001")
+        at(T + 50.5, f"COMM            :SND_MESSAGE        rcvid:0x00000002 pid:{P}")
+        th(T + 51, "REPLY", 2, 50)
+        th(T + 51.5, "RUNNING", 7, 50)
+        at(T + 52, f"KER_EXIT        :MSG_RECEIVEV/14   \n                     rcvid:0x00000002\n"
+                   f"                 info->pid:{P}\n                 info->tid:2")
+        t = T + 53
+        if hold:
+            at(t, "KER_CALL        :SYNC_MUTEX_LOCK/80")
+            th(t + 0.5, "MUTEX", 7, 50)
+            if no_pi:
+                th(t + 0.6, "READY", 3, 10)
+                th(t + 1, "RUNNING", 4, 30)  # telem preempts the low-priority holder
+                t2 = t + 1 + 600
+                th(t2, "SEM", 4, 30)
+                th(t2 + 0.5, "RUNNING", 3, 10)
+            else:
+                th(t + 0.6, "READY", 3, 50)  # holder inherits ctrl's priority through the store
+                th(t + 0.7, "READY", 4, 30)
+                th(t + 1, "RUNNING", 3, 50)
+                t2 = t + 1
+            t = t2 + 40
+            if unlock_call:
+                at(t, "KER_CALL        :SYNC_MUTEX_UNLOCK/81")
+            th(t + 0.5, "READY", 7, 50)
+            th(t + 0.6, "READY", 3, 10)
+            th(t + 1, "RUNNING", 7, 50)
+            at(t + 2, "KER_EXIT        :SYNC_MUTEX_LOCK/80 ret_val:0 empty:0x00000000")
+            t += 2
+        at(t + 20, "KER_CALL        :MSG_REPLYV/15     \n                     rcvid:0x00000002")
+        th(t + 20.5, "READY", 2, 50)
+        th(t + 21, "RECEIVE", 7, 12)
+        th(t + 21.5, "RUNNING", 2, 50)
+        at(t + 22, "KER_EXIT        :MSG_SENDV/11      ")
+        at(t + 23, "USREVENT        :EVENT:2           , d0:0x%08x d1:0x00000000" % k)
+        th(t + 24, "NANOSLEEP", 2, 50)
+        if hold:
+            th(t + 25, "RUNNING", 3, 10)
+            th(t + 30, "NANOSLEEP", 3, 10)
+            if not no_pi:
+                th(t + 31, "RUNNING", 4, 30)
+                th(t + 631, "SEM", 4, 30)
+    ev.sort(key=lambda x: x[0])
+    out = ["TRACEPRINTER version 1.02", " -- HEADER FILE INFORMATION -- ",
+           "       TRACE_FILE_NAME:: synthetic (tests/gen_fixture.py gen_chain)",
+           f"  TRACE_CYCLES_PER_SEC:: {HZ}", "         TRACE_CPU_NUM:: 1", "         TRACE_SYSNAME:: QNX",
+           "     TRACE_SYS_RELEASE:: 8.0.0 (synthetic)", " -- KERNEL EVENTS -- "]
+    for cyc, text in ev:
+        out.append(f"t:0x{cyc:09x} CPU:00 {text}")
+    return "\n".join(out) + "\n"

@@ -66,6 +66,10 @@ def run_checks(trace: Trace, cfg: dict, baseline: dict | None = None,
 
     Under emulation (QEMU TCG) wall-clock timing is noisy, but causal facts in the kernel trace (who ran while a
     higher-priority thread waited on a mutex, message-passing chains) stay exact.
+
+    platform="qemu-icount": QEMU ran with -icount, so the guest clock follows the instruction count and timing
+    repeats run to run. Wall-clock checks are enforced again, in virtual time, against a baseline captured the same
+    way. They catch regressions in the code's own timing; they say nothing about real hardware latency.
     """
     th = _threads(cfg)
     checks: list[Check] = []
@@ -108,13 +112,25 @@ def run_checks(trace: Trace, cfg: dict, baseline: dict | None = None,
                 spans[name] = wins
                 c.value = d["total_us"]
                 _judge(c, spec, baseline, "max_total_us")
+            elif kind == "blocking_chain":
+                labels = {pt: t.label for t in th.values() if (pt := t.resolve(trace))}
+                d, wins = A.blocking_chain(trace, th[spec["victim"]], labels)
+                c.detail = d
+                spans[name] = wins
+                c.value = d["total_us"]
+                _judge(c, spec, baseline, "max_total_us")
+                if d.get("longest_chain"):
+                    c.message += f"; {d['windows']} window(s), longest {d['longest_us']:g} us: {d['longest_chain']}"
             else:
                 c.status, c.message = "error", f"unknown check kind {kind!r}"
         except KeyError as ex:
             c.status, c.message = "error", f"config refers to unknown thread or field {ex}"
-        if platform != "hardware" and spec.get("on", "any") == "hardware" and c.status in ("fail", "pass"):
-            c.message = f"[{platform}: reported only] " + c.message
-            c.status = "info"
+        if spec.get("on", "any") == "hardware" and c.status in ("fail", "pass"):
+            if platform == "qemu-icount":
+                c.message = "[qemu-icount: virtual time] " + c.message
+            elif platform != "hardware":
+                c.message = f"[{platform}: reported only] " + c.message
+                c.status = "info"
         checks.append(c)
     return checks, spans
 

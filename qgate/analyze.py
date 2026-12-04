@@ -206,3 +206,194 @@ def inversion(trace: Trace, victim: ThreadSel, others: list[ThreadSel]) -> tuple
     if s:
         out["window_us"] = s.as_dict()
     return out, windows
+
+
+# ---------------------------------------------------------------------------------------------
+# Blocking chains: priority inversion that hides behind a server.
+#
+# On QNX a high-priority thread rarely waits on a mutex directly. It usually waits in MsgSend()
+# (REPLY-blocked) on a server, and that server may itself wait on a mutex held by someone else.
+# QNX boosts the server to the client's priority when it receives the message, and a priority-
+# inheriting mutex boosts the holder. If either link is missing, a medium-priority thread that has
+# nothing to do with the chain runs while the work the high-priority thread waits for sits READY.
+#
+# blocking_chain() rebuilds the chain from the kernel trace alone:
+#   REPLY edge  client -> server thread, from the server's KER_EXIT MSG_RECEIVEV (info->pid/info->tid)
+#   MUTEX edge  waiter -> holder, found when the waiter is made READY by a thread inside
+#               SyncMutexUnlock (KER_CALL SYNC_MUTEX_UNLOCK) on the same CPU
+#   priorities  from the trace's own THREAD events (the effective priority at that moment)
+# An inversion window is time during which the victim is blocked, the thread at the end of its
+# chain is READY (it could do the work) and a thread outside the chain with a LOWER priority than
+# the victim is RUNNING. Correct priority inheritance makes such a window impossible.
+# The thread that has just made the chain end READY (e.g. the holder inside SyncMutexUnlock) is not
+# counted while it finishes that kernel call, for at most WAKER_GRACE_US: the kernel trace shows the
+# wake-up a few microseconds before the context switch.
+# ---------------------------------------------------------------------------------------------
+
+_CHAIN_EDGES = ("MUTEX", "REPLY")
+WAKER_GRACE_US = 200.0
+
+
+def _running_pt(e, running: dict[int, tuple[int, int]]) -> tuple[int, int] | None:
+    return e.pid_tid() or running.get(e.cpu)
+
+
+def _mutex_holders(trace: Trace) -> dict[tuple[tuple[int, int], int], tuple[int, int]]:
+    """(waiter, cycles when its MUTEX wait began) -> the thread that released the mutex to it."""
+    running: dict[int, tuple[int, int]] = {}
+    last_call: dict[tuple[int, int], str] = {}
+    state: dict[tuple[int, int], tuple[str, int]] = {}
+    out: dict[tuple[tuple[int, int], int], tuple[int, int]] = {}
+    for e in trace.events:
+        if e.cls == "KER_CALL":
+            pt = _running_pt(e, running)
+            if pt:
+                last_call[pt] = e.name
+            continue
+        if e.cls != "THREAD" or not e.name.startswith("TH"):
+            continue
+        pt = e.pid_tid()
+        if not pt:
+            continue
+        st = e.name[2:]
+        prev = state.get(pt)
+        if prev and prev[0] == "MUTEX" and st != "MUTEX":
+            rel = running.get(e.cpu)
+            if rel and rel != pt and last_call.get(rel, "").startswith("SYNC_MUTEX_UNLOCK"):
+                out[(pt, prev[1])] = rel
+        if not prev or prev[0] != st:
+            state[pt] = (st, e.cycles)
+        if st == "RUNNING":
+            running[e.cpu] = pt
+        elif running.get(e.cpu) == pt:
+            running.pop(e.cpu, None)
+    return out
+
+
+def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int], str] | None = None
+                   ) -> tuple[dict, list[tuple[float, float]]]:
+    """Inversion windows of `victim`, following REPLY and MUTEX edges through any number of threads."""
+    vpt = victim.resolve(trace)
+    if vpt is None:
+        raise KeyError(f"victim thread {victim.label!r} not in trace")
+    labels = labels or {}
+    holders = _mutex_holders(trace)
+    running: dict[int, tuple[int, int]] = {}
+    state: dict[tuple[int, int], tuple[str, int]] = {}
+    prio: dict[tuple[int, int], int] = {}
+    served_by: dict[tuple[int, int], tuple[int, int]] = {}
+    woke_by: dict[tuple[int, int], tuple[tuple[int, int], int]] = {}  # thread -> (who made it READY, when)
+    grace = int(WAKER_GRACE_US * trace.cycles_per_sec / 1_000_000)
+    vprio = victim.prio
+    windows: list[tuple[float, float]] = []
+    chains: list[str] = []
+    who: list[str] = []
+    open_w: float | None = None
+    open_desc = open_who = ""
+    edges_seen = {"REPLY": 0, "MUTEX": 0}
+    blocked_us = 0.0
+    blocked_at: float | None = None
+
+    def name(pt: tuple[int, int]) -> str:
+        nm = labels.get(pt) or f"{trace.proc_names.get(pt[0], pt[0])}/t{pt[1]}"
+        return f"{nm}({prio.get(pt, '?')})"
+
+    def chain() -> tuple[list[tuple[int, int]], list[str]]:
+        path, kinds = [vpt], []
+        node = vpt
+        for _ in range(16):
+            st = state.get(node, ("", 0))
+            if st[0] == "MUTEX":
+                nxt = holders.get((node, st[1]))
+            elif st[0] == "REPLY":
+                nxt = served_by.get(node)
+            else:
+                break
+            if nxt is None or nxt in path:
+                break
+            path.append(nxt)
+            kinds.append(st[0])
+            node = nxt
+        return path, kinds
+
+    for e in trace.events:
+        t = trace.us(e.cycles - trace.t0)
+        if e.cls == "KER_EXIT" and e.name.startswith("MSG_RECEIVEV"):
+            srv = _running_pt(e, running)
+            try:
+                cl = (int(e.params["info->pid"], 0), int(e.params["info->tid"], 0))
+            except (KeyError, ValueError):
+                cl = None
+            if srv and cl:
+                served_by[cl] = srv
+            continue
+        if e.cls != "THREAD" or not e.name.startswith("TH"):
+            continue
+        pt = e.pid_tid()
+        if not pt:
+            continue
+        st = e.name[2:]
+        if "priority" in e.params:
+            try:
+                prio[pt] = int(e.params["priority"], 0)
+            except ValueError:
+                pass
+        prev = state.get(pt)
+        if st == "READY" and (not prev or prev[0] != "READY") and running.get(e.cpu) not in (None, pt):
+            woke_by[pt] = (running[e.cpu], e.cycles)
+        if not prev or prev[0] != st:
+            state[pt] = (st, e.cycles)
+        if st == "RUNNING":
+            running[e.cpu] = pt
+        elif running.get(e.cpu) == pt:
+            running.pop(e.cpu, None)
+        if pt == vpt and st in _CHAIN_EDGES and prev and prev[0] != st:
+            vprio = prio.get(vpt, victim.prio)
+        vblocked = state.get(vpt, ("",))[0] in _CHAIN_EDGES
+        if vblocked and blocked_at is None:
+            blocked_at = t
+        elif not vblocked and blocked_at is not None:
+            blocked_us += t - blocked_at
+            blocked_at = None
+        inv = False
+        if vblocked and vprio is not None:
+            path, kinds = chain()
+            end = path[-1]
+            if len(path) > 1 and state.get(end, ("",))[0] == "READY":
+                wk = woke_by.get(end)
+                intruders = [r for r in running.values()
+                             if r not in path and prio.get(r, vprio) < vprio
+                             and not (wk and r == wk[0] and state[r][1] <= wk[1] and e.cycles - wk[1] <= grace)]
+                if intruders:
+                    inv = True
+                    if open_w is None:
+                        for k in kinds:
+                            edges_seen[k] += 1
+                        hops = "".join(f"{name(a)} -{k}-> " for a, k in zip(path, kinds))
+                        open_who = name(intruders[0])
+                        open_desc = f"{hops}{name(end)} READY while {open_who} ran"
+        if inv and open_w is None:
+            open_w = t
+        elif not inv and open_w is not None:
+            windows.append((open_w, t))
+            chains.append(open_desc)
+            who.append(open_who)
+            open_w = None
+    if open_w is not None:
+        windows.append((open_w, trace.us(trace.events[-1].cycles - trace.t0)))
+        chains.append(open_desc)
+        who.append(open_who)
+    durs = [b - a for a, b in windows]
+    out: dict = {"windows": len(windows), "total_us": round(sum(durs), 3),
+                 "victim_blocked_us": round(blocked_us, 3), "mutex_holders_found": len(holders),
+                 "reply_edges": len(served_by)}
+    if windows:
+        i = max(range(len(durs)), key=durs.__getitem__)
+        out["longest_us"] = round(durs[i], 3)
+        out["longest_chain"] = chains[i]
+        out["via_server_windows"] = sum(1 for c in chains if "-REPLY->" in c)
+        ran: dict[str, float] = {}
+        for w, dur in zip(who, durs):
+            ran[w] = ran.get(w, 0.0) + dur
+        out["ran_instead_us"] = {k: round(v, 1) for k, v in sorted(ran.items(), key=lambda kv: -kv[1])[:5]}
+    return out, windows

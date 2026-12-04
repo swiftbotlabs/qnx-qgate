@@ -1,31 +1,57 @@
 ---
 title: Catch a priority inversion in a QNX 8.0 app with the kernel trace
-description: Run QNX 8.0 in QEMU, break a real-time app on purpose, read the inversion in the kernel trace, fix it, and gate it in CI.
+description: Run QNX 8.0 in QEMU, plant a priority-inversion regression, read it in the kernel trace, and make CI fail the build on it. Under 30 minutes.
 ---
 
-<!-- codelab metadata: id qnx-priority-inversion-kernel-trace · categories QNX, Real-time, Debugging · ~34 min -->
+<!-- codelab metadata: id qnx-priority-inversion-kernel-trace · categories QNX, Real-time, Debugging, CI · 29 min -->
 
 # Catch a priority inversion in a QNX 8.0 app with the kernel trace
 
 ## What you'll build
-Duration: 2:00
+Duration: 1:00
 
 A small real-time program for QNX 8.0 with a 1 kHz control loop, a logger that shares the loop's mutex, and a busy
-telemetry thread. You will:
+telemetry thread. In under 30 minutes you will:
 
 1. Run it on QNX 8.0 in QEMU (no board, no KVM needed).
-2. Break it on purpose so it suffers an **unbounded priority inversion**.
-3. Record the instrumented kernel's trace and **read the inversion line by line**.
-4. Fix it with priority inheritance and see the fix in the trace.
-5. Turn the check into a CI gate that keeps it fixed.
+2. Plant a regression: an **unbounded priority inversion**.
+3. Read the inversion line by line in the instrumented kernel's trace.
+4. Make a CI gate fail the build on it (`exit 1`), fix it, and watch the gate pass (`exit 0`).
+5. Hide the same bug behind a QNX message-passing server, and catch it there too.
 
-What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 with a free
-[QNX Everywhere](https://qnx.software/en/developers/get-started/qnx-everywhere) licence, `qemu-system-x86_64`, Python 3.11+.
+What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
+[QNX Everywhere](https://qnx.software/en/developers/get-started/qnx-everywhere) licence, `qemu-system-x86_64`, Python 3.11+,
+and this repository: `git clone https://github.com/swiftbotlabs/qnx-qgate && cd qnx-qgate`.
+
+## See the gate work first
+Duration: 2:00
+
+Before building anything, run the gate on two real QNX 8.0 captures of the program you are about to write. They are
+committed in `tests/real/` (this step needs no SDP):
+
+```
+python3 -m qgate.cli check tests/real/tcg/good-1.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu; echo "exit $?"
+python3 -m qgate.cli check tests/real/tcg/nopi.txt.gz   -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu; echo "exit $?"
+```
+
+The second one is the bug you are about to plant:
+
+```
+INFO  ctrl wake-up latency p99: [qemu: reported only] 74.971 us (baseline 79.8733)
+INFO  ctrl deadline misses (500 us): [qemu: reported only] 16 misses > limit 0 misses
+FAIL  ctrl priority inversion: 391.78 us > limit 0 us
+FAIL  ctrl blocking chain inversion: 10727.1 us > limit 0 us; 182 window(s), longest 766.094 us: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran
+PASS  client MsgSend round trip p50: 53.8718 us (baseline 82.9254)
+exit 1
+```
+
+Exit code `1` is what fails a CI job. The rest of this codelab produces that trace yourself, from source.
 
 ## Set up QNX 8.0 in QEMU
-Duration: 6:00
+Duration: 5:00
 
-Install the SDP 8.0 baseline from the QNX Software Center, plus the `mkqnximage` host tool. Then source the environment:
+Install the `mkqnximage` host tool from the QNX Software Center along with SDP 8.0, source the SDP environment and build
+a minimal image:
 
 ```
 source ~/qnx800/qnxsdp-env.sh
@@ -34,8 +60,7 @@ mkqnximage --type=qemu --arch=x86_64 --noprompt --ssh-ident=none --cpu=1 --ram=5
 ```
 
 One CPU keeps the experiment honest: on a single core, thread priorities alone decide who runs.
-`mkqnximage` builds a bootable image with the instrumented kernel (`procnto-smp-instr`) and `tracelogger` in
-about a minute or less.
+The image boots the instrumented kernel (`procnto-smp-instr`) and includes `tracelogger`.
 
 Boot it with a serial console:
 
@@ -47,9 +72,9 @@ qemu-system-x86_64 -accel tcg -cpu max -smp 1 -m 512M -nographic \
 Wait for `Startup complete`, then check with `uname -a` (`QNX noname 8.0.0 ... x86pc x86_64`). Quit QEMU with Ctrl-A then X.
 
 ## Write the program
-Duration: 6:00
+Duration: 4:00
 
-Get [`demo/rtdemo.c`](../demo/rtdemo.c). The parts that matter:
+Open [`demo/rtdemo.c`](../demo/rtdemo.c). The parts that matter:
 
 ```c
 /* The control loop: absolute-time 1 kHz loop, marked with user trace events */
@@ -62,38 +87,38 @@ pthread_mutex_unlock(&shared);
 TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, _NTO_TRACE_USERFIRST + 2, cycle, 0); /* done */
 ```
 
-| thread | priority | what it does |
-|---|---|---|
-| ctrl | 50 | the loop above, deadline 500 µs |
-| logger | 10 | holds `shared` for ~300 µs every 10 ms |
-| telem | 30 | 700 µs of unrelated work, woken while the logger holds the lock |
+| thread | tid | priority | what it does |
+|---|---|---|---|
+| ctrl | 2 | 50 | the loop above, deadline 500 µs |
+| logger | 3 | 10 | holds `shared` for ~300 µs every 10 ms |
+| telem | 4 | 30 | 700 µs of unrelated work, woken while the logger holds the lock |
 
-Every thread pins itself to CPU 0 with `ThreadCtl(_NTO_TCTL_RUNMASK, ...)` and sets `SCHED_FIFO` priority.
+Every thread pins itself to CPU 0 with `ThreadCtl(_NTO_TCTL_RUNMASK, ...)` and sets a `SCHED_FIFO` priority.
 
-Build it and add it to the image's data partition:
+Build it from the repository directory and add it to the image's data partition:
 
 ```
-qcc -Vgcc_ntox86_64 -O2 -Wall -o rtdemo rtdemo.c
+qcc -Vgcc_ntox86_64 -O2 -Wall -o rtdemo demo/rtdemo.c
 echo "[uid=0 gid=0 perms=0755] opt/rtdemo=$PWD/rtdemo" >> ~/qnx-vm/local/snippets/data_files.custom
 (cd ~/qnx-vm && mkqnximage --build)
 ```
 
-## Break it
-Duration: 3:00
+## Plant the regression
+Duration: 2:00
 
 QNX mutexes use priority inheritance by default. Code ported from elsewhere often loses it, for example by setting a
-protocol explicitly or using a semaphore as a lock. Our `--no-pi` flag does exactly that:
+protocol explicitly or using a semaphore as a lock. The `--no-pi` flag does exactly that:
 
 ```c
 pthread_mutexattr_setprotocol(&ma, no_pi ? PTHREAD_PRIO_NONE : PTHREAD_PRIO_INHERIT);
 ```
 
-Without inheritance, this can happen: the logger (10) holds the lock, ctrl (50) wants it and blocks, telem (30)
-becomes ready and preempts the logger, and ctrl waits for telem's whole job even though telem has nothing to do with
+Without inheritance this can happen: the logger (10) holds the lock, ctrl (50) wants it and blocks, telem (30)
+becomes ready and preempts the logger, and ctrl waits for telem's whole job although telem has nothing to do with
 the lock.
 
 ## Trace it
-Duration: 5:00
+Duration: 4:00
 
 Boot the image and, in the QNX shell, record 3 s of wide-mode kernel events while the program runs for 2 s:
 
@@ -101,80 +126,117 @@ Boot the image and, in the QNX shell, record 3 s of wide-mode kernel events whil
 tracelogger -w -s 3 -f /tmp/nopi.kev & sleep 1; /data/opt/rtdemo --seconds 2 --no-pi; wait
 ```
 
-Copy `/tmp/nopi.kev` to the host (scp if the image has networking, or our `scripts/qnx_serial.py --fetch` over the serial
-console) and print it:
+Copy `/tmp/nopi.kev` to the host (scp if your image has networking, or `scripts/qnx_serial.py --fetch` over the serial
+console; `scripts/capture.sh nopi --no-pi` does the build, boot, trace and copy in one command).
+
+Now read one inversion by hand. These lines are from `tests/real/tcg/nopi.txt.gz` (`zcat` it, or run
+`traceprinter -f nopi.kev` on yours; timestamps, CPU and policy fields trimmed). Thread 2 is ctrl, 3 the logger, 4 telem.
+In this cycle ctrl spent 352 µs waiting for the lock and finished 474 µs after its release time:
 
 ```
-traceprinter -f nopi.kev -o nopi.txt
-```
-
-Now read one inversion by hand. Thread 2 is ctrl, 3 is the logger and 4 is telem. These lines come from a real capture:
-
-```
-THREAD :THMUTEX    pid:602124 tid:2 priority:50   <- ctrl blocks on the shared mutex
-THREAD :THRUNNING  pid:602124 tid:4 priority:30   <- telem runs, although ctrl (50) is waiting
-THREAD :THSEM      pid:602124 tid:4 priority:30   <- telem finishes and blocks
-THREAD :THRUNNING  pid:602124 tid:3 priority:10   <- only now the lock holder runs, still at priority 10
-THREAD :THREADY    pid:602124 tid:2 priority:50   <- lock released, ctrl ready again
-USREVENT :EVENT:2  , d0:0x0000000a                 <- cycle 10 done
+THREAD   :THMUTEX    pid:585746 tid:2 priority:50   <- ctrl blocks on the shared mutex
+THREAD   :THRUNNING  pid:585746 tid:4 priority:30   <- telem runs, although ctrl (50) is waiting
+THREAD   :THSEM      pid:585746 tid:4 priority:30   <- telem finishes its job and blocks
+THREAD   :THRUNNING  pid:585746 tid:3 priority:10   <- only now the lock holder runs, still at priority 10
+KER_CALL :SYNC_MUTEX_UNLOCK/81                      <- it releases the lock
+THREAD   :THREADY    pid:585746 tid:2 priority:50   <- ctrl is ready again
+THREAD   :THRUNNING  pid:585746 tid:2 priority:50
+USREVENT :EVENT:2    , d0:0x000002e8                <- cycle 744 done
 ```
 
 The kernel recorded the cause directly: ctrl waited in `THMUTEX` while an unrelated, lower-priority thread ran.
 
-## See it in a report
-Duration: 4:00
+## Gate it
+Duration: 3:00
 
-Reading traces by hand doesn't scale. Install [qgate](../README.md) and run its check:
+Reading traces by hand doesn't scale. Let the gate read it. qgate takes the binary `.kev` directly (it calls the SDP's
+own `traceprinter`, so keep the SDP environment sourced) or `traceprinter` text:
 
 ```
-pip install .
-qgate check nopi.txt -c examples/rtdemo.toml --platform qemu --html report.html
+python3 -m qgate.cli check nopi.kev -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu \
+  --junit junit.xml --html report.html; echo "exit $?"
 ```
 
-![qgate report for the no-PI run](img/report-nopi.png)
+`exit 1`: the build fails. `junit.xml` shows the failed checks in any CI system, and `report.html` (one file, no
+JavaScript) zooms in on the worst failing window: ctrl in red (`MUTEX`) while telem runs and the lock holder waits.
+This one is the run from the demo video (`tests/real/video/nopi.txt.gz`), with a 2.4 ms window:
 
-The timeline zooms to the first failing window: ctrl in red (`MUTEX`) while telem runs.
+![qgate report for a no-PI run: ctrl blocked on the mutex while telem runs](img/report-nopi.png)
 
 ## Fix it
 Duration: 3:00
 
-Remove the explicit protocol, or set `PTHREAD_PRIO_INHERIT`, rebuild, and trace the default run. The same moment
-now looks like this:
+Remove the explicit protocol, or set `PTHREAD_PRIO_INHERIT`, rebuild, and trace the default run (`rtdemo --seconds 2`).
+The same moment now looks like this (from `tests/real/tcg/good-1.txt.gz`):
 
 ```
-THREAD :THREADY    pid:602124 tid:3 priority:50   <- the logger has inherited ctrl's priority
-THREAD :THMUTEX    pid:602124 tid:2 priority:50   <- ctrl waits for the lock...
-THREAD :THRUNNING  pid:602124 tid:3 priority:50   <- ...and the holder runs at 50, so telem (30) can't cut in
+KER_CALL :SYNC_MUTEX_LOCK/80                        <- ctrl asks for the lock; the logger holds it
+THREAD   :THREADY    pid:585746 tid:3 priority:50   <- the logger inherits ctrl's priority (it was 10)
+THREAD   :THMUTEX    pid:585746 tid:2 priority:50   <- ctrl waits for the lock...
+THREAD   :THRUNNING  pid:585746 tid:3 priority:50   <- ...and the holder runs at 50, so telem (30) can't cut in
+KER_CALL :SYNC_MUTEX_UNLOCK/81                      <- the logger releases the lock
+THREAD   :THREADY    pid:585746 tid:2 priority:50   <- ctrl is ready again
 ```
 
-With inheritance, the kernel boosts the lock holder to the highest priority among its waiters, so ctrl waits at most
-for the logger's own critical section. Run `qgate check` again: the inversion check reports 0 µs and passes.
+The kernel boosts the lock holder to the priority of its highest waiter, so ctrl waits only for the logger's own
+critical section. Run `qgate check` again: both inversion checks report 0 µs and the gate exits `0`.
 
-![qgate report for the fixed run](img/report-pi.png)
+![qgate report for the fixed run: every check passes](img/report-pi.png)
+
+## Hide it behind a server
+Duration: 2:00
+
+In a QNX system a high-priority thread rarely waits on a mutex itself. It sends a message to a server, and the server
+waits on the mutex. Run `rtdemo --via-server --no-pi`: ctrl now publishes its state with `MsgSend()` to a "store"
+thread that takes the lock. QNX runs the store at ctrl's priority (message-driven priority inheritance), but the
+logger is still not boosted:
+
+```
+python3 -m qgate.cli check tests/real/tcg/via-server-nopi.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu
+```
+```
+INFO  ctrl wake-up latency p99: [qemu: reported only] 85.9949 us (baseline 79.8733)
+INFO  ctrl deadline misses (500 us): [qemu: reported only] 43 misses > limit 0 misses
+PASS  ctrl priority inversion: 0 us
+FAIL  ctrl blocking chain inversion: 7311.22 us > limit 0 us; 156 window(s), longest 673.247 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran
+PASS  client MsgSend round trip p50: 44.227 us (baseline 82.9254)
+exit 1
+```
+
+ctrl is blocked in `REPLY`, not `MUTEX`, so a check that watches ctrl's mutex waits sees nothing. The
+`blocking_chain` check follows the chain through the kernel trace: `MsgReceive` tells it which server thread got
+ctrl's message, `SyncMutexUnlock` tells it who held the mutex, and the trace's own priorities tell it that a
+lower-priority thread ran while the end of the chain was ready to run.
+
+![qgate report for the via-server run: ctrl in REPLY, the store in MUTEX, telem running](img/report-chain.png)
 
 ## Keep it fixed in CI
-Duration: 4:00
+Duration: 2:00
 
-Record a few known-good runs and make a baseline (the median per metric):
+Record a few known-good runs, make a baseline (the median per metric), and check every new capture against it:
 
 ```
-qgate baseline good1.txt good2.txt good3.txt -c examples/rtdemo.toml -o baseline.json
-qgate check new.txt -c examples/rtdemo.toml -b baseline.json --platform qemu --junit junit.xml
+python3 -m qgate.cli baseline good1.kev good2.kev good3.kev -c examples/rtdemo.toml -o baseline.json
+python3 -m qgate.cli check new.kev -c examples/rtdemo.toml -b baseline.json --platform qemu --junit junit.xml
 ```
 
-Under QEMU, wall-clock numbers (wake-up latency, deadline misses) vary from run to run, so the config marks them
-`on = "hardware"`: in a QEMU run they are reported but never fail the build. The inversion check comes from the order
-of kernel events, which emulation speed doesn't change, so it is enforced everywhere. In our captures it was 0 in every
-default run and non-zero in every `--no-pi` run.
+Under plain QEMU, wall-clock numbers (wake-up latency, deadline misses) move from run to run, so the config marks them
+`on = "hardware"`: reported, never failing the build. The inversion checks come from the order of kernel events, which
+emulation speed doesn't change, so they are enforced everywhere.
 
-Tip: the SDP host tools are x86_64 Linux binaries. On an ARM64 Linux host they also run under `qemu-user` (binfmt), which
-is how this codelab was tested.
+Want wall-clock checks in QEMU too? Boot with `-icount shift=0,sleep=off,align=off`
+(`QGATE_ICOUNT=shift=0,sleep=off,align=off QGATE_SETTLE=20 scripts/capture.sh ...`). The guest clock then follows the
+instruction count, not the host clock. In five identical runs the `MsgSend` median was 26.924 µs every time and no run missed a deadline, against 57.6 to 84.8 µs and 17 to 67 misses without it (`tests/real/`). Use `--platform qemu-icount` and a baseline captured the same way.
+
+Tip: the SDP host tools are x86_64 Linux binaries. On an ARM64 Linux host they also run under `qemu-user` (binfmt),
+which is how this codelab was tested.
 
 ## What you learned
 Duration: 1:00
 
 - How to build and boot a QNX 8.0 image in QEMU with `mkqnximage`, and get files on and off it.
-- How `tracelogger` and `traceprinter` expose scheduling decisions: `THMUTEX`, `THRUNNING`, priorities and your own
-  user events.
-- What an unbounded priority inversion looks like in a kernel trace, and how priority inheritance prevents it.
-- Why CI on an emulator should gate on causal facts and leave wall-clock timing to hardware.
+- How `tracelogger` and `traceprinter` expose scheduling decisions: `THMUTEX`, `THREPLY`, `THRUNNING`, priorities and
+  your own user events.
+- What an unbounded priority inversion looks like in a kernel trace, directly and through a message-passing server,
+  and how priority inheritance prevents both.
+- Why CI on an emulator should gate on causal facts, and how `-icount` makes timing checks repeatable there too.

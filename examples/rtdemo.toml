@@ -1,6 +1,6 @@
 title = "rtdemo on QNX 8.0 (QEMU x86_64)"
 
-# rtdemo creates its threads in a fixed order: ctrl=2 logger=3 telem=4 server=5 client=6 (main=1).
+# rtdemo creates its threads in a fixed order: ctrl=2 logger=3 telem=4 server=5 client=6 store=7 (main=1).
 [[thread]]
 label = "ctrl"
 proc = "rtdemo"
@@ -21,9 +21,19 @@ tid = 4
 prio = 30
 
 [[thread]]
+label = "server"
+proc = "rtdemo"
+tid = 5
+
+[[thread]]
 label = "client"
 proc = "rtdemo"
 tid = 6
+
+[[thread]]
+label = "store"
+proc = "rtdemo"
+tid = 7
 
 [[check]]
 name = "ctrl wake-up latency p99"
@@ -49,6 +59,15 @@ name = "ctrl priority inversion"
 kind = "inversion"
 victim = "ctrl"
 max_total_us = 0   # causal: exact from the kernel trace, enforced everywhere (QEMU included)
+
+# The same bug when ctrl reaches the mutex through a server (rtdemo --via-server): ctrl is REPLY-blocked, not
+# MUTEX-blocked, so the check above sees nothing. blocking_chain follows MsgSend -> server -> mutex holder, with
+# priorities read from the trace, and fails when the end of the chain is READY while a lower-priority thread runs.
+[[check]]
+name = "ctrl blocking chain inversion"
+kind = "blocking_chain"
+victim = "ctrl"
+max_total_us = 0
 
 [[check]]
 name = "client MsgSend round trip p50"

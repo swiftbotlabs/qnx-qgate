@@ -4,6 +4,10 @@
 #
 #   scripts/capture.sh NAME [rtdemo args...]      -> traces/NAME.kev, traces/NAME.txt
 #
+#   QGATE_ICOUNT=shift=0,sleep=off,align=off QGATE_SETTLE=20 scripts/capture.sh ...
+#       runs QEMU with -icount (guest clock follows the instruction count, not the host) and waits 20 host
+#       seconds after login so boot-time services are idle before the trace starts
+#
 # Needs: QNX SDP 8.0 sourced (qnxsdp-env.sh) with your own licence, mkqnximage, qemu-system-x86_64.
 # Nothing from the SDP is stored in this repository.
 set -euo pipefail
@@ -19,7 +23,7 @@ if [ ! -f "$img/local/options" ]; then
   echo "[uid=0 gid=0 perms=0755] opt/rtdemo=$here/demo/rtdemo" >> "$img/local/snippets/data_files.custom"
 fi
 (cd "$img" && mkqnximage --build >/dev/null)
-python3 -u "$here/scripts/qnx_serial.py" "$img" --quiet --timeout 400 \
+python3 -u "$here/scripts/qnx_serial.py" "$img" --quiet --timeout 400 ${QGATE_ICOUNT:+--icount "$QGATE_ICOUNT"} --settle "${QGATE_SETTLE:-0}" \
   --cmd "waitfor /data/opt/rtdemo 60" --cmd "sleep 8" \
   --cmd "tracelogger -w -s 3 -f /tmp/$name.kev >/tmp/tl.out 2>&1 & sleep 1; /data/opt/rtdemo --seconds 2 $* >/tmp/$name.out; wait" \
   --fetch "/tmp/$name.kev" "$out/$name.kev" --fetch "/tmp/$name.out" "$out/$name.out"

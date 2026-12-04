@@ -4,7 +4,8 @@
   qgate baseline TRACE.txt -c qgate.toml -o baseline.json
   qgate summary TRACE.txt
 
-TRACE.txt is `traceprinter -f trace.kev` output (wide mode recommended: tracelogger -w).
+TRACE is a binary .kev from `tracelogger -w` (decoded with the SDP's own traceprinter, which must be on PATH),
+or its `traceprinter` text output, plain or .gz/.xz. The kind is detected from the content.
 Exit code: 0 pass, 1 a check failed, 2 a check could not be evaluated or bad input.
 """
 from __future__ import annotations
@@ -24,8 +25,9 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(name)
         p.add_argument("trace", nargs="+" if name == "baseline" else None)
         p.add_argument("-c", "--config", required=True)
-        p.add_argument("--platform", default="hardware", choices=["hardware", "qemu"],
-                       help="qemu: checks marked on=\"hardware\" are reported but do not fail")
+        p.add_argument("--platform", default="hardware", choices=["hardware", "qemu", "qemu-icount"],
+                       help="qemu: checks marked on=\"hardware\" are reported but do not fail; qemu-icount: QEMU ran "
+                            "with -icount (deterministic guest clock), so they are enforced in virtual time")
         p.add_argument("--cycles-per-sec", type=int)
         if name == "check":
             p.add_argument("-b", "--baseline")

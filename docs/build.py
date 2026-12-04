@@ -85,8 +85,9 @@ def build_codelab():
 
 def build_index():
     body = f"""<header><div class="kick">qgate</div><h1>A real-time regression gate for QNX 8.0, built on the kernel's own trace</h1>
-<div class="meta">Causal checks (priority inversion, message passing) stay exact under QEMU, so they can fail a build on any CI
-machine. Wall-clock limits are reported under emulation and enforced on hardware.</div></header>
+<div class="meta">Causal checks (priority inversion, directly or through message-passing servers) stay exact under QEMU, so
+they can fail a build on any CI machine. Wall-clock limits are enforced on hardware and under QEMU -icount, and reported
+under plain emulation.</div></header>
 <nav class="toc"><ol><li><a href="codelab.html">Codelab: catch a priority inversion in a QNX 8.0 app with the kernel trace</a></li>
 <li><a href="{REPO}">Source, README and build instructions</a></li></ol></nav>
 <p><img src="img/report-nopi.png" alt="qgate report: the no-priority-inheritance run fails on priority inversion"></p>"""

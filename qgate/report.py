@@ -53,10 +53,10 @@ def html_report(trace: Trace, checks: list[Check], spans: dict, title: str = "QN
     end = trace.us(trace.events[-1].cycles - trace.t0) if trace.events else 1.0
     lo, hi = window_us or (0.0, end)
     if window_us is None:
-        # zoom on the first failing span so the problem is visible without JS
+        # zoom on the longest window of the first failing check, so the problem is visible without JS
         for c in checks:
             if c.status == "fail" and spans.get(c.name):
-                a, b = spans[c.name][0]
+                a, b = max(spans[c.name], key=lambda w: w[1] - w[0])
                 pad = max(1000.0, (b - a) * 2)
                 lo, hi = max(0.0, a - pad), min(end, b + pad)
                 break
@@ -81,7 +81,7 @@ def html_report(trace: Trace, checks: list[Check], spans: dict, title: str = "QN
     for c in checks:
         if c.status != "fail":
             continue
-        for a, b in spans.get(c.name, [])[:50]:
+        for a, b in spans.get(c.name, []):
             if b < lo or a > hi:
                 continue
             x0 = left + (max(a, lo) - lo) * scale
@@ -118,7 +118,7 @@ td,th{{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;verti
 <h1>{html.escape(title)}</h1><div class="v {verdict}">{verdict}</div><div class="meta">{meta}</div>
 <table><thead><tr><th></th><th>Check</th><th class="n">Value</th><th class="n">Baseline</th><th class="n">Limit</th><th>Detail</th></tr></thead>
 <tbody>{''.join(trs)}</tbody></table>
-<h2 style="font-size:17px">Thread states {'around the first failure' if verdict == 'FAIL' else ''}</h2>
+<h2 style="font-size:17px">Thread states {'around the worst failing window' if verdict == 'FAIL' else ''}</h2>
 <div class="lg">{legend}</div><div class="wrap">{svg}</div>
 <p class="meta">Shaded red: windows that broke a check. Source: QNX instrumented kernel trace (tracelogger → traceprinter).</p>
 </body></html>

@@ -9,7 +9,13 @@ holding `key:value` pairs. Header lines `TRACE_<KEY>:: value` describe the trace
 """
 from __future__ import annotations
 
+import gzip
+import io
+import lzma
+import os
 import re
+import shutil
+import subprocess
 from dataclasses import dataclass, field
 from typing import Iterable, Iterator
 
@@ -17,7 +23,7 @@ _EVENT_RE = re.compile(
     r"^t:0x(?P<clk>[0-9a-fA-F]+)\s+CPU:(?P<cpu>\d+)\s+(?P<cls>[A-Z_]+)\s*:(?P<rest>.*)$"
 )
 _HEADER_RE = re.compile(r"^\s*(TRACE_[A-Z_]+)::\s*(.*?)\s*$")
-_KV_RE = re.compile(r"([A-Za-z_][\w()]*):\s*(\"[^\"]*\"|\S+?)(?:,|\s|$)")
+_KV_RE = re.compile(r"([A-Za-z_](?:[\w()]|->)*):\s*(\"[^\"]*\"|\S+?)(?:,|\s|$)")  # keys like info->pid
 
 
 @dataclass
@@ -124,9 +130,67 @@ def parse_lines(lines: Iterable[str], cycles_per_sec: int | None = None) -> Trac
     return Trace(header, events, cps, names, warnings)
 
 
-def parse_file(path: str, cycles_per_sec: int | None = None) -> Trace:
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        return parse_lines(fh, cycles_per_sec)
+MAX_TEXT_BYTES = 2 << 30  # refuse more than 2 GiB of (decompressed) traceprinter text
+KEV_MAGIC = b"TRACE_HEADER_BEGIN::"
+
+
+def _capped(lines: Iterable[str], limit: int) -> Iterator[str]:
+    n = 0
+    for line in lines:
+        n += len(line)
+        if n > limit:
+            raise ValueError(f"trace text larger than {limit} bytes: refusing (decompression bomb or wrong file?)")
+        yield line
+
+
+def sniff(path: str) -> str:
+    """Kind of trace file, decided by content (not by name): kev | gzip | xz | text."""
+    with open(path, "rb") as fh:
+        head = fh.read(64)
+    if head.startswith(KEV_MAGIC):
+        return "kev"
+    if head[:2] == b"\x1f\x8b":
+        return "gzip"
+    if head[:6] == b"\xfd7zXZ\x00":
+        return "xz"
+    if b"\x00" in head:
+        raise ValueError(f"{path}: binary file that is neither a QNX .kev trace nor gzip/xz traceprinter text")
+    return "text"
+
+
+def parse_file(path: str, cycles_per_sec: int | None = None, max_bytes: int = MAX_TEXT_BYTES) -> Trace:
+    """Parse traceprinter text (plain, .gz or .xz), or a binary .kev trace through the SDP's own `traceprinter`.
+
+    A .kev file is never decoded by qgate itself: it is handed to QNX's `traceprinter` (found on PATH after
+    sourcing qnxsdp-env.sh, or set QGATE_TRACEPRINTER), and its text output is parsed.
+    """
+    kind = sniff(path)
+    if kind == "kev":
+        tp = os.environ.get("QGATE_TRACEPRINTER") or shutil.which("traceprinter")
+        if not tp:
+            raise ValueError(f"{path} is a binary QNX trace: source qnxsdp-env.sh so `traceprinter` is on PATH "
+                             "(or pass traceprinter text)")
+        proc = subprocess.Popen([tp, "-f", os.path.abspath(path)], stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+        err: Exception | None = None
+        try:
+            text = io.TextIOWrapper(proc.stdout, encoding="utf-8", errors="replace")
+            tr = parse_lines(_capped(text, max_bytes), cycles_per_sec)
+        except ValueError as ex:
+            err = ex
+            proc.kill()
+        finally:
+            proc.stdout.close()
+            rc = proc.wait()
+        killed_by_us = err is not None and rc == -9
+        if rc != 0 and not killed_by_us:
+            raise ValueError(f"traceprinter failed on {path} (exit {rc})")
+        if err is not None:
+            raise err
+        return tr
+    opener = {"gzip": gzip.open, "xz": lzma.open}.get(kind, open)
+    with opener(path, "rt", encoding="utf-8", errors="replace") as fh:
+        return parse_lines(_capped(fh, max_bytes), cycles_per_sec)
 
 
 def thread_states(trace: Trace) -> Iterator[tuple[Event, tuple[int, int], str]]:

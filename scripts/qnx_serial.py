@@ -17,6 +17,13 @@ def main():
     ap.add_argument("--ram", default="512M")
     ap.add_argument("--smp", default="1")
     ap.add_argument("--log")
+    ap.add_argument("--settle", type=float, default=0,
+                    help="after login, wait this many HOST seconds before the first command, so boot-time services "
+                         "(dhcpcd, sshd, startup scripts) are done before tracing; needed with --icount sleep=off, "
+                         "where guest sleeps take almost no host time")
+    ap.add_argument("--icount", metavar="SPEC",
+                    help="pass -icount SPEC to QEMU (e.g. 'shift=3,sleep=off'): guest time follows the instruction "
+                         "count, not the host clock, so timing no longer depends on host load")
     ap.add_argument("--fetch", nargs=2, action="append", default=[], metavar=("REMOTE", "LOCAL"),
                     help="copy a target file to the host (gzip+base64 over the serial console)")
     ap.add_argument("--quiet", action="store_true")
@@ -27,6 +34,10 @@ def main():
             "-netdev", "user,id=net0", "-device", "virtio-net-pci,netdev=net0",
             "-object", "rng-random,filename=/dev/urandom,id=rng0", "-device", "virtio-rng-pci,rng=rng0",
             "-serial", "mon:stdio", "-no-reboot"]
+    if a.icount:
+        if not re.fullmatch(r"[a-z0-9=,]{1,64}", a.icount):
+            sys.exit("qnx_serial: bad --icount value")
+        qemu += ["-icount", a.icount]
     p = subprocess.Popen(qemu, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0)
     buf = b""
     log = open(a.log, "wb") if a.log else None
@@ -61,6 +72,11 @@ def main():
             send("root"); read_until(re.compile(rb"assword: ?$|# $"), 30)
             if buf.rstrip().endswith(b"assword:"):
                 send("root"); read_until(PROMPT, 30)
+        if a.settle > 0:
+            read_until(re.compile(rb"(?!x)x"), a.settle)  # drain console output for a.settle host seconds
+            buf = b""
+            send("")
+            read_until(PROMPT, 30)
         for c in a.cmd:
             buf = b""
             send(c)

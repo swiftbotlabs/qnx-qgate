@@ -1,0 +1,7 @@
+{
+  "client MsgSend round trip p50": 26.92400269240027,
+  "ctrl blocking chain inversion": 0,
+  "ctrl deadline misses (500 us)": 0.0,
+  "ctrl priority inversion": 0,
+  "ctrl wake-up latency p99": 2.1690002169000215
+}
