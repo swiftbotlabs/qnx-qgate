@@ -40,3 +40,27 @@ store thread; `examples/rtdemo.toml` reads them unchanged).
 only, `slow` fails on the `MsgSend` median only, the baselines in `examples/` are the median of the five good runs of
 each mode, and the `-icount` runs repeat the `MsgSend` timing. Spread: `scripts/spread.py -c examples/rtdemo.toml
 tcg=$(ls tests/real/tcg/good-*.txt.gz | paste -sd,) icount=$(ls tests/real/icount/good-*.txt.gz | paste -sd,)`.
+
+## Newer checks and third-party code (`faults/`, `thirdparty/`)
+
+Captured 2026-12-04 with `scripts/retrace.py` (one QEMU boot per scenario file, `tracelogger -w` at priority 40,
+printed with the SDP's `traceprinter`, gzip'd, unmodified). One broken and one fixed run per check, picked from the
+130 runs of `bench/scenarios/` (all of them are summarised in `bench/retrace-results.json`). `faults/` and the
+`pi_stress` runs: plain QEMU TCG; `cyclictest` runs: QEMU `-icount shift=0,sleep=off,align=off`. `tests/real/MANIFEST`
+gives each file's config, `--platform` and expected exit code; `tests/test_real_causal.py` and `ci/run.sh` check them.
+
+| file | command | the program's own last line |
+|---|---|---|
+| `faults/deadlock-broken-09.txt.gz` | `qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1` | `qfaults: deadlock nodes=6 trip_ms=50 variant=broken nodes_alive_at_end=6` |
+| `faults/deadlock-fixed-09.txt.gz` | `qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1 --fixed` | `qfaults: deadlock nodes=6 trip_ms=50 variant=fixed nodes_alive_at_end=6` |
+| `faults/irq-broken-04.txt.gz` | `qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1` | `qfaults: irq irq_period_us=1000 handler_prio=10 hog_prio=30 burst_us=3000 period_us=5000 interrupts_handled=411` |
+| `faults/irq-fixed-04.txt.gz` | `qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1` | `qfaults: irq irq_period_us=1000 handler_prio=40 hog_prio=30 burst_us=3000 period_us=5000 interrupts_handled=1009` |
+| `faults/pulse-broken-06.txt.gz` | `qfaults pulse --period-us 1000 --work-us 1200 --seconds 1` | `qfaults: pulse period_us=1000 work_us=1200 sent=1000 failed=0 handled=781` |
+| `faults/pulse-fixed-06.txt.gz` | `qfaults pulse --period-us 1000 --work-us 200 --seconds 1` | `qfaults: pulse period_us=1000 work_us=200 sent=1000 failed=0 handled=999` |
+| `thirdparty/pistress-bad-01.txt.gz` | `pi_stress --inversions=300 --groups=1` | `Total inversion performed: 301` |
+| `thirdparty/pistress-good-01.txt.gz` | `pi_stress --inversions=300 --groups=1` | `Total inversion performed: 301` |
+| `thirdparty/cyclictest-bad-01.txt.gz` | `qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m` | `T: 0 (    2) P:20 I:1000 C:   1000 Min:     63 Act: 1068 Avg:  319 Max:    2953` |
+| `thirdparty/cyclictest-good-01.txt.gz` | `qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m` | `T: 0 (    2) P:80 I:1000 C:   1000 Min:     20 Act:   21 Avg:   20 Max:      24` |
+
+`pi_stress` good and bad are the same command: the bad binary is built with `third_party/rt-tests/pi_stress-no-pi.patch`.
+Both runs exit 0 and report their inversions as performed; only the kernel trace shows the bad one's inversions.

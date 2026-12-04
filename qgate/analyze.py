@@ -449,6 +449,7 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
     served_by: dict[tuple[int, int], tuple[int, int]] = {}
     served_chan: dict[tuple[int, int], tuple[int, int]] = {}
     by_rcvid: dict[tuple[int, int], tuple[int, int]] = {}      # (server pid, rcvid) -> client, from COMM events
+    paired = 0                                                 # messages followed from sender to receiver
     blocked: set[tuple[int, int]] = set()
     windows: list[tuple[float, float]] = []
     cycles: list[str] = []
@@ -552,6 +553,7 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
                         by_rcvid[key] = pt
                     elif key in by_rcvid:            # the running thread received it: it owes the reply
                         cl = by_rcvid.pop(key)
+                        paired += 1
                         served_by[cl] = pt
                         if pt in recv_chid:
                             served_chan[cl] = (pt[0], recv_chid[pt])
@@ -596,7 +598,7 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
     windows = [w for w, _ in keep]
     durs = [b - a for a, b in windows]
     out: dict = {"deadlocks": len(windows), "total_us": round(sum(durs), 3),
-                 "send_edges_mapped": len(coid_map), "reply_edges": len(served_by)}
+                 "send_edges_mapped": len(coid_map), "reply_edges": len(served_by), "messages": paired}
     if windows:
         i = max(range(len(durs)), key=durs.__getitem__)
         out["longest_us"] = round(durs[i], 3)
