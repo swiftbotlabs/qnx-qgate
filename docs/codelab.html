@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Catch a priority inversion in a QNX 8.0 app with the kernel trace</title>
-<meta name="description" content="Run QNX 8.0 in QEMU, plant a priority-inversion regression, read it in the kernel trace, and make CI fail the build on it. Under 30 minutes."><style>
+<meta name="description" content="Run QNX 8.0 in QEMU, plant a priority-inversion regression, read it in the kernel trace, and make CI fail the build on it. About 30 minutes."><style>
 :root{--bg:#fbfaf7;--fg:#1b1b1d;--mut:#66645f;--line:#e5e2da;--code:#f1efe9;--acc:#b86e00;--card:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#eceae4;--mut:#a3a099;--line:#2c2c30;--code:#1f1f23;--acc:#ffb224;--card:#1a1a1d}}
 *{box-sizing:border-box}
@@ -26,14 +26,15 @@ img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
 a{color:var(--acc)}
 footer{margin-top:60px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
 </style></head>
-<body><div class="wrap"><header><div class="kick">Codelab · QNX 8.0 · QEMU</div><h1>Catch a priority inversion in a QNX 8.0 app with the kernel trace</h1><div class="meta">11 steps · about 29 minutes</div></header><nav class="toc"><strong>Steps</strong><ol><li><a href="#s1">What you&#x27;ll build</a><span class="d">1:00</span></li><li><a href="#s2">See the gate work first</a><span class="d">2:00</span></li><li><a href="#s3">Set up QNX 8.0 in QEMU</a><span class="d">5:00</span></li><li><a href="#s4">Write the program</a><span class="d">4:00</span></li><li><a href="#s5">Plant the regression</a><span class="d">2:00</span></li><li><a href="#s6">Trace it</a><span class="d">4:00</span></li><li><a href="#s7">Gate it</a><span class="d">3:00</span></li><li><a href="#s8">Fix it</a><span class="d">3:00</span></li><li><a href="#s9">Hide it behind a server</a><span class="d">2:00</span></li><li><a href="#s10">Keep it fixed in CI</a><span class="d">2:00</span></li><li><a href="#s11">What you learned</a><span class="d">1:00</span></li></ol></nav><section class="step" id="s1"><h2>1. What you&#x27;ll build</h2><div class="dur">1:00</div><p>A small real-time program for QNX 8.0 with a 1 kHz control loop, a logger that shares the loop's mutex, and a busy
-telemetry thread. In under 30 minutes you will:</p>
+<body><div class="wrap"><header><div class="kick">Codelab · QNX 8.0 · QEMU</div><h1>Catch a priority inversion in a QNX 8.0 app with the kernel trace</h1><div class="meta">12 steps · about 30 minutes</div></header><nav class="toc"><strong>Steps</strong><ol><li><a href="#s1">What you&#x27;ll build</a><span class="d">1:00</span></li><li><a href="#s2">See the gate work first</a><span class="d">2:00</span></li><li><a href="#s3">Set up QNX 8.0 in QEMU</a><span class="d">5:00</span></li><li><a href="#s4">Write the program</a><span class="d">4:00</span></li><li><a href="#s5">Plant the regression</a><span class="d">2:00</span></li><li><a href="#s6">Trace it</a><span class="d">4:00</span></li><li><a href="#s7">Gate it</a><span class="d">3:00</span></li><li><a href="#s8">Fix it</a><span class="d">3:00</span></li><li><a href="#s9">Hide it behind a server</a><span class="d">2:00</span></li><li><a href="#s10">Catch a Send/Reply deadlock</a><span class="d">1:00</span></li><li><a href="#s11">Keep it fixed in CI</a><span class="d">2:00</span></li><li><a href="#s12">What you learned</a><span class="d">1:00</span></li></ol></nav><section class="step" id="s1"><h2>1. What you&#x27;ll build</h2><div class="dur">1:00</div><p>A small real-time program for QNX 8.0 with a 1 kHz control loop, a logger that shares the loop's mutex, and a busy
+telemetry thread. In about 30 minutes you will:</p>
 <ol>
 <li>Run it on QNX 8.0 in QEMU (no board, no KVM needed).</li>
 <li>Plant a regression: an <strong>unbounded priority inversion</strong>.</li>
 <li>Read the inversion line by line in the instrumented kernel's trace.</li>
 <li>Make a CI gate fail the build on it (<code>exit 1</code>), fix it, and watch the gate pass (<code>exit 0</code>).</li>
 <li>Hide the same bug behind a QNX message-passing server, and catch it there too.</li>
+<li>Catch a Send/Reply deadlock between six processes, with no thread names configured.</li>
 </ol>
 <p>What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
 <a href="https://qnx.software/en/developers/get-started/qnx-everywhere">QNX Everywhere</a> licence, <code>qemu-system-x86_64</code>, Python 3.11+,
@@ -166,7 +167,22 @@ exit 1
 <code>blocking_chain</code> check follows the chain through the kernel trace: <code>MsgReceive</code> tells it which server thread got
 ctrl's message, <code>SyncMutexUnlock</code> tells it who held the mutex, and the trace's own priorities tell it that a
 lower-priority thread ran while the end of the chain was ready to run.</p>
-<p><img alt="qgate report for the via-server run: ctrl in REPLY, the store in MUTEX, telem running" src="img/report-chain.png" /></p></section><section class="step" id="s10"><h2>10. Keep it fixed in CI</h2><div class="dur">2:00</div><p>Record a few known-good runs, make a baseline (the median per metric), and check every new capture against it:</p>
+<p><img alt="qgate report for the via-server run: ctrl in REPLY, the store in MUTEX, telem running" src="img/report-chain.png" /></p></section><section class="step" id="s10"><h2>10. Catch a Send/Reply deadlock</h2><div class="dur">1:00</div><p>Message passing has its own classic bug. Server A sends to server B while B sends to A (or a longer ring): every
+thread in the ring is blocked in <code>SEND</code> or <code>REPLY</code> on the next one, forever, and nothing in the kernel breaks it.
+qgate's <code>deadlock</code> check rebuilds the wait-for graph of every process from the same kernel trace, so it needs no thread
+names at all. Run it on two committed captures of <code>demo/qfaults.c</code>: six processes chained by <code>MsgSend()</code>, where the
+broken build lets the last one report back to the first with <code>MsgSend()</code> and the fixed build uses <code>MsgSendPulse()</code>:</p>
+<pre><code>python3 -m qgate.cli check tests/real/faults/deadlock-broken-09.txt.gz -c examples/deadlock.toml --platform qemu; echo &quot;exit $?&quot;
+python3 -m qgate.cli check tests/real/faults/deadlock-fixed-09.txt.gz  -c examples/deadlock.toml --platform qemu; echo &quot;exit $?&quot;
+</code></pre>
+<pre><code>FAIL  no Send/Reply deadlock: 908407 us &gt; limit 0 us; 1 deadlock(s) from 1092620.2 us (still deadlocked at end of trace): qfaults[938003]/t1 -REPLY-&gt; qfaults[938005]/t1 -REPLY-&gt; qfaults[938006]/t1 -REPLY-&gt; qfaults[938007]/t1 -REPLY-&gt; qfaults[938008]/t1 -REPLY-&gt; qfaults[938009]/t1 -SEND-&gt; qfaults[938003]/t1
+exit 1
+PASS  no Send/Reply deadlock: 0 us
+exit 0
+</code></pre>
+<p>The ring is printed hop by hop. In the fixed trace the check followed 5,468 messages (every process, the six nodes
+included) and found no ring. A server that defers its reply while it waits in <code>MsgReceive()</code> never counts: a thread is
+deadlocked only if everything it waits for is itself blocked in the ring.</p></section><section class="step" id="s11"><h2>11. Keep it fixed in CI</h2><div class="dur">2:00</div><p>Record a few known-good runs, make a baseline (the median per metric), and check every new capture against it:</p>
 <pre><code>python3 -m qgate.cli baseline good1.kev good2.kev good3.kev -c examples/rtdemo.toml -o baseline.json
 python3 -m qgate.cli check new.kev -c examples/rtdemo.toml -b baseline.json --platform qemu --junit junit.xml
 </code></pre>
@@ -177,12 +193,14 @@ emulation speed doesn't change, so they are enforced everywhere.</p>
 (<code>QGATE_ICOUNT=shift=0,sleep=off,align=off QGATE_SETTLE=20 scripts/capture.sh ...</code>). The guest clock then follows the
 instruction count, not the host clock. In five identical runs the <code>MsgSend</code> median was 26.924 µs every time and no run missed a deadline, against 57.6 to 84.8 µs and 17 to 67 misses without it (<code>tests/real/</code>). Use <code>--platform qemu-icount</code> and a baseline captured the same way.</p>
 <p>Tip: the SDP host tools are x86_64 Linux binaries. On an ARM64 Linux host they also run under <code>qemu-user</code> (binfmt),
-which is how this codelab was tested.</p></section><section class="step" id="s11"><h2>11. What you learned</h2><div class="dur">1:00</div><ul>
+which is how this codelab was tested.</p></section><section class="step" id="s12"><h2>12. What you learned</h2><div class="dur">1:00</div><ul>
 <li>How to build and boot a QNX 8.0 image in QEMU with <code>mkqnximage</code>, and get files on and off it.</li>
 <li>How <code>tracelogger</code> and <code>traceprinter</code> expose scheduling decisions: <code>THMUTEX</code>, <code>THREPLY</code>, <code>THRUNNING</code>, priorities and
   your own user events.</li>
 <li>What an unbounded priority inversion looks like in a kernel trace, directly and through a message-passing server,
   and how priority inheritance prevents both.</li>
+<li>How a Send/Reply deadlock ring shows up (every thread <code>SEND</code>- or <code>REPLY</code>-blocked on the next), and why the fix is a
+  pulse back instead of a message.</li>
 <li>Why CI on an emulator should gate on causal facts, and how <code>-icount</code> makes timing checks repeatable there too.</li>
 </ul></section>
 <footer>qgate · Apache-2.0 · <a href="https://github.com/swiftbotlabs/qnx-qgate">source on GitHub</a>. QNX is a trademark of its owner; this is an independent

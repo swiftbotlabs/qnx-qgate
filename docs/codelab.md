@@ -1,9 +1,9 @@
 ---
 title: Catch a priority inversion in a QNX 8.0 app with the kernel trace
-description: Run QNX 8.0 in QEMU, plant a priority-inversion regression, read it in the kernel trace, and make CI fail the build on it. Under 30 minutes.
+description: Run QNX 8.0 in QEMU, plant a priority-inversion regression, read it in the kernel trace, and make CI fail the build on it. About 30 minutes.
 ---
 
-<!-- codelab metadata: id qnx-priority-inversion-kernel-trace · categories QNX, Real-time, Debugging, CI · 29 min -->
+<!-- codelab metadata: id qnx-priority-inversion-kernel-trace · categories QNX, Real-time, Debugging, CI · 30 min -->
 
 # Catch a priority inversion in a QNX 8.0 app with the kernel trace
 
@@ -11,13 +11,14 @@ description: Run QNX 8.0 in QEMU, plant a priority-inversion regression, read it
 Duration: 1:00
 
 A small real-time program for QNX 8.0 with a 1 kHz control loop, a logger that shares the loop's mutex, and a busy
-telemetry thread. In under 30 minutes you will:
+telemetry thread. In about 30 minutes you will:
 
 1. Run it on QNX 8.0 in QEMU (no board, no KVM needed).
 2. Plant a regression: an **unbounded priority inversion**.
 3. Read the inversion line by line in the instrumented kernel's trace.
 4. Make a CI gate fail the build on it (`exit 1`), fix it, and watch the gate pass (`exit 0`).
 5. Hide the same bug behind a QNX message-passing server, and catch it there too.
+6. Catch a Send/Reply deadlock between six processes, with no thread names configured.
 
 What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
 [QNX Everywhere](https://qnx.software/en/developers/get-started/qnx-everywhere) licence, `qemu-system-x86_64`, Python 3.11+,
@@ -210,6 +211,30 @@ lower-priority thread ran while the end of the chain was ready to run.
 
 ![qgate report for the via-server run: ctrl in REPLY, the store in MUTEX, telem running](img/report-chain.png)
 
+## Catch a Send/Reply deadlock
+Duration: 1:00
+
+Message passing has its own classic bug. Server A sends to server B while B sends to A (or a longer ring): every
+thread in the ring is blocked in `SEND` or `REPLY` on the next one, forever, and nothing in the kernel breaks it.
+qgate's `deadlock` check rebuilds the wait-for graph of every process from the same kernel trace, so it needs no thread
+names at all. Run it on two committed captures of `demo/qfaults.c`: six processes chained by `MsgSend()`, where the
+broken build lets the last one report back to the first with `MsgSend()` and the fixed build uses `MsgSendPulse()`:
+
+```
+python3 -m qgate.cli check tests/real/faults/deadlock-broken-09.txt.gz -c examples/deadlock.toml --platform qemu; echo "exit $?"
+python3 -m qgate.cli check tests/real/faults/deadlock-fixed-09.txt.gz  -c examples/deadlock.toml --platform qemu; echo "exit $?"
+```
+```
+FAIL  no Send/Reply deadlock: 908407 us > limit 0 us; 1 deadlock(s) from 1092620.2 us (still deadlocked at end of trace): qfaults[938003]/t1 -REPLY-> qfaults[938005]/t1 -REPLY-> qfaults[938006]/t1 -REPLY-> qfaults[938007]/t1 -REPLY-> qfaults[938008]/t1 -REPLY-> qfaults[938009]/t1 -SEND-> qfaults[938003]/t1
+exit 1
+PASS  no Send/Reply deadlock: 0 us
+exit 0
+```
+
+The ring is printed hop by hop. In the fixed trace the check followed 5,468 messages (every process, the six nodes
+included) and found no ring. A server that defers its reply while it waits in `MsgReceive()` never counts: a thread is
+deadlocked only if everything it waits for is itself blocked in the ring.
+
 ## Keep it fixed in CI
 Duration: 2:00
 
@@ -239,4 +264,6 @@ Duration: 1:00
   your own user events.
 - What an unbounded priority inversion looks like in a kernel trace, directly and through a message-passing server,
   and how priority inheritance prevents both.
+- How a Send/Reply deadlock ring shows up (every thread `SEND`- or `REPLY`-blocked on the next), and why the fix is a
+  pulse back instead of a message.
 - Why CI on an emulator should gate on causal facts, and how `-icount` makes timing checks repeatable there too.
