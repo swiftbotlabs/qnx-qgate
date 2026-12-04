@@ -1,0 +1,23 @@
+# rt-tests cyclictest (GPL-2.0, built from source for QNX 8.0) measuring timer wake-up latency for 1 s next to a
+# SCHED_FIFO load at priority 30 (1..4 ms bursts every 5 ms). good = cyclictest -p 80, bad = -p 20 (a launch-script
+# regression that drops it below the load). Captured under QEMU -icount. Gate: examples/cyclictest.toml --platform qemu-icount.
+cyclictest-good-01 | @trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m
+cyclictest-good-02 | @trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m
+cyclictest-good-03 | @trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m
+cyclictest-good-04 | @trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m
+cyclictest-good-05 | @trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m
+cyclictest-good-06 | @trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m
+cyclictest-good-07 | @trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m
+cyclictest-good-08 | @trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m
+cyclictest-good-09 | @trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m
+cyclictest-good-10 | @trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m
+cyclictest-bad-01 | @trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m
+cyclictest-bad-02 | @trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m
+cyclictest-bad-03 | @trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m
+cyclictest-bad-04 | @trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m
+cyclictest-bad-05 | @trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m
+cyclictest-bad-06 | @trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m
+cyclictest-bad-07 | @trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m
+cyclictest-bad-08 | @trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m
+cyclictest-bad-09 | @trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m
+cyclictest-bad-10 | @trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m

@@ -1,7 +1,9 @@
+# Hosted CI is OFF for this repository (GitHub Actions disabled). The CI is ci/run.sh, run locally; its full log is
+# committed as ci/last-run.log. This file is a template for forks: it only runs when started by hand.
 name: ci
-on: [push]
+on: workflow_dispatch
 jobs:
-  unit:
+  local-ci:
     strategy:
       matrix:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
@@ -10,43 +12,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - name: Tests (synthetic + 20 real QNX 8.0 captures in tests/real, positive control included)
-        run: python -m unittest discover -s tests -v
-      - name: Gate a real good capture (must exit 0)
-        run: python -m qgate.cli check tests/real/tcg/good-1.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu
-      - name: Gate the real --no-pi capture (must exit 1, not 0 or 2)
-        run: |
-          rc=0
-          python -m qgate.cli check tests/real/tcg/nopi.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu --junit junit.xml --html report.html || rc=$?
-          test "$rc" -eq 1
-      - name: Nothing from the QNX SDP or secrets in the repo
-        run: bash scripts/check_publishable.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: report-${{ matrix.os }}
-          path: |
-            junit.xml
-            report.html
-
-  # Target job: boots QNX 8.0 in QEMU, runs the demo, captures a kernel trace, gates it.
-  # Runs only on YOUR self-hosted runner where you installed the QNX SDP with your own licence
-  # (the QNX licence does not allow putting the SDP or licence credentials on shared CI machines).
+      - name: ci/run.sh (tests, real QNX 8.0 captures, positive controls, publish check)
+        run: ci/run.sh "$RUNNER_TEMP/ci.log"
+  # On-target job: needs your own self-hosted runner with your own QNX SDP 8.0 install and licence
+  # (never put SDP files or myQNX credentials on shared runners).
   qnx-target:
-    if: ${{ vars.QNX_SELF_HOSTED == '1' }}
-    runs-on: [self-hosted, qnx-sdp]
+    if: false
+    runs-on: [self-hosted, qnx-sdp-8]
     steps:
       - uses: actions/checkout@v4
-      - name: Capture a trace on QNX 8.0 (QEMU)
+      - name: Re-trace the scenarios on QNX 8.0 under QEMU and gate them
         run: |
-          source "$QNX_SDP_ENV"
-          scripts/capture.sh ci
-      - name: Gate (causal checks enforced, wall-clock checks reported under emulation)
-        run: python3 -m qgate.cli check traces/ci.kev -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu --junit junit.xml --html report.html
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: qnx-report
-          path: |
-            junit.xml
-            report.html
+          source ~/qnx800/qnxsdp-env.sh
+          third_party/rt-tests/build.sh ~/rt-tests-2.11.tar.xz out
+          bench/retrace_all.sh rt out/bin out/pi-good out/pi-bad
+          python3 bench/verdicts.py rt

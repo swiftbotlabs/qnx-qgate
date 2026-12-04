@@ -1,0 +1,23 @@
+# Interrupt handler thread on a 1 kHz device interrupt (QEMU HPET) next to an unrelated SCHED_FIFO load at priority 30
+# that burns 1.5..4 ms every 5 ms. broken = handler priority 10 or 25 (below the load), fixed = 40 or 60.
+# Gate: examples/irq.toml.
+irq-broken-01 | qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 1500 --hog-period-us 5000 --seconds 1
+irq-broken-02 | qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 2000 --hog-period-us 5000 --seconds 1
+irq-broken-03 | qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 2500 --hog-period-us 5000 --seconds 1
+irq-broken-04 | qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1
+irq-broken-05 | qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 4000 --hog-period-us 5000 --seconds 1
+irq-broken-06 | qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 1500 --hog-period-us 5000 --seconds 1
+irq-broken-07 | qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 2000 --hog-period-us 5000 --seconds 1
+irq-broken-08 | qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 2500 --hog-period-us 5000 --seconds 1
+irq-broken-09 | qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1
+irq-broken-10 | qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 4000 --hog-period-us 5000 --seconds 1
+irq-fixed-01 | qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 1500 --hog-period-us 5000 --seconds 1
+irq-fixed-02 | qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 2000 --hog-period-us 5000 --seconds 1
+irq-fixed-03 | qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 2500 --hog-period-us 5000 --seconds 1
+irq-fixed-04 | qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1
+irq-fixed-05 | qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 4000 --hog-period-us 5000 --seconds 1
+irq-fixed-06 | qfaults irq --handler-prio 60 --hog-prio 30 --hog-burst-us 1500 --hog-period-us 5000 --seconds 1
+irq-fixed-07 | qfaults irq --handler-prio 60 --hog-prio 30 --hog-burst-us 2000 --hog-period-us 5000 --seconds 1
+irq-fixed-08 | qfaults irq --handler-prio 60 --hog-prio 30 --hog-burst-us 2500 --hog-period-us 5000 --seconds 1
+irq-fixed-09 | qfaults irq --handler-prio 60 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1
+irq-fixed-10 | qfaults irq --handler-prio 60 --hog-prio 30 --hog-burst-us 4000 --hog-period-us 5000 --seconds 1

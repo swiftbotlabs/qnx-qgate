@@ -45,7 +45,7 @@ tcg=$(ls tests/real/tcg/good-*.txt.gz | paste -sd,) icount=$(ls tests/real/icoun
 
 Captured 2026-12-04 with `scripts/retrace.py` (one QEMU boot per scenario file, `tracelogger -w` at priority 40,
 printed with the SDP's `traceprinter`, gzip'd, unmodified). One broken and one fixed run per check, picked from the
-130 runs of `bench/scenarios/` (all of them are summarised in `bench/retrace-results.json`). `faults/` and the
+120 runs of `bench/scenarios/` (all of them are summarised in `bench/retrace-results.json`). `faults/` and the
 `pi_stress` runs: plain QEMU TCG; `cyclictest` runs: QEMU `-icount shift=0,sleep=off,align=off`. `tests/real/MANIFEST`
 gives each file's config, `--platform` and expected exit code; `tests/test_real_causal.py` and `ci/run.sh` check them.
 

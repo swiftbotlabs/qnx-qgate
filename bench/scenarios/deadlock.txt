@@ -1,0 +1,23 @@
+# Send/Reply deadlock: K processes chained by MsgSend(); broken = the last node reports back with MsgSend() (a ring),
+# fixed = it reports with MsgSendPulse(). 10 broken builds and 10 fixed ones (K = 2..6, the audit at 50 or 150 ms).
+# Gate: examples/deadlock.toml (system-wide, no thread config).
+deadlock-broken-01 | qfaults deadlock --nodes 2 --trip-ms 50 --seconds 1
+deadlock-broken-02 | qfaults deadlock --nodes 2 --trip-ms 150 --seconds 1
+deadlock-broken-03 | qfaults deadlock --nodes 3 --trip-ms 50 --seconds 1
+deadlock-broken-04 | qfaults deadlock --nodes 3 --trip-ms 150 --seconds 1
+deadlock-broken-05 | qfaults deadlock --nodes 4 --trip-ms 50 --seconds 1
+deadlock-broken-06 | qfaults deadlock --nodes 4 --trip-ms 150 --seconds 1
+deadlock-broken-07 | qfaults deadlock --nodes 5 --trip-ms 50 --seconds 1
+deadlock-broken-08 | qfaults deadlock --nodes 5 --trip-ms 150 --seconds 1
+deadlock-broken-09 | qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1
+deadlock-broken-10 | qfaults deadlock --nodes 6 --trip-ms 150 --seconds 1
+deadlock-fixed-01 | qfaults deadlock --nodes 2 --trip-ms 50 --seconds 1 --fixed
+deadlock-fixed-02 | qfaults deadlock --nodes 2 --trip-ms 150 --seconds 1 --fixed
+deadlock-fixed-03 | qfaults deadlock --nodes 3 --trip-ms 50 --seconds 1 --fixed
+deadlock-fixed-04 | qfaults deadlock --nodes 3 --trip-ms 150 --seconds 1 --fixed
+deadlock-fixed-05 | qfaults deadlock --nodes 4 --trip-ms 50 --seconds 1 --fixed
+deadlock-fixed-06 | qfaults deadlock --nodes 4 --trip-ms 150 --seconds 1 --fixed
+deadlock-fixed-07 | qfaults deadlock --nodes 5 --trip-ms 50 --seconds 1 --fixed
+deadlock-fixed-08 | qfaults deadlock --nodes 5 --trip-ms 150 --seconds 1 --fixed
+deadlock-fixed-09 | qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1 --fixed
+deadlock-fixed-10 | qfaults deadlock --nodes 6 --trip-ms 150 --seconds 1 --fixed

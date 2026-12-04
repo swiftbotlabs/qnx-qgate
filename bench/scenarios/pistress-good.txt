@@ -1,0 +1,12 @@
+# rt-tests pi_stress (GPL-2.0, built from source for QNX 8.0 with third_party/rt-tests). good = as released (PTHREAD_PRIO_INHERIT).
+# 1 inversion group, 300..1500 inversions, SCHED_FIFO or SCHED_RR. Gate: examples/pi_stress.toml.
+pistress-good-01 | pi_stress --inversions=300 --groups=1
+pistress-good-02 | pi_stress --inversions=600 --groups=1
+pistress-good-03 | pi_stress --inversions=900 --groups=1
+pistress-good-04 | pi_stress --inversions=1200 --groups=1
+pistress-good-05 | pi_stress --inversions=1500 --groups=1
+pistress-good-06 | pi_stress --inversions=300 --groups=1 --rr
+pistress-good-07 | pi_stress --inversions=600 --groups=1 --rr
+pistress-good-08 | pi_stress --inversions=900 --groups=1 --rr
+pistress-good-09 | pi_stress --inversions=1200 --groups=1 --rr
+pistress-good-10 | pi_stress --inversions=1500 --groups=1 --rr

@@ -1,0 +1,22 @@
+# rtdemo (demo/rtdemo.c): bad = --no-pi (the shared mutex without priority inheritance), directly or behind the
+# --via-server store server; message work 10..80 us. Gate: examples/rtdemo.toml --platform qemu (causal checks).
+rtdemo-good-01 | rtdemo --seconds 1 --msg-work-us 10
+rtdemo-good-02 | rtdemo --seconds 1 --msg-work-us 20
+rtdemo-good-03 | rtdemo --seconds 1 --msg-work-us 40
+rtdemo-good-04 | rtdemo --seconds 1 --msg-work-us 60
+rtdemo-good-05 | rtdemo --seconds 1 --msg-work-us 80
+rtdemo-good-06 | rtdemo --seconds 1 --msg-work-us 10 --via-server
+rtdemo-good-07 | rtdemo --seconds 1 --msg-work-us 20 --via-server
+rtdemo-good-08 | rtdemo --seconds 1 --msg-work-us 40 --via-server
+rtdemo-good-09 | rtdemo --seconds 1 --msg-work-us 60 --via-server
+rtdemo-good-10 | rtdemo --seconds 1 --msg-work-us 80 --via-server
+rtdemo-bad-01 | rtdemo --seconds 1 --msg-work-us 10 --no-pi
+rtdemo-bad-02 | rtdemo --seconds 1 --msg-work-us 20 --no-pi
+rtdemo-bad-03 | rtdemo --seconds 1 --msg-work-us 40 --no-pi
+rtdemo-bad-04 | rtdemo --seconds 1 --msg-work-us 60 --no-pi
+rtdemo-bad-05 | rtdemo --seconds 1 --msg-work-us 80 --no-pi
+rtdemo-bad-06 | rtdemo --seconds 1 --msg-work-us 10 --via-server --no-pi
+rtdemo-bad-07 | rtdemo --seconds 1 --msg-work-us 20 --via-server --no-pi
+rtdemo-bad-08 | rtdemo --seconds 1 --msg-work-us 40 --via-server --no-pi
+rtdemo-bad-09 | rtdemo --seconds 1 --msg-work-us 60 --via-server --no-pi
+rtdemo-bad-10 | rtdemo --seconds 1 --msg-work-us 80 --via-server --no-pi

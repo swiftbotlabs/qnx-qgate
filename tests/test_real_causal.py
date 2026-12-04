@@ -2,7 +2,7 @@
 tests/real/thirdparty/ (captured with scripts/retrace.py from bench/scenarios/, QEMU x86_64, one CPU).
 
 tests/real/MANIFEST lists each capture with its config, --platform and the exit code the gate must give
-(1 for a broken build, 0 for a fixed one). The full set of 130 re-traced runs is summarised in
+(1 for a broken build, 0 for a fixed one). The full set of 120 re-traced runs is summarised in
 bench/retrace-results.json; these are one broken and one fixed capture per check, kept small.
 A missing capture fails, never skips.
 """

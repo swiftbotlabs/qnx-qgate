@@ -1,0 +1,3701 @@
+{
+ "problems": [],
+ "runs": [
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "915491 us > limit 0 us; 1 deadlock(s) from 1085088.9 us (still deadlocked at end of trace): qfaults[593939]/t1 -REPLY-> qfaults[593941]/t1 -SEND-> qfaults[593939]/t1",
+     "status": "fail",
+     "value": 915491.305
+    }
+   },
+   "command": "qfaults deadlock --nodes 2 --trip-ms 50 --seconds 1",
+   "config": "examples/deadlock.toml",
+   "events": 17310,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=2 trip_ms=50 variant=broken nodes_alive_at_end=2"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "deadlock-broken-01",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "821738 us > limit 0 us; 1 deadlock(s) from 1179211.4 us (still deadlocked at end of trace): qfaults[630803]/t1 -REPLY-> qfaults[630805]/t1 -SEND-> qfaults[630803]/t1",
+     "status": "fail",
+     "value": 821737.995
+    }
+   },
+   "command": "qfaults deadlock --nodes 2 --trip-ms 150 --seconds 1",
+   "config": "examples/deadlock.toml",
+   "events": 19789,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=2 trip_ms=150 variant=broken nodes_alive_at_end=2"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "deadlock-broken-02",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "918969 us > limit 0 us; 1 deadlock(s) from 1081321.7 us (still deadlocked at end of trace): qfaults[667667]/t1 -REPLY-> qfaults[667669]/t1 -REPLY-> qfaults[667670]/t1 -SEND-> qfaults[667667]/t1",
+     "status": "fail",
+     "value": 918969.314
+    }
+   },
+   "command": "qfaults deadlock --nodes 3 --trip-ms 50 --seconds 1",
+   "config": "examples/deadlock.toml",
+   "events": 18982,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=3 trip_ms=50 variant=broken nodes_alive_at_end=3"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "deadlock-broken-03",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "788929 us > limit 0 us; 1 deadlock(s) from 1209471.2 us (still deadlocked at end of trace): qfaults[708627]/t1 -REPLY-> qfaults[708629]/t1 -REPLY-> qfaults[708630]/t1 -SEND-> qfaults[708627]/t1",
+     "status": "fail",
+     "value": 788928.633
+    }
+   },
+   "command": "qfaults deadlock --nodes 3 --trip-ms 150 --seconds 1",
+   "config": "examples/deadlock.toml",
+   "events": 22047,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=3 trip_ms=150 variant=broken nodes_alive_at_end=3"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "deadlock-broken-04",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "900881 us > limit 0 us; 1 deadlock(s) from 1099586.1 us (still deadlocked at end of trace): qfaults[749587]/t1 -REPLY-> qfaults[749589]/t1 -REPLY-> qfaults[749590]/t1 -REPLY-> qfaults[749591]/t1 -SEND-> qfaults[749587]/t1",
+     "status": "fail",
+     "value": 900881.496
+    }
+   },
+   "command": "qfaults deadlock --nodes 4 --trip-ms 50 --seconds 1",
+   "config": "examples/deadlock.toml",
+   "events": 21735,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=4 trip_ms=50 variant=broken nodes_alive_at_end=4"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "deadlock-broken-05",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "802939 us > limit 0 us; 1 deadlock(s) from 1197155.0 us (still deadlocked at end of trace): qfaults[794643]/t1 -REPLY-> qfaults[794645]/t1 -REPLY-> qfaults[794646]/t1 -REPLY-> qfaults[794647]/t1 -SEND-> qfaults[794643]/t1",
+     "status": "fail",
+     "value": 802938.601
+    }
+   },
+   "command": "qfaults deadlock --nodes 4 --trip-ms 150 --seconds 1",
+   "config": "examples/deadlock.toml",
+   "events": 26699,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=4 trip_ms=150 variant=broken nodes_alive_at_end=4"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "deadlock-broken-06",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "905149 us > limit 0 us; 1 deadlock(s) from 1095096.6 us (still deadlocked at end of trace): qfaults[839699]/t1 -REPLY-> qfaults[839701]/t1 -REPLY-> qfaults[839702]/t1 -REPLY-> qfaults[839703]/t1 -REPLY-> qfaults[839704]/t1 -SEND-> qfaults[839699]/t1",
+     "status": "fail",
+     "value": 905148.658
+    }
+   },
+   "command": "qfaults deadlock --nodes 5 --trip-ms 50 --seconds 1",
+   "config": "examples/deadlock.toml",
+   "events": 21141,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=5 trip_ms=50 variant=broken nodes_alive_at_end=5"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "deadlock-broken-07",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "807999 us > limit 0 us; 1 deadlock(s) from 1193162.9 us (still deadlocked at end of trace): qfaults[888851]/t1 -REPLY-> qfaults[888853]/t1 -REPLY-> qfaults[888854]/t1 -REPLY-> qfaults[888855]/t1 -REPLY-> qfaults[888856]/t1 -SEND-> qfaults[888851]/t1",
+     "status": "fail",
+     "value": 807998.835
+    }
+   },
+   "command": "qfaults deadlock --nodes 5 --trip-ms 150 --seconds 1",
+   "config": "examples/deadlock.toml",
+   "events": 28087,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=5 trip_ms=150 variant=broken nodes_alive_at_end=5"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "deadlock-broken-08",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "908407 us > limit 0 us; 1 deadlock(s) from 1092620.2 us (still deadlocked at end of trace): qfaults[938003]/t1 -REPLY-> qfaults[938005]/t1 -REPLY-> qfaults[938006]/t1 -REPLY-> qfaults[938007]/t1 -REPLY-> qfaults[938008]/t1 -REPLY-> qfaults[938009]/t1 -SEND-> qfaults[938003]/t1",
+     "status": "fail",
+     "value": 908406.909
+    }
+   },
+   "command": "qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1",
+   "config": "examples/deadlock.toml",
+   "events": 24920,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=6 trip_ms=50 variant=broken nodes_alive_at_end=6"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "deadlock-broken-09",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "788778 us > limit 0 us; 1 deadlock(s) from 1211418.5 us (still deadlocked at end of trace): qfaults[991251]/t1 -REPLY-> qfaults[991253]/t1 -REPLY-> qfaults[991254]/t1 -REPLY-> qfaults[991255]/t1 -REPLY-> qfaults[991256]/t1 -REPLY-> qfaults[991257]/t1 -SEND-> qfaults[991251]/t1",
+     "status": "fail",
+     "value": 788778.444
+    }
+   },
+   "command": "qfaults deadlock --nodes 6 --trip-ms 150 --seconds 1",
+   "config": "examples/deadlock.toml",
+   "events": 30715,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=6 trip_ms=150 variant=broken nodes_alive_at_end=6"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "deadlock-broken-10",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults deadlock --nodes 2 --trip-ms 50 --seconds 1 --fixed",
+   "config": "examples/deadlock.toml",
+   "events": 38382,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=2 trip_ms=50 variant=fixed nodes_alive_at_end=2"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "deadlock-fixed-01",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults deadlock --nodes 2 --trip-ms 150 --seconds 1 --fixed",
+   "config": "examples/deadlock.toml",
+   "events": 36778,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=2 trip_ms=150 variant=fixed nodes_alive_at_end=2"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "deadlock-fixed-02",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults deadlock --nodes 3 --trip-ms 50 --seconds 1 --fixed",
+   "config": "examples/deadlock.toml",
+   "events": 48751,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=3 trip_ms=50 variant=fixed nodes_alive_at_end=3"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "deadlock-fixed-03",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults deadlock --nodes 3 --trip-ms 150 --seconds 1 --fixed",
+   "config": "examples/deadlock.toml",
+   "events": 55898,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=3 trip_ms=150 variant=fixed nodes_alive_at_end=3"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "deadlock-fixed-04",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults deadlock --nodes 4 --trip-ms 50 --seconds 1 --fixed",
+   "config": "examples/deadlock.toml",
+   "events": 66929,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=4 trip_ms=50 variant=fixed nodes_alive_at_end=4"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "deadlock-fixed-05",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults deadlock --nodes 4 --trip-ms 150 --seconds 1 --fixed",
+   "config": "examples/deadlock.toml",
+   "events": 70762,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=4 trip_ms=150 variant=fixed nodes_alive_at_end=4"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "deadlock-fixed-06",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults deadlock --nodes 5 --trip-ms 50 --seconds 1 --fixed",
+   "config": "examples/deadlock.toml",
+   "events": 82145,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=5 trip_ms=50 variant=fixed nodes_alive_at_end=5"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "deadlock-fixed-07",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults deadlock --nodes 5 --trip-ms 150 --seconds 1 --fixed",
+   "config": "examples/deadlock.toml",
+   "events": 83111,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=5 trip_ms=150 variant=fixed nodes_alive_at_end=5"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "deadlock-fixed-08",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1 --fixed",
+   "config": "examples/deadlock.toml",
+   "events": 104859,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=6 trip_ms=50 variant=fixed nodes_alive_at_end=6"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "deadlock-fixed-09",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "qfaults deadlock --nodes 6 --trip-ms 150 --seconds 1 --fixed",
+   "config": "examples/deadlock.toml",
+   "events": 103885,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: deadlock nodes=6 trip_ms=150 variant=fixed nodes_alive_at_end=6"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "deadlock-fixed-10",
+   "set": "deadlock"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 1778.11 us > limit 500 us (787 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 1778.105
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (787 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "70 missed > limit 0 missed (787 interrupt wake-ups, 0 overruns, 70 missed while the handler was busy or READY, 151 absent while it waited)",
+     "status": "fail",
+     "value": 70.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 1500 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 18302,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=10 hog_prio=30 burst_us=1500 period_us=5000 interrupts_handled=786"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "irq-broken-01",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 2231.12 us > limit 500 us (626 interrupt wake-ups, 1 overruns)",
+     "status": "info",
+     "value": 2231.118
+    },
+    "handler interrupt overruns": {
+     "message": "1 overruns > limit 0 overruns (626 interrupt wake-ups, 1 overruns)",
+     "status": "fail",
+     "value": 1.0
+    },
+    "handler missed interrupts": {
+     "message": "210 missed > limit 0 missed (626 interrupt wake-ups, 1 overruns, 210 missed while the handler was busy or READY, 141 absent while it waited)",
+     "status": "fail",
+     "value": 210.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 2000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 15562,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=10 hog_prio=30 burst_us=2000 period_us=5000 interrupts_handled=640"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "irq-broken-02",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 2293.65 us > limit 500 us (729 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 2293.65
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (729 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "232 missed > limit 0 missed (729 interrupt wake-ups, 0 overruns, 232 missed while the handler was busy or READY, 24 absent while it waited)",
+     "status": "fail",
+     "value": 232.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 2500 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 16126,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=10 hog_prio=30 burst_us=2500 period_us=5000 interrupts_handled=743"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "irq-broken-03",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 2379.8 us > limit 500 us (402 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 2379.805
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (402 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "395 missed > limit 0 missed (402 interrupt wake-ups, 0 overruns, 395 missed while the handler was busy or READY, 178 absent while it waited)",
+     "status": "fail",
+     "value": 395.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 13774,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=10 hog_prio=30 burst_us=3000 period_us=5000 interrupts_handled=411"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "irq-broken-04",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 4499.06 us > limit 500 us (221 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 4499.065
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (221 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "608 missed > limit 0 missed (221 interrupt wake-ups, 0 overruns, 608 missed while the handler was busy or READY, 136 absent while it waited)",
+     "status": "fail",
+     "value": 608.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 4000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 13743,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=10 hog_prio=30 burst_us=4000 period_us=5000 interrupts_handled=227"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "irq-broken-05",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 1095 us > limit 500 us (958 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 1095.0
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (958 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "7 missed > limit 0 missed (958 interrupt wake-ups, 0 overruns, 7 missed while the handler was busy or READY, 26 absent while it waited)",
+     "status": "fail",
+     "value": 7.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 1500 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 19084,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=25 hog_prio=30 burst_us=1500 period_us=5000 interrupts_handled=975"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "irq-broken-06",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 2144.22 us > limit 500 us (634 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 2144.215
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (634 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "202 missed > limit 0 missed (634 interrupt wake-ups, 0 overruns, 202 missed while the handler was busy or READY, 142 absent while it waited)",
+     "status": "fail",
+     "value": 202.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 2000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 15768,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=25 hog_prio=30 burst_us=2000 period_us=5000 interrupts_handled=643"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "irq-broken-07",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 2710.25 us > limit 500 us (563 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 2710.254
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (563 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "238 missed > limit 0 missed (563 interrupt wake-ups, 0 overruns, 238 missed while the handler was busy or READY, 176 absent while it waited)",
+     "status": "fail",
+     "value": 238.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 2500 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 14911,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=25 hog_prio=30 burst_us=2500 period_us=5000 interrupts_handled=579"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "irq-broken-08",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 3282.17 us > limit 500 us (450 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 3282.166
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (450 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "398 missed > limit 0 missed (450 interrupt wake-ups, 0 overruns, 398 missed while the handler was busy or READY, 124 absent while it waited)",
+     "status": "fail",
+     "value": 398.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 15433,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=25 hog_prio=30 burst_us=3000 period_us=5000 interrupts_handled=459"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "irq-broken-09",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 8294.99 us > limit 500 us (273 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 8294.987
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (273 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "670 missed > limit 0 missed (273 interrupt wake-ups, 0 overruns, 670 missed while the handler was busy or READY, 25 absent while it waited)",
+     "status": "fail",
+     "value": 670.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 4000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 11774,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=25 hog_prio=30 burst_us=4000 period_us=5000 interrupts_handled=281"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "irq-broken-10",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 67.782 us (987 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 67.782
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (987 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "0 missed (987 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 2 absent while it waited)",
+     "status": "pass",
+     "value": 0.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 1500 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 19623,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=40 hog_prio=30 burst_us=1500 period_us=5000 interrupts_handled=1011"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "irq-fixed-01",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 69.031 us (990 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 69.031
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (990 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "0 missed (990 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 6 absent while it waited)",
+     "status": "pass",
+     "value": 0.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 2000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 18727,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=40 hog_prio=30 burst_us=2000 period_us=5000 interrupts_handled=1009"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "irq-fixed-02",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 69.115 us (995 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 69.115
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (995 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "0 missed (995 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 4 absent while it waited)",
+     "status": "pass",
+     "value": 0.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 2500 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 19431,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=40 hog_prio=30 burst_us=2500 period_us=5000 interrupts_handled=1016"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "irq-fixed-03",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 89.779 us (989 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 89.779
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (989 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "0 missed (989 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 0 absent while it waited)",
+     "status": "pass",
+     "value": 0.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 20211,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=40 hog_prio=30 burst_us=3000 period_us=5000 interrupts_handled=1009"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "irq-fixed-04",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 64.074 us (991 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 64.074
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (991 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "0 missed (991 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 1 absent while it waited)",
+     "status": "pass",
+     "value": 0.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 4000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 18906,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=40 hog_prio=30 burst_us=4000 period_us=5000 interrupts_handled=1011"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "irq-fixed-05",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 58.533 us (968 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 58.533
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (968 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "0 missed (968 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 18 absent while it waited)",
+     "status": "pass",
+     "value": 0.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 60 --hog-prio 30 --hog-burst-us 1500 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 19589,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=60 hog_prio=30 burst_us=1500 period_us=5000 interrupts_handled=992"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "irq-fixed-06",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 62.116 us (989 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 62.116
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (989 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "0 missed (989 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 3 absent while it waited)",
+     "status": "pass",
+     "value": 0.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 60 --hog-prio 30 --hog-burst-us 2000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 18765,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=60 hog_prio=30 burst_us=2000 period_us=5000 interrupts_handled=1013"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "irq-fixed-07",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 68.99 us (989 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 68.99
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (989 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "0 missed (989 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 2 absent while it waited)",
+     "status": "pass",
+     "value": 0.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 60 --hog-prio 30 --hog-burst-us 2500 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 19020,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=60 hog_prio=30 burst_us=2500 period_us=5000 interrupts_handled=1009"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "irq-fixed-08",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 62.658 us (984 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 62.658
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (984 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "0 missed (984 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 15 absent while it waited)",
+     "status": "pass",
+     "value": 0.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 60 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 20425,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=60 hog_prio=30 burst_us=3000 period_us=5000 interrupts_handled=1005"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "irq-fixed-09",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "handler interrupt latency p99": {
+     "message": "[qemu: reported only] 66.615 us (951 interrupt wake-ups, 0 overruns)",
+     "status": "info",
+     "value": 66.615
+    },
+    "handler interrupt overruns": {
+     "message": "0 overruns (951 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "handler missed interrupts": {
+     "message": "0 missed (951 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 55 absent while it waited)",
+     "status": "pass",
+     "value": 0.0
+    }
+   },
+   "command": "qfaults irq --handler-prio 60 --hog-prio 30 --hog-burst-us 4000 --hog-period-us 5000 --seconds 1",
+   "config": "examples/irq.toml",
+   "events": 18468,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: irq irq_period_us=1000 handler_prio=60 hog_prio=30 burst_us=4000 period_us=5000 interrupts_handled=972"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "irq-fixed-10",
+   "set": "irq"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "22.9 % > limit 5 % (2000 sent, 1542 received, 458 queued at end)",
+     "status": "fail",
+     "value": 22.9
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 226289 us > limit 2000 us (2000 sent, 1542 received, 458 queued at end)",
+     "status": "info",
+     "value": 226288.747
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 458 pulses > limit 8 pulses (2000 sent, 1542 received, 458 queued at end)",
+     "status": "info",
+     "value": 458.0
+    }
+   },
+   "command": "qfaults pulse --period-us 500 --work-us 600 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 35534,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=500 work_us=600 sent=2000 failed=0 handled=1541"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pulse-broken-01",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "37.634 % > limit 5 % (1953 sent, 1218 received, 735 queued at end)",
+     "status": "fail",
+     "value": 37.634
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 363873 us > limit 2000 us (1953 sent, 1218 received, 735 queued at end)",
+     "status": "info",
+     "value": 363872.973
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 736 pulses > limit 8 pulses (1953 sent, 1218 received, 735 queued at end)",
+     "status": "info",
+     "value": 736.0
+    }
+   },
+   "command": "qfaults pulse --period-us 500 --work-us 750 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 31909,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=500 work_us=750 sent=2000 failed=0 handled=1244"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pulse-broken-02",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "52.327 % > limit 5 % (1955 sent, 932 received, 1023 queued at end)",
+     "status": "fail",
+     "value": 52.327
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 506222 us > limit 2000 us (1955 sent, 932 received, 1023 queued at end)",
+     "status": "info",
+     "value": 506221.948
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 1024 pulses > limit 8 pulses (1955 sent, 932 received, 1023 queued at end)",
+     "status": "info",
+     "value": 1024.0
+    }
+   },
+   "command": "qfaults pulse --period-us 500 --work-us 1000 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 31292,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=500 work_us=1000 sent=2000 failed=0 handled=950"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pulse-broken-03",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "69.474 % > limit 5 % (1959 sent, 598 received, 1361 queued at end)",
+     "status": "fail",
+     "value": 69.474
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 673388 us > limit 2000 us (1959 sent, 598 received, 1361 queued at end)",
+     "status": "info",
+     "value": 673388.434
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 1361 pulses > limit 8 pulses (1959 sent, 598 received, 1361 queued at end)",
+     "status": "info",
+     "value": 1361.0
+    }
+   },
+   "command": "qfaults pulse --period-us 500 --work-us 1500 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 32098,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=500 work_us=1500 sent=1999 failed=0 handled=608"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pulse-broken-04",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "75.638 % > limit 5 % (1958 sent, 477 received, 1481 queued at end)",
+     "status": "fail",
+     "value": 75.638
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 734396 us > limit 2000 us (1958 sent, 477 received, 1481 queued at end)",
+     "status": "info",
+     "value": 734395.894
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 1482 pulses > limit 8 pulses (1958 sent, 477 received, 1481 queued at end)",
+     "status": "info",
+     "value": 1482.0
+    }
+   },
+   "command": "qfaults pulse --period-us 500 --work-us 2000 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 30180,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=500 work_us=2000 sent=2000 failed=0 handled=486"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pulse-broken-05",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "21.268 % > limit 5 % (978 sent, 770 received, 208 queued at end)",
+     "status": "fail",
+     "value": 21.268
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 206454 us > limit 2000 us (978 sent, 770 received, 208 queued at end)",
+     "status": "info",
+     "value": 206454.203
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 209 pulses > limit 8 pulses (978 sent, 770 received, 208 queued at end)",
+     "status": "info",
+     "value": 209.0
+    }
+   },
+   "command": "qfaults pulse --period-us 1000 --work-us 1200 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 27214,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=1000 work_us=1200 sent=1000 failed=0 handled=781"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pulse-broken-06",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "35.378 % > limit 5 % (978 sent, 632 received, 346 queued at end)",
+     "status": "fail",
+     "value": 35.378
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 343440 us > limit 2000 us (978 sent, 632 received, 346 queued at end)",
+     "status": "info",
+     "value": 343439.592
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 347 pulses > limit 8 pulses (978 sent, 632 received, 346 queued at end)",
+     "status": "info",
+     "value": 347.0
+    }
+   },
+   "command": "qfaults pulse --period-us 1000 --work-us 1500 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 23776,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=1000 work_us=1500 sent=1000 failed=0 handled=644"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pulse-broken-07",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "51.125 % > limit 5 % (978 sent, 478 received, 500 queued at end)",
+     "status": "fail",
+     "value": 51.125
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 496534 us > limit 2000 us (978 sent, 478 received, 500 queued at end)",
+     "status": "info",
+     "value": 496533.803
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 501 pulses > limit 8 pulses (978 sent, 478 received, 500 queued at end)",
+     "status": "info",
+     "value": 501.0
+    }
+   },
+   "command": "qfaults pulse --period-us 1000 --work-us 2000 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 20167,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=1000 work_us=2000 sent=1000 failed=0 handled=486"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pulse-broken-08",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "67.314 % > limit 5 % (979 sent, 320 received, 659 queued at end)",
+     "status": "fail",
+     "value": 67.314
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 651453 us > limit 2000 us (979 sent, 320 received, 659 queued at end)",
+     "status": "info",
+     "value": 651452.934
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 659 pulses > limit 8 pulses (979 sent, 320 received, 659 queued at end)",
+     "status": "info",
+     "value": 659.0
+    }
+   },
+   "command": "qfaults pulse --period-us 1000 --work-us 3000 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 21709,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=1000 work_us=3000 sent=1000 failed=0 handled=325"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pulse-broken-09",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "75.512 % > limit 5 % (976 sent, 239 received, 737 queued at end)",
+     "status": "fail",
+     "value": 75.512
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 731829 us > limit 2000 us (976 sent, 239 received, 737 queued at end)",
+     "status": "info",
+     "value": 731829.26
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 738 pulses > limit 8 pulses (976 sent, 239 received, 737 queued at end)",
+     "status": "info",
+     "value": 738.0
+    }
+   },
+   "command": "qfaults pulse --period-us 1000 --work-us 4000 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 19290,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=1000 work_us=4000 sent=1001 failed=0 handled=244"
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pulse-broken-10",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "0 % (1955 sent, 1955 received, 0 queued at end)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 2591.25 us > limit 2000 us (1955 sent, 1955 received, 0 queued at end)",
+     "status": "info",
+     "value": 2591.248
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 18 pulses > limit 8 pulses (1955 sent, 1955 received, 0 queued at end)",
+     "status": "info",
+     "value": 18.0
+    }
+   },
+   "command": "qfaults pulse --period-us 500 --work-us 100 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 38627,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=500 work_us=100 sent=1999 failed=0 handled=1998"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pulse-fixed-01",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "0 % (1952 sent, 1952 received, 0 queued at end)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 3042.66 us > limit 2000 us (1952 sent, 1952 received, 0 queued at end)",
+     "status": "info",
+     "value": 3042.66
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 21 pulses > limit 8 pulses (1952 sent, 1952 received, 0 queued at end)",
+     "status": "info",
+     "value": 21.0
+    }
+   },
+   "command": "qfaults pulse --period-us 500 --work-us 150 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 37124,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=500 work_us=150 sent=1999 failed=0 handled=1998"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pulse-fixed-02",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "0 % (1952 sent, 1952 received, 0 queued at end)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 7047.76 us > limit 2000 us (1952 sent, 1952 received, 0 queued at end)",
+     "status": "info",
+     "value": 7047.755
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 24 pulses > limit 8 pulses (1952 sent, 1952 received, 0 queued at end)",
+     "status": "info",
+     "value": 24.0
+    }
+   },
+   "command": "qfaults pulse --period-us 500 --work-us 200 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 37023,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=500 work_us=200 sent=2001 failed=0 handled=2000"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pulse-fixed-03",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "0 % (1958 sent, 1958 received, 0 queued at end)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 4168.58 us > limit 2000 us (1958 sent, 1958 received, 0 queued at end)",
+     "status": "info",
+     "value": 4168.581
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 18 pulses > limit 8 pulses (1958 sent, 1958 received, 0 queued at end)",
+     "status": "info",
+     "value": 18.0
+    }
+   },
+   "command": "qfaults pulse --period-us 500 --work-us 250 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 40353,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=500 work_us=250 sent=1999 failed=0 handled=1998"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pulse-fixed-04",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "0 % (1960 sent, 1960 received, 0 queued at end)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 5949.37 us > limit 2000 us (1960 sent, 1960 received, 0 queued at end)",
+     "status": "info",
+     "value": 5949.366
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 17 pulses > limit 8 pulses (1960 sent, 1960 received, 0 queued at end)",
+     "status": "info",
+     "value": 17.0
+    }
+   },
+   "command": "qfaults pulse --period-us 500 --work-us 300 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 36489,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=500 work_us=300 sent=2001 failed=0 handled=2000"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pulse-fixed-05",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "0 % (980 sent, 980 received, 0 queued at end)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 1814.28 us (980 sent, 980 received, 0 queued at end)",
+     "status": "info",
+     "value": 1814.282
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 8 pulses (980 sent, 980 received, 0 queued at end)",
+     "status": "info",
+     "value": 8.0
+    }
+   },
+   "command": "qfaults pulse --period-us 1000 --work-us 200 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 31206,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=1000 work_us=200 sent=1000 failed=0 handled=999"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pulse-fixed-06",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "0 % (977 sent, 977 received, 0 queued at end)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 4626.71 us > limit 2000 us (977 sent, 977 received, 0 queued at end)",
+     "status": "info",
+     "value": 4626.71
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 9 pulses > limit 8 pulses (977 sent, 977 received, 0 queued at end)",
+     "status": "info",
+     "value": 9.0
+    }
+   },
+   "command": "qfaults pulse --period-us 1000 --work-us 300 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 24846,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=1000 work_us=300 sent=1000 failed=0 handled=999"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pulse-fixed-07",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "0 % (963 sent, 963 received, 0 queued at end)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 985.922 us (963 sent, 963 received, 0 queued at end)",
+     "status": "info",
+     "value": 985.922
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 4 pulses (963 sent, 963 received, 0 queued at end)",
+     "status": "info",
+     "value": 4.0
+    }
+   },
+   "command": "qfaults pulse --period-us 1000 --work-us 400 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 28770,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=1000 work_us=400 sent=1000 failed=0 handled=999"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pulse-fixed-08",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "0 % (979 sent, 979 received, 0 queued at end)",
+     "status": "pass",
+     "value": 0.0
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 3593.31 us > limit 2000 us (979 sent, 979 received, 0 queued at end)",
+     "status": "info",
+     "value": 3593.314
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 9 pulses > limit 8 pulses (979 sent, 979 received, 0 queued at end)",
+     "status": "info",
+     "value": 9.0
+    }
+   },
+   "command": "qfaults pulse --period-us 1000 --work-us 500 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 26595,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=1000 work_us=500 sent=1000 failed=0 handled=999"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pulse-fixed-09",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "consumer keeps up with its pulses": {
+     "message": "0.307 % (977 sent, 974 received, 3 queued at end)",
+     "status": "pass",
+     "value": 0.307
+    },
+    "consumer pulse age p99": {
+     "message": "[qemu: reported only] 21742.3 us > limit 2000 us (977 sent, 974 received, 3 queued at end)",
+     "status": "info",
+     "value": 21742.312
+    },
+    "consumer pulse backlog (max depth)": {
+     "message": "[qemu: reported only] 25 pulses > limit 8 pulses (977 sent, 974 received, 3 queued at end)",
+     "status": "info",
+     "value": 25.0
+    }
+   },
+   "command": "qfaults pulse --period-us 1000 --work-us 600 --seconds 1",
+   "config": "examples/pulse.toml",
+   "events": 27549,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "line": "qfaults: pulse period_us=1000 work_us=600 sent=1000 failed=0 handled=999"
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pulse-fixed-10",
+   "set": "pulse"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "high priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=300 --groups=1",
+   "config": "examples/pi_stress.toml",
+   "events": 38884,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 301
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pistress-good-01",
+   "set": "pistress-good"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "high priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=600 --groups=1",
+   "config": "examples/pi_stress.toml",
+   "events": 58485,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 601
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pistress-good-02",
+   "set": "pistress-good"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "high priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=900 --groups=1",
+   "config": "examples/pi_stress.toml",
+   "events": 80411,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 901
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pistress-good-03",
+   "set": "pistress-good"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "high priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=1200 --groups=1",
+   "config": "examples/pi_stress.toml",
+   "events": 102202,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 1201
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pistress-good-04",
+   "set": "pistress-good"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "high priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=1500 --groups=1",
+   "config": "examples/pi_stress.toml",
+   "events": 128437,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 1501
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pistress-good-05",
+   "set": "pistress-good"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "high priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=300 --groups=1 --rr",
+   "config": "examples/pi_stress.toml",
+   "events": 43553,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 301
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pistress-good-06",
+   "set": "pistress-good"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "high priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=600 --groups=1 --rr",
+   "config": "examples/pi_stress.toml",
+   "events": 58714,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 601
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pistress-good-07",
+   "set": "pistress-good"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "high priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=900 --groups=1 --rr",
+   "config": "examples/pi_stress.toml",
+   "events": 80677,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 901
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pistress-good-08",
+   "set": "pistress-good"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "high priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=1200 --groups=1 --rr",
+   "config": "examples/pi_stress.toml",
+   "events": 102606,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 1201
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pistress-good-09",
+   "set": "pistress-good"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "high priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=1500 --groups=1 --rr",
+   "config": "examples/pi_stress.toml",
+   "events": 124471,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 1501
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "pistress-good-10",
+   "set": "pistress-good"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "1308.34 us > limit 0 us; 306 window(s), longest 61.134 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "status": "fail",
+     "value": 1308.336
+    },
+    "high priority inversion": {
+     "message": "1308.34 us > limit 0 us",
+     "status": "fail",
+     "value": 1308.336
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=300 --groups=1",
+   "config": "examples/pi_stress.toml",
+   "events": 37985,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 301
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pistress-bad-01",
+   "set": "pistress-bad"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "2363.3 us > limit 0 us; 610 window(s), longest 66.014 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "status": "fail",
+     "value": 2363.305
+    },
+    "high priority inversion": {
+     "message": "2363.3 us > limit 0 us",
+     "status": "fail",
+     "value": 2363.305
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=600 --groups=1",
+   "config": "examples/pi_stress.toml",
+   "events": 58504,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 601
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pistress-bad-02",
+   "set": "pistress-bad"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "3328.94 us > limit 0 us; 911 window(s), longest 62.636 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "status": "fail",
+     "value": 3328.941
+    },
+    "high priority inversion": {
+     "message": "3328.94 us > limit 0 us",
+     "status": "fail",
+     "value": 3328.941
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=900 --groups=1",
+   "config": "examples/pi_stress.toml",
+   "events": 80431,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 901
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pistress-bad-03",
+   "set": "pistress-bad"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "4259.88 us > limit 0 us; 1213 window(s), longest 36.656 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "status": "fail",
+     "value": 4259.877
+    },
+    "high priority inversion": {
+     "message": "4259.88 us > limit 0 us",
+     "status": "fail",
+     "value": 4259.877
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=1200 --groups=1",
+   "config": "examples/pi_stress.toml",
+   "events": 102334,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 1201
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pistress-bad-04",
+   "set": "pistress-bad"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "5560.99 us > limit 0 us; 1516 window(s), longest 80.775 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "status": "fail",
+     "value": 5560.988
+    },
+    "high priority inversion": {
+     "message": "5560.99 us > limit 0 us",
+     "status": "fail",
+     "value": 5560.988
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=1500 --groups=1",
+   "config": "examples/pi_stress.toml",
+   "events": 128373,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 1501
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pistress-bad-05",
+   "set": "pistress-bad"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "1065.71 us > limit 0 us; 306 window(s), longest 18.181 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "status": "fail",
+     "value": 1065.715
+    },
+    "high priority inversion": {
+     "message": "1065.71 us > limit 0 us",
+     "status": "fail",
+     "value": 1065.715
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=300 --groups=1 --rr",
+   "config": "examples/pi_stress.toml",
+   "events": 43520,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 301
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pistress-bad-06",
+   "set": "pistress-bad"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "2525.5 us > limit 0 us; 614 window(s), longest 92.41 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "status": "fail",
+     "value": 2525.499
+    },
+    "high priority inversion": {
+     "message": "2525.5 us > limit 0 us",
+     "status": "fail",
+     "value": 2525.499
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=600 --groups=1 --rr",
+   "config": "examples/pi_stress.toml",
+   "events": 57300,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 601
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pistress-bad-07",
+   "set": "pistress-bad"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "3474.01 us > limit 0 us; 916 window(s), longest 99.083 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "status": "fail",
+     "value": 3474.013
+    },
+    "high priority inversion": {
+     "message": "3474.01 us > limit 0 us",
+     "status": "fail",
+     "value": 3474.013
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=900 --groups=1 --rr",
+   "config": "examples/pi_stress.toml",
+   "events": 80810,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 901
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pistress-bad-08",
+   "set": "pistress-bad"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "4442.57 us > limit 0 us; 1213 window(s), longest 66.43 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "status": "fail",
+     "value": 4442.573
+    },
+    "high priority inversion": {
+     "message": "4442.57 us > limit 0 us",
+     "status": "fail",
+     "value": 4442.573
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=1200 --groups=1 --rr",
+   "config": "examples/pi_stress.toml",
+   "events": 108469,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 1201
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pistress-bad-09",
+   "set": "pistress-bad"
+  },
+  {
+   "checks": {
+    "high blocking chain inversion": {
+     "message": "5780.09 us > limit 0 us; 1518 window(s), longest 82.444 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "status": "fail",
+     "value": 5780.088
+    },
+    "high priority inversion": {
+     "message": "5780.09 us > limit 0 us",
+     "status": "fail",
+     "value": 5780.088
+    },
+    "no Send/Reply deadlock": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    }
+   },
+   "command": "pi_stress --inversions=1500 --groups=1 --rr",
+   "config": "examples/pi_stress.toml",
+   "events": 124470,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0,
+    "pi_stress_inversions": 1501
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "pistress-bad-10",
+   "set": "pistress-bad"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1.542 us",
+     "status": "pass",
+     "value": 1.5420001542000155
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 7.615 us (1000 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 7.615
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 31336,
+   "expected_exit": 0,
+   "own": {
+    "cyclictest_avg_us": 20,
+    "cyclictest_max_us": 24,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 0,
+   "run": "cyclictest-good-01",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1.542 us",
+     "status": "pass",
+     "value": 1.5420001542000155
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 8.015 us (1000 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 8.015
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 31297,
+   "expected_exit": 0,
+   "own": {
+    "cyclictest_avg_us": 649,
+    "cyclictest_max_us": 653,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 0,
+   "run": "cyclictest-good-02",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1.542 us",
+     "status": "pass",
+     "value": 1.5420001542000155
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 8.113 us (1000 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 8.113
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 33565,
+   "expected_exit": 0,
+   "own": {
+    "cyclictest_avg_us": 114,
+    "cyclictest_max_us": 118,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 0,
+   "run": "cyclictest-good-03",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1.542 us",
+     "status": "pass",
+     "value": 1.5420001542000155
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 8.277 us (1000 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 8.277
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 32333,
+   "expected_exit": 0,
+   "own": {
+    "cyclictest_avg_us": 80,
+    "cyclictest_max_us": 84,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 0,
+   "run": "cyclictest-good-04",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1.542 us",
+     "status": "pass",
+     "value": 1.5420001542000155
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 8.416 us (1000 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 8.416
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 30929,
+   "expected_exit": 0,
+   "own": {
+    "cyclictest_avg_us": 199,
+    "cyclictest_max_us": 203,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 0,
+   "run": "cyclictest-good-05",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1.542 us",
+     "status": "pass",
+     "value": 1.5420001542000155
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 8.624 us (1987 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 8.624
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 44100,
+   "expected_exit": 0,
+   "own": {
+    "cyclictest_avg_us": 525,
+    "cyclictest_max_us": 529,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 0,
+   "run": "cyclictest-good-06",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1.542 us",
+     "status": "pass",
+     "value": 1.5420001542000155
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 9.384 us (1987 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 9.384
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 43474,
+   "expected_exit": 0,
+   "own": {
+    "cyclictest_avg_us": 609,
+    "cyclictest_max_us": 614,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 0,
+   "run": "cyclictest-good-07",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1.542 us",
+     "status": "pass",
+     "value": 1.5420001542000155
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 8.004 us (1986 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 8.004
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 41701,
+   "expected_exit": 0,
+   "own": {
+    "cyclictest_avg_us": 567,
+    "cyclictest_max_us": 571,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 0,
+   "run": "cyclictest-good-08",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1.542 us",
+     "status": "pass",
+     "value": 1.5420001542000155
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 9.503 us (1982 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 9.503
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 44396,
+   "expected_exit": 0,
+   "own": {
+    "cyclictest_avg_us": 597,
+    "cyclictest_max_us": 602,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 0,
+   "run": "cyclictest-good-09",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1.542 us",
+     "status": "pass",
+     "value": 1.5420001542000155
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 8.428 us (1976 interrupt wake-ups, 0 overruns)",
+     "status": "pass",
+     "value": 8.428
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 43029,
+   "expected_exit": 0,
+   "own": {
+    "cyclictest_avg_us": 577,
+    "cyclictest_max_us": 581,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 0,
+   "run": "cyclictest-good-10",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1015.29 us > limit 1000 us",
+     "status": "fail",
+     "value": 1015.2931015293102
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 2893.71 us > limit 1000 us (1000 interrupt wake-ups, 5 overruns)",
+     "status": "fail",
+     "value": 2893.707
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 30864,
+   "expected_exit": 1,
+   "own": {
+    "cyclictest_avg_us": 319,
+    "cyclictest_max_us": 2953,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 1,
+   "run": "cyclictest-bad-01",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1515.31 us > limit 1000 us",
+     "status": "fail",
+     "value": 1515.314151531415
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 3399.35 us > limit 1000 us (1000 interrupt wake-ups, 6 overruns)",
+     "status": "fail",
+     "value": 3399.353
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 33666,
+   "expected_exit": 1,
+   "own": {
+    "cyclictest_avg_us": 852,
+    "cyclictest_max_us": 3863,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 1,
+   "run": "cyclictest-bad-02",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 2122.68 us > limit 1000 us",
+     "status": "fail",
+     "value": 2122.6762122676214
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 3877.25 us > limit 1000 us (999 interrupt wake-ups, 21 overruns)",
+     "status": "fail",
+     "value": 3877.254
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 30961,
+   "expected_exit": 1,
+   "own": {
+    "cyclictest_avg_us": 1661,
+    "cyclictest_max_us": 4852,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 1,
+   "run": "cyclictest-bad-03",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 3125.25 us > limit 1000 us",
+     "status": "fail",
+     "value": 3125.2463125246313
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 4860.45 us > limit 1000 us (775 interrupt wake-ups, 35 overruns)",
+     "status": "fail",
+     "value": 4860.451
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 27896,
+   "expected_exit": 1,
+   "own": {
+    "cyclictest_avg_us": 2084,
+    "cyclictest_max_us": 5742,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 1,
+   "run": "cyclictest-bad-04",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 4126.55 us > limit 1000 us",
+     "status": "fail",
+     "value": 4126.548412654841
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 9896.69 us > limit 1000 us (392 interrupt wake-ups, 43 overruns)",
+     "status": "fail",
+     "value": 9896.693
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 21887,
+   "expected_exit": 1,
+   "own": {
+    "cyclictest_avg_us": 2506,
+    "cyclictest_max_us": 10832,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 1,
+   "run": "cyclictest-bad-05",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1075.09 us > limit 1000 us",
+     "status": "fail",
+     "value": 1075.0861075086107
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 2789.85 us > limit 1000 us (1586 interrupt wake-ups, 14 overruns)",
+     "status": "fail",
+     "value": 2789.847
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 36976,
+   "expected_exit": 1,
+   "own": {
+    "cyclictest_avg_us": 853,
+    "cyclictest_max_us": 3435,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 1,
+   "run": "cyclictest-bad-06",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 1535.72 us > limit 1000 us",
+     "status": "fail",
+     "value": 1535.7241535724154
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 3379.56 us > limit 1000 us (1584 interrupt wake-ups, 17 overruns)",
+     "status": "fail",
+     "value": 3379.561
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 38091,
+   "expected_exit": 1,
+   "own": {
+    "cyclictest_avg_us": 798,
+    "cyclictest_max_us": 3968,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 1,
+   "run": "cyclictest-bad-07",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 2122.59 us > limit 1000 us",
+     "status": "fail",
+     "value": 2122.594212259421
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 3900.55 us > limit 1000 us (1189 interrupt wake-ups, 22 overruns)",
+     "status": "fail",
+     "value": 3900.555
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 34275,
+   "expected_exit": 1,
+   "own": {
+    "cyclictest_avg_us": 950,
+    "cyclictest_max_us": 5158,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 1,
+   "run": "cyclictest-bad-08",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 3126.16 us > limit 1000 us",
+     "status": "fail",
+     "value": 3126.158312615831
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 4870.15 us > limit 1000 us (790 interrupt wake-ups, 38 overruns)",
+     "status": "fail",
+     "value": 4870.149
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 27712,
+   "expected_exit": 1,
+   "own": {
+    "cyclictest_avg_us": 1219,
+    "cyclictest_max_us": 5484,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 1,
+   "run": "cyclictest-bad-09",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "cyclictest wake-up latency p99": {
+     "message": "[qemu-icount: virtual time] 4134.96 us > limit 1000 us",
+     "status": "fail",
+     "value": 4134.960413496041
+    },
+    "timer interrupt -> cyclictest thread, max": {
+     "message": "[qemu-icount: virtual time] 9887.93 us > limit 1000 us (393 interrupt wake-ups, 45 overruns)",
+     "status": "fail",
+     "value": 9887.928
+    }
+   },
+   "command": "@trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m",
+   "config": "examples/cyclictest.toml",
+   "events": 21428,
+   "expected_exit": 1,
+   "own": {
+    "cyclictest_avg_us": 1308,
+    "cyclictest_max_us": 10393,
+    "exit": 0
+   },
+   "platform": "qemu-icount",
+   "qgate_exit": 1,
+   "run": "cyclictest-bad-10",
+   "set": "cyclictest"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "57.9471 us",
+     "status": "pass",
+     "value": 57.94713525982159
+    },
+    "ctrl blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 15 misses > limit 0 misses",
+     "status": "info",
+     "value": 15.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 69.362 us",
+     "status": "info",
+     "value": 69.36199504210158
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 10",
+   "config": "examples/rtdemo.toml",
+   "events": 27564,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "rtdemo-good-01",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "65.6957 us",
+     "status": "pass",
+     "value": 65.69568245371403
+    },
+    "ctrl blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 5 misses > limit 0 misses",
+     "status": "info",
+     "value": 5.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 94.6073 us",
+     "status": "info",
+     "value": 94.60726170607369
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 20",
+   "config": "examples/rtdemo.toml",
+   "events": 22797,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "rtdemo-good-02",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "82.2766 us",
+     "status": "pass",
+     "value": 82.27657363610267
+    },
+    "ctrl blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 3 misses > limit 0 misses",
+     "status": "info",
+     "value": 3.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 89.4002 us",
+     "status": "info",
+     "value": 89.40023799177797
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 40",
+   "config": "examples/rtdemo.toml",
+   "events": 23420,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "rtdemo-good-03",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "112.729 us",
+     "status": "pass",
+     "value": 112.72886401437049
+    },
+    "ctrl blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 11 misses > limit 0 misses",
+     "status": "info",
+     "value": 11.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 141.182 us",
+     "status": "info",
+     "value": 141.18152931034348
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 60",
+   "config": "examples/rtdemo.toml",
+   "events": 24658,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "rtdemo-good-04",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "126.851 us",
+     "status": "pass",
+     "value": 126.85121615807766
+    },
+    "ctrl blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 2 misses > limit 0 misses",
+     "status": "info",
+     "value": 2.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 73.7772 us",
+     "status": "info",
+     "value": 73.77716722380853
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 80",
+   "config": "examples/rtdemo.toml",
+   "events": 24671,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "rtdemo-good-05",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "30.1613 us",
+     "status": "pass",
+     "value": 30.16134492879392
+    },
+    "ctrl blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 46 misses > limit 0 misses",
+     "status": "info",
+     "value": 46.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 87.1507 us",
+     "status": "info",
+     "value": 87.1506597741963
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 10 --via-server",
+   "config": "examples/rtdemo.toml",
+   "events": 41153,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "rtdemo-good-06",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "37.41 us",
+     "status": "pass",
+     "value": 37.40998585211264
+    },
+    "ctrl blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 22 misses > limit 0 misses",
+     "status": "info",
+     "value": 22.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 66.1546 us",
+     "status": "info",
+     "value": 66.15459641010068
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 20 --via-server",
+   "config": "examples/rtdemo.toml",
+   "events": 43916,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "rtdemo-good-07",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "66.0296 us",
+     "status": "pass",
+     "value": 66.02961984245727
+    },
+    "ctrl blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 21 misses > limit 0 misses",
+     "status": "info",
+     "value": 21.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 78.0684 us",
+     "status": "info",
+     "value": 78.06836265041322
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 40 --via-server",
+   "config": "examples/rtdemo.toml",
+   "events": 40079,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "rtdemo-good-08",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "79.1102 us",
+     "status": "pass",
+     "value": 79.11016731828883
+    },
+    "ctrl blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 10 misses > limit 0 misses",
+     "status": "info",
+     "value": 10.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 64.03 us",
+     "status": "info",
+     "value": 64.02999476016244
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 60 --via-server",
+   "config": "examples/rtdemo.toml",
+   "events": 40260,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "rtdemo-good-09",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "109.479 us",
+     "status": "pass",
+     "value": 109.47947325564141
+    },
+    "ctrl blocking chain inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 20 misses > limit 0 misses",
+     "status": "info",
+     "value": 20.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 91.1909 us",
+     "status": "info",
+     "value": 91.19090225297298
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 80 --via-server",
+   "config": "examples/rtdemo.toml",
+   "events": 41027,
+   "expected_exit": 0,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 0,
+   "run": "rtdemo-good-10",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "58.864 us",
+     "status": "pass",
+     "value": 58.86396336005377
+    },
+    "ctrl blocking chain inversion": {
+     "message": "4274.65 us > limit 0 us; 122 window(s), longest 450.997 us: ctrl(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "status": "fail",
+     "value": 4274.649
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 29 misses > limit 0 misses",
+     "status": "info",
+     "value": 29.0
+    },
+    "ctrl priority inversion": {
+     "message": "1299.34 us > limit 0 us",
+     "status": "fail",
+     "value": 1299.337
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 96.6069 us",
+     "status": "info",
+     "value": 96.6068867883685
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 10 --no-pi",
+   "config": "examples/rtdemo.toml",
+   "events": 26852,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "rtdemo-bad-01",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "67.6123 us",
+     "status": "pass",
+     "value": 67.61232309509361
+    },
+    "ctrl blocking chain inversion": {
+     "message": "12821.3 us > limit 0 us; 62 window(s), longest 3807.94 us: ctrl(50) -MUTEX-> logger(10) READY while io-sock/t18(21) ran",
+     "status": "fail",
+     "value": 12821.312
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 14 misses > limit 0 misses",
+     "status": "info",
+     "value": 14.0
+    },
+    "ctrl priority inversion": {
+     "message": "365.724 us > limit 0 us",
+     "status": "fail",
+     "value": 365.724
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 103.814 us",
+     "status": "info",
+     "value": 103.81353558495903
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 20 --no-pi",
+   "config": "examples/rtdemo.toml",
+   "events": 22954,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "rtdemo-bad-02",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "77.8604 us",
+     "status": "pass",
+     "value": 77.86040164185457
+    },
+    "ctrl blocking chain inversion": {
+     "message": "4297.72 us > limit 0 us; 54 window(s), longest 725.404 us: ctrl(50) -MUTEX-> logger(10) READY while telem(30) ran",
+     "status": "fail",
+     "value": 4297.723
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 15 misses > limit 0 misses",
+     "status": "info",
+     "value": 15.0
+    },
+    "ctrl priority inversion": {
+     "message": "1429.14 us > limit 0 us",
+     "status": "fail",
+     "value": 1429.144
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 65.6957 us",
+     "status": "info",
+     "value": 65.69568245371403
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 40 --no-pi",
+   "config": "examples/rtdemo.toml",
+   "events": 27676,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "rtdemo-bad-03",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "102.856 us",
+     "status": "pass",
+     "value": 102.85571517053981
+    },
+    "ctrl blocking chain inversion": {
+     "message": "6479.85 us > limit 0 us; 90 window(s), longest 537.189 us: ctrl(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "status": "fail",
+     "value": 6479.854
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 31 misses > limit 0 misses",
+     "status": "info",
+     "value": 31.0
+    },
+    "ctrl priority inversion": {
+     "message": "2347.01 us > limit 0 us",
+     "status": "fail",
+     "value": 2347.008
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 83.6503 us",
+     "status": "info",
+     "value": 83.65031606763921
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 60 --no-pi",
+   "config": "examples/rtdemo.toml",
+   "events": 27979,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "rtdemo-bad-04",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "120.144 us",
+     "status": "pass",
+     "value": 120.14447363206084
+    },
+    "ctrl blocking chain inversion": {
+     "message": "1415.15 us > limit 0 us; 18 window(s), longest 458.246 us: ctrl(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "status": "fail",
+     "value": 1415.146
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 5 misses > limit 0 misses",
+     "status": "info",
+     "value": 5.0
+    },
+    "ctrl priority inversion": {
+     "message": "379.261 us > limit 0 us",
+     "status": "fail",
+     "value": 379.261
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 78.1933 us",
+     "status": "info",
+     "value": 78.19333921805665
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 80 --no-pi",
+   "config": "examples/rtdemo.toml",
+   "events": 23810,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "rtdemo-bad-05",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "31.1612 us",
+     "status": "pass",
+     "value": 31.16115746994133
+    },
+    "ctrl blocking chain inversion": {
+     "message": "4102.47 us > limit 0 us; 95 window(s), longest 874.5 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran",
+     "status": "fail",
+     "value": 4102.474
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 43 misses > limit 0 misses",
+     "status": "info",
+     "value": 43.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 93.3985 us",
+     "status": "info",
+     "value": 93.39848834382646
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 10 --via-server --no-pi",
+   "config": "examples/rtdemo.toml",
+   "events": 39985,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "rtdemo-bad-06",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "43.1589 us",
+     "status": "pass",
+     "value": 43.15890796371025
+    },
+    "ctrl blocking chain inversion": {
+     "message": "1730.63 us > limit 0 us; 23 window(s), longest 420.003 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "status": "fail",
+     "value": 1730.631
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 14 misses > limit 0 misses",
+     "status": "info",
+     "value": 14.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 70.4868 us",
+     "status": "info",
+     "value": 70.48678415089242
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 20 --via-server --no-pi",
+   "config": "examples/rtdemo.toml",
+   "events": 39930,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "rtdemo-bad-07",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "64.8218 us",
+     "status": "pass",
+     "value": 64.82184629275119
+    },
+    "ctrl blocking chain inversion": {
+     "message": "1593.49 us > limit 0 us; 34 window(s), longest 394.592 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "status": "fail",
+     "value": 1593.488
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 13 misses > limit 0 misses",
+     "status": "info",
+     "value": 13.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 65.8627 us",
+     "status": "info",
+     "value": 65.86265114808565
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 40 --via-server --no-pi",
+   "config": "examples/rtdemo.toml",
+   "events": 39581,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "rtdemo-bad-08",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "83.2764 us",
+     "status": "pass",
+     "value": 83.27638617725009
+    },
+    "ctrl blocking chain inversion": {
+     "message": "2151.51 us > limit 0 us; 27 window(s), longest 404.256 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "status": "fail",
+     "value": 2151.51
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 14 misses > limit 0 misses",
+     "status": "info",
+     "value": 14.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 74.735 us",
+     "status": "info",
+     "value": 74.73498763822776
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 60 --via-server --no-pi",
+   "config": "examples/rtdemo.toml",
+   "events": 37527,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "rtdemo-bad-09",
+   "set": "rtdemo"
+  },
+  {
+   "checks": {
+    "client MsgSend round trip p50": {
+     "message": "97.3977 us",
+     "status": "pass",
+     "value": 97.3977385084161
+    },
+    "ctrl blocking chain inversion": {
+     "message": "5180.47 us > limit 0 us; 104 window(s), longest 364.597 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran",
+     "status": "fail",
+     "value": 5180.47
+    },
+    "ctrl deadline misses (500 us)": {
+     "message": "[qemu: reported only] 26 misses > limit 0 misses",
+     "status": "info",
+     "value": 26.0
+    },
+    "ctrl priority inversion": {
+     "message": "0 us",
+     "status": "pass",
+     "value": 0
+    },
+    "ctrl wake-up latency p99": {
+     "message": "[qemu: reported only] 55.3226 us",
+     "status": "info",
+     "value": 55.32262733930964
+    }
+   },
+   "command": "rtdemo --seconds 1 --msg-work-us 80 --via-server --no-pi",
+   "config": "examples/rtdemo.toml",
+   "events": 45240,
+   "expected_exit": 1,
+   "own": {
+    "exit": 0
+   },
+   "platform": "qemu",
+   "qgate_exit": 1,
+   "run": "rtdemo-bad-10",
+   "set": "rtdemo"
+  }
+ ],
+ "summary": [
+  {
+   "broken_caught": 10,
+   "broken_runs": 10,
+   "bug": "Send/Reply ring (K = 2..6 processes)",
+   "checks": [
+    "no Send/Reply deadlock"
+   ],
+   "fixed_flagged": 0,
+   "fixed_runs": 10,
+   "platform": "qemu",
+   "set": "deadlock"
+  },
+  {
+   "broken_caught": 10,
+   "broken_runs": 10,
+   "bug": "interrupt handler below a CPU load",
+   "checks": [
+    "handler missed interrupts"
+   ],
+   "fixed_flagged": 0,
+   "fixed_runs": 10,
+   "platform": "qemu",
+   "set": "irq"
+  },
+  {
+   "broken_caught": 10,
+   "broken_runs": 10,
+   "bug": "pulse consumer slower than producer",
+   "checks": [
+    "consumer keeps up with its pulses"
+   ],
+   "fixed_flagged": 0,
+   "fixed_runs": 10,
+   "platform": "qemu",
+   "set": "pulse"
+  },
+  {
+   "broken_caught": 10,
+   "broken_runs": 10,
+   "bug": "rt-tests pi_stress, mutex without priority inheritance",
+   "checks": [
+    "high priority inversion",
+    "high blocking chain inversion"
+   ],
+   "fixed_flagged": 0,
+   "fixed_runs": 10,
+   "platform": "qemu",
+   "set": "pistress"
+  },
+  {
+   "broken_caught": 10,
+   "broken_runs": 10,
+   "bug": "rt-tests cyclictest priority below a CPU load",
+   "checks": [
+    "timer interrupt -> cyclictest thread, max"
+   ],
+   "fixed_flagged": 0,
+   "fixed_runs": 10,
+   "platform": "qemu-icount",
+   "set": "cyclictest"
+  },
+  {
+   "broken_caught": 10,
+   "broken_runs": 10,
+   "bug": "rtdemo --no-pi, direct and behind a server",
+   "checks": [
+    "ctrl priority inversion",
+    "ctrl blocking chain inversion"
+   ],
+   "fixed_flagged": 0,
+   "fixed_runs": 10,
+   "platform": "qemu",
+   "set": "rtdemo"
+  }
+ ]
+}

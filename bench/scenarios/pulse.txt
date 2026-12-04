@@ -1,0 +1,22 @@
+# Pulse producer (priority 30, one pulse every P us) and consumer (priority 20, W us of work per pulse).
+# broken = W is 1.2..4 x P, fixed = W is 0.2..0.6 x P, for P = 500 and 1000 us. Gate: examples/pulse.toml.
+pulse-broken-01 | qfaults pulse --period-us 500 --work-us 600 --seconds 1
+pulse-broken-02 | qfaults pulse --period-us 500 --work-us 750 --seconds 1
+pulse-broken-03 | qfaults pulse --period-us 500 --work-us 1000 --seconds 1
+pulse-broken-04 | qfaults pulse --period-us 500 --work-us 1500 --seconds 1
+pulse-broken-05 | qfaults pulse --period-us 500 --work-us 2000 --seconds 1
+pulse-broken-06 | qfaults pulse --period-us 1000 --work-us 1200 --seconds 1
+pulse-broken-07 | qfaults pulse --period-us 1000 --work-us 1500 --seconds 1
+pulse-broken-08 | qfaults pulse --period-us 1000 --work-us 2000 --seconds 1
+pulse-broken-09 | qfaults pulse --period-us 1000 --work-us 3000 --seconds 1
+pulse-broken-10 | qfaults pulse --period-us 1000 --work-us 4000 --seconds 1
+pulse-fixed-01 | qfaults pulse --period-us 500 --work-us 100 --seconds 1
+pulse-fixed-02 | qfaults pulse --period-us 500 --work-us 150 --seconds 1
+pulse-fixed-03 | qfaults pulse --period-us 500 --work-us 200 --seconds 1
+pulse-fixed-04 | qfaults pulse --period-us 500 --work-us 250 --seconds 1
+pulse-fixed-05 | qfaults pulse --period-us 500 --work-us 300 --seconds 1
+pulse-fixed-06 | qfaults pulse --period-us 1000 --work-us 200 --seconds 1
+pulse-fixed-07 | qfaults pulse --period-us 1000 --work-us 300 --seconds 1
+pulse-fixed-08 | qfaults pulse --period-us 1000 --work-us 400 --seconds 1
+pulse-fixed-09 | qfaults pulse --period-us 1000 --work-us 500 --seconds 1
+pulse-fixed-10 | qfaults pulse --period-us 1000 --work-us 600 --seconds 1
