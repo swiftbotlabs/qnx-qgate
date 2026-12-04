@@ -1,5 +1,5 @@
 # QNX SDP outputs are never committed (licence: no redistribution of QNX software)
-.qnx-image/
+.qnx-image*/
 traces/
 demo/rtdemo
 *.kev
