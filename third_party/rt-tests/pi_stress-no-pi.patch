@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-or-later (a change to rt-tests src/pi_tests/pi_stress.c; same licence as that file)
+# The "bad build": the inversion-group mutex loses priority inheritance, as ported code easily does.
+--- a/src/pi_tests/pi_stress.c
++++ b/src/pi_tests/pi_stress.c
+@@ -969,7 +969,7 @@
+ 
+ 	/* set priority inheritance attribute for mutex */
+ 	status = pthread_mutexattr_setprotocol(&mutex_attr,
+-					       PTHREAD_PRIO_INHERIT);
++					       PTHREAD_PRIO_NONE);
+ 	if (status) {
+ 		pi_error("setting mutex attribute policy: %s\n", strerror(status));
+ 		return FAILURE;
