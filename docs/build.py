@@ -35,8 +35,10 @@ section.step .dur{color:var(--mut);font:500 13px ui-monospace,monospace;margin-b
 code{font:14.5px/1.5 ui-monospace,"JetBrains Mono",Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:5px}
 pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto}
 pre code{background:none;padding:0;font-size:14px}
-table{border-collapse:collapse;width:100%;font-size:15px;display:block;overflow-x:auto}
-th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}
+.tbl{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+thead th{border-bottom:2px solid var(--fg);white-space:nowrap}
 img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
 a{color:var(--acc)}
 footer{margin-top:60px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
@@ -74,6 +76,7 @@ def build_codelab():
     toc = "".join(f'<li><a href="#s{i}">{html.escape(n)}</a><span class="d">{d}</span></li>' for i, (n, d, _) in enumerate(steps, 1))
     secs = "".join(f'<section class="step" id="s{i}"><h2>{i}. {html.escape(n)}</h2><div class="dur">{d}</div>{h}</section>'
                    for i, (n, d, h) in enumerate(steps, 1))
+    secs = secs.replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
     # links to repo files: ../demo/x -> GitHub blob, ../README.md -> repo
     secs = re.sub(r'href="\.\./README\.md"', f'href="{REPO}#readme"', secs)
     secs = re.sub(r'href="\.\./([^"]+)"', lambda m: f'href="{REPO}/blob/main/{m.group(1)}"', secs)

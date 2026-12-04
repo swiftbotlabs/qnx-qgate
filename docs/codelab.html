@@ -20,8 +20,10 @@ section.step .dur{color:var(--mut);font:500 13px ui-monospace,monospace;margin-b
 code{font:14.5px/1.5 ui-monospace,"JetBrains Mono",Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:5px}
 pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto}
 pre code{background:none;padding:0;font-size:14px}
-table{border-collapse:collapse;width:100%;font-size:15px;display:block;overflow-x:auto}
-th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}
+.tbl{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+thead th{border-bottom:2px solid var(--fg);white-space:nowrap}
 img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
 a{color:var(--acc)}
 footer{margin-top:60px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
@@ -34,7 +36,8 @@ telemetry thread. In about 30 minutes you will:</p>
 <li>Read the inversion line by line in the instrumented kernel's trace.</li>
 <li>Make a CI gate fail the build on it (<code>exit 1</code>), fix it, and watch the gate pass (<code>exit 0</code>).</li>
 <li>Hide the same bug behind a QNX message-passing server, and catch it there too.</li>
-<li>Catch a Send/Reply deadlock between six processes, with no thread names configured.</li>
+<li>Catch a Send/Reply deadlock in a ring of six server processes (<code>qfaults deadlock --nodes 6</code>), with no thread
+   names configured.</li>
 </ol>
 <p>What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
 <a href="https://qnx.software/en/developers/get-started/qnx-everywhere">QNX Everywhere</a> licence, <code>qemu-system-x86_64</code>, Python 3.11+,
@@ -73,36 +76,36 @@ spin_us(20);
 pthread_mutex_unlock(&amp;shared);
 TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, _NTO_TRACE_USERFIRST + 2, cycle, 0); /* done */
 </code></pre>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>thread</th>
-<th>tid</th>
-<th>priority</th>
-<th>what it does</th>
+<th style="text-align: left;">thread</th>
+<th style="text-align: left;">tid</th>
+<th style="text-align: left;">priority</th>
+<th style="text-align: left;">what it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ctrl</td>
-<td>2</td>
-<td>50</td>
-<td>the loop above, deadline 500 µs</td>
+<td style="text-align: left;">ctrl</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">50</td>
+<td style="text-align: left;">the loop above, deadline 500 µs</td>
 </tr>
 <tr>
-<td>logger</td>
-<td>3</td>
-<td>10</td>
-<td>holds <code>shared</code> for ~300 µs every 10 ms</td>
+<td style="text-align: left;">logger</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">holds <code>shared</code> for ~300 µs every 10 ms</td>
 </tr>
 <tr>
-<td>telem</td>
-<td>4</td>
-<td>30</td>
-<td>700 µs of unrelated work, woken while the logger holds the lock</td>
+<td style="text-align: left;">telem</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">30</td>
+<td style="text-align: left;">700 µs of unrelated work, woken while the logger holds the lock</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Every thread pins itself to CPU 0 with <code>ThreadCtl(_NTO_TCTL_RUNMASK, ...)</code> and sets a <code>SCHED_FIFO</code> priority.</p>
 <p>Build it from the repository directory and add it to the image's data partition:</p>
 <pre><code>qcc -Vgcc_ntox86_64 -O2 -Wall -o rtdemo demo/rtdemo.c
@@ -138,7 +141,8 @@ own <code>traceprinter</code>, so keep the SDP environment sourced) or <code>tra
 </code></pre>
 <p><code>exit 1</code>: the build fails. <code>junit.xml</code> shows the failed checks in any CI system, and <code>report.html</code> (one file, no
 JavaScript) zooms in on the worst failing window: ctrl in red (<code>MUTEX</code>) while telem runs and the lock holder waits.
-This one is the run from the demo video (<code>tests/real/video/nopi.txt.gz</code>), with a 2.4 ms window:</p>
+This one is the run shown in the <a href="https://youtu.be/nMNv8fFPT1M">qgate demo video</a> (<code>tests/real/video/nopi.txt.gz</code>),
+with a 2.4 ms window:</p>
 <p><img alt="qgate report for a no-PI run: ctrl blocked on the mutex while telem runs" src="img/report-nopi.png" /></p></section><section class="step" id="s8"><h2>8. Fix it</h2><div class="dur">3:00</div><p>Remove the explicit protocol, or set <code>PTHREAD_PRIO_INHERIT</code>, rebuild, and trace the default run (<code>rtdemo --seconds 2</code>).
 The same moment now looks like this (from <code>tests/real/tcg/good-1.txt.gz</code>):</p>
 <pre><code>KER_CALL :SYNC_MUTEX_LOCK/80                        &lt;- ctrl asks for the lock; the logger holds it
@@ -170,8 +174,11 @@ lower-priority thread ran while the end of the chain was ready to run.</p>
 <p><img alt="qgate report for the via-server run: ctrl in REPLY, the store in MUTEX, telem running" src="img/report-chain.png" /></p></section><section class="step" id="s10"><h2>10. Catch a Send/Reply deadlock</h2><div class="dur">1:00</div><p>Message passing has its own classic bug. Server A sends to server B while B sends to A (or a longer ring): every
 thread in the ring is blocked in <code>SEND</code> or <code>REPLY</code> on the next one, forever, and nothing in the kernel breaks it.
 qgate's <code>deadlock</code> check rebuilds the wait-for graph of every process from the same kernel trace, so it needs no thread
-names at all. Run it on two committed captures of <code>demo/qfaults.c</code>: six processes chained by <code>MsgSend()</code>, where the
-broken build lets the last one report back to the first with <code>MsgSend()</code> and the fixed build uses <code>MsgSendPulse()</code>:</p>
+names at all. Run it on two committed captures of <code>qfaults deadlock --nodes 6</code> (<a href="https://github.com/swiftbotlabs/qnx-qgate/blob/main/demo/qfaults.c"><code>demo/qfaults.c</code></a>).
+The parent <code>qfaults</code> process forks six node processes, one server thread each, and chains them by <code>MsgSend()</code>:
+node 0 (pid 938003 in the broken capture) sends to node 1 (938005), node 1 to node 2 (938006), and so on to node 5
+(938009). In the broken build node 5 reports back to node 0 with <code>MsgSend()</code> while node 0 is still waiting for node 1's
+reply; the fixed build reports with <code>MsgSendPulse()</code>, which never blocks:</p>
 <pre><code>python3 -m qgate.cli check tests/real/faults/deadlock-broken-09.txt.gz -c examples/deadlock.toml --platform qemu; echo &quot;exit $?&quot;
 python3 -m qgate.cli check tests/real/faults/deadlock-fixed-09.txt.gz  -c examples/deadlock.toml --platform qemu; echo &quot;exit $?&quot;
 </code></pre>
@@ -180,7 +187,7 @@ exit 1
 PASS  no Send/Reply deadlock: 0 us
 exit 0
 </code></pre>
-<p>The ring is printed hop by hop. In the fixed trace the check followed 5,468 messages (every process, the six nodes
+<p>The ring is printed hop by hop, node 0 to node 5 and back. In the fixed trace the check followed 5,468 messages (every process, the six nodes
 included) and found no ring. A server that defers its reply while it waits in <code>MsgReceive()</code> never counts: a thread is
 deadlocked only if everything it waits for is itself blocked in the ring.</p></section><section class="step" id="s11"><h2>11. Keep it fixed in CI</h2><div class="dur">2:00</div><p>Record a few known-good runs, make a baseline (the median per metric), and check every new capture against it:</p>
 <pre><code>python3 -m qgate.cli baseline good1.kev good2.kev good3.kev -c examples/rtdemo.toml -o baseline.json

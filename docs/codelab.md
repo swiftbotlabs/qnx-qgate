@@ -18,7 +18,8 @@ telemetry thread. In about 30 minutes you will:
 3. Read the inversion line by line in the instrumented kernel's trace.
 4. Make a CI gate fail the build on it (`exit 1`), fix it, and watch the gate pass (`exit 0`).
 5. Hide the same bug behind a QNX message-passing server, and catch it there too.
-6. Catch a Send/Reply deadlock between six processes, with no thread names configured.
+6. Catch a Send/Reply deadlock in a ring of six server processes (`qfaults deadlock --nodes 6`), with no thread
+   names configured.
 
 What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
 [QNX Everywhere](https://qnx.software/en/developers/get-started/qnx-everywhere) licence, `qemu-system-x86_64`, Python 3.11+,
@@ -89,7 +90,7 @@ TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, _NTO_TRACE_USERFIRST + 2, cycle, 0); /* 
 ```
 
 | thread | tid | priority | what it does |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | ctrl | 2 | 50 | the loop above, deadline 500 µs |
 | logger | 3 | 10 | holds `shared` for ~300 µs every 10 ms |
 | telem | 4 | 30 | 700 µs of unrelated work, woken while the logger holds the lock |
@@ -160,7 +161,8 @@ python3 -m qgate.cli check nopi.kev -c examples/rtdemo.toml -b examples/rtdemo-b
 
 `exit 1`: the build fails. `junit.xml` shows the failed checks in any CI system, and `report.html` (one file, no
 JavaScript) zooms in on the worst failing window: ctrl in red (`MUTEX`) while telem runs and the lock holder waits.
-This one is the run from the demo video (`tests/real/video/nopi.txt.gz`), with a 2.4 ms window:
+This one is the run shown in the [qgate demo video](https://youtu.be/nMNv8fFPT1M) (`tests/real/video/nopi.txt.gz`),
+with a 2.4 ms window:
 
 ![qgate report for a no-PI run: ctrl blocked on the mutex while telem runs](img/report-nopi.png)
 
@@ -217,8 +219,11 @@ Duration: 1:00
 Message passing has its own classic bug. Server A sends to server B while B sends to A (or a longer ring): every
 thread in the ring is blocked in `SEND` or `REPLY` on the next one, forever, and nothing in the kernel breaks it.
 qgate's `deadlock` check rebuilds the wait-for graph of every process from the same kernel trace, so it needs no thread
-names at all. Run it on two committed captures of `demo/qfaults.c`: six processes chained by `MsgSend()`, where the
-broken build lets the last one report back to the first with `MsgSend()` and the fixed build uses `MsgSendPulse()`:
+names at all. Run it on two committed captures of `qfaults deadlock --nodes 6` ([`demo/qfaults.c`](../demo/qfaults.c)).
+The parent `qfaults` process forks six node processes, one server thread each, and chains them by `MsgSend()`:
+node 0 (pid 938003 in the broken capture) sends to node 1 (938005), node 1 to node 2 (938006), and so on to node 5
+(938009). In the broken build node 5 reports back to node 0 with `MsgSend()` while node 0 is still waiting for node 1's
+reply; the fixed build reports with `MsgSendPulse()`, which never blocks:
 
 ```
 python3 -m qgate.cli check tests/real/faults/deadlock-broken-09.txt.gz -c examples/deadlock.toml --platform qemu; echo "exit $?"
@@ -231,7 +236,7 @@ PASS  no Send/Reply deadlock: 0 us
 exit 0
 ```
 
-The ring is printed hop by hop. In the fixed trace the check followed 5,468 messages (every process, the six nodes
+The ring is printed hop by hop, node 0 to node 5 and back. In the fixed trace the check followed 5,468 messages (every process, the six nodes
 included) and found no ring. A server that defers its reply while it waits in `MsgReceive()` never counts: a thread is
 deadlocked only if everything it waits for is itself blocked in the ring.
 
