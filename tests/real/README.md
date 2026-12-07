@@ -64,3 +64,18 @@ gives each file's config, `--platform` and expected exit code; `tests/test_real_
 
 `pi_stress` good and bad are the same command: the bad binary is built with `third_party/rt-tests/pi_stress-no-pi.patch`.
 Both runs exit 0 and report their inversions as performed; only the kernel trace shows the bad one's inversions.
+
+More unmodified rt-tests 2.11 programs with no planted bug, captured 2026-12-07 the same way with a 6 s trace window
+(`@trace=6`, `--settle 30`), one run of five per workload and QEMU mode (all 40 runs are in `bench/RESULTS.md`):
+
+| file | QEMU | command | the program's own last line |
+|---|---|---|---|
+| `thirdparty/ptsematest-tcg-01.txt.gz` | TCG | `ptsematest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q` | `#3 -> #2, Min   -1, Cur    0, Avg -2147483648, Max    0` |
+| `thirdparty/sigwaittest-icount-01.txt.gz` | -icount | `sigwaittest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q` | `#3 -> #2, Min    4, Cur    5, Avg    5, Max    6` |
+| `thirdparty/signaltest-tcg-01.txt.gz` | TCG | `signaltest -p 80 -t 2 -l 2000 -q` | `T: 1 (    3) P:80 C:   2000 Min:     11 Act: 1050 Avg:  745 Max:   22024` |
+| `thirdparty/rt-migrate-test-icount-01.txt.gz` | -icount | `rt-migrate-test -p 60 -l 10 -q 3` | `Task 2 (prio 62) (pid 4): ... Avg: 6 us` |
+
+ptsematest's empty statistics are its real behaviour on QNX 8.0: its sender unlocks a mutex that main locked, which
+POSIX leaves undefined and the QNX kernel refuses (`SYNC_MUTEX_UNLOCK` returns -1, 2,004 times in this run), so each
+receiver stays blocked on main's mutex until exit. That makes it a useful look-alike: a high-priority thread waiting on
+a mutex whose owner sleeps, while another pair runs.

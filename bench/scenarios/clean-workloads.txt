@@ -1,0 +1,35 @@
+# More unmodified third-party workloads, no planted bug: four rt-tests 2.11 programs, each run on its own, built from
+# the release unmodified (third_party/rt-tests/build.sh). They add waits the pmqtest+hackbench run has few of:
+#   ptsematest       thread pairs at priority 80 / 79 handing a pthread mutex back and forth (mutex waits; main, the
+#                    owner, is lifted by priority inheritance). On QNX its receivers never get a sample: the sender
+#                    unlocks a mutex another thread locked, which POSIX leaves undefined; the trace shows each
+#                    receiver blocked on main's mutex until exit. Gate: examples/ptsematest.toml
+#   sigwaittest      thread pairs at priority 80 / 79 signalling each other (pthread_kill / sigwait).
+#                    Gate: examples/sigwaittest.toml
+#   signaltest       two threads at priority 80 passing SIGUSR1 round and round. Gate: examples/signaltest.toml
+#   rt-migrate-test  three busy-looping tasks at priorities 60-62 released together from a barrier every 100 ms
+#                    (pass the task count, 3: the default reads Linux /proc/cpuinfo). Gate: examples/rt-migrate-test.toml
+# Not run: svsematest (QNX 8.0 has no SysV semaphores), sched_deadline tests and hwlatdetect (Linux-only).
+# Run 5 times under plain QEMU TCG and 5 times under QEMU -icount (--icount shift=0,sleep=off,align=off), one workload
+# per QEMU session (scripts/retrace.py on the lines of one workload, --settle 30). The 6 s trace window covers the
+# whole run: under TCG the guest needs over a second to start a program.
+pt-01 | @trace=6 ptsematest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+pt-02 | @trace=6 ptsematest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+pt-03 | @trace=6 ptsematest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+pt-04 | @trace=6 ptsematest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+pt-05 | @trace=6 ptsematest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+sw-01 | @trace=6 sigwaittest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+sw-02 | @trace=6 sigwaittest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+sw-03 | @trace=6 sigwaittest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+sw-04 | @trace=6 sigwaittest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+sw-05 | @trace=6 sigwaittest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q
+sg-01 | @trace=6 signaltest -p 80 -t 2 -l 2000 -q
+sg-02 | @trace=6 signaltest -p 80 -t 2 -l 2000 -q
+sg-03 | @trace=6 signaltest -p 80 -t 2 -l 2000 -q
+sg-04 | @trace=6 signaltest -p 80 -t 2 -l 2000 -q
+sg-05 | @trace=6 signaltest -p 80 -t 2 -l 2000 -q
+mg-01 | @trace=6 rt-migrate-test -p 60 -l 10 -q 3
+mg-02 | @trace=6 rt-migrate-test -p 60 -l 10 -q 3
+mg-03 | @trace=6 rt-migrate-test -p 60 -l 10 -q 3
+mg-04 | @trace=6 rt-migrate-test -p 60 -l 10 -q 3
+mg-05 | @trace=6 rt-migrate-test -p 60 -l 10 -q 3

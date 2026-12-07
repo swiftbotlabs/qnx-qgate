@@ -1,0 +1,849 @@
+{
+ "totals": {
+  "pass": 40,
+  "false_positive": 0,
+  "not_judged": 0
+ },
+ "runs": [
+  {
+   "run": "pt-01",
+   "workload": "ptsematest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 blocking chain inversion": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 39.16792619573996
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "pt-02",
+   "workload": "ptsematest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 blocking chain inversion": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 27.941450534540607
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "pt-03",
+   "workload": "ptsematest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 blocking chain inversion": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 41.62178429804122
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "pt-04",
+   "workload": "ptsematest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 blocking chain inversion": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 136.17265918008363
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "pt-05",
+   "workload": "ptsematest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 blocking chain inversion": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 35.84189567318196
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sw-01",
+   "workload": "sigwaittest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "sigwaittest receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 272.35943131593814
+    },
+    "sigwaittest receiver #2 wake-up latency p99": {
+     "status": "info",
+     "value": 768.1873477709462
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sw-02",
+   "workload": "sigwaittest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "sigwaittest receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 304.5519344930326
+    },
+    "sigwaittest receiver #2 wake-up latency p99": {
+     "status": "info",
+     "value": 1112.1770726443629
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sw-03",
+   "workload": "sigwaittest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "sigwaittest receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 168.78850551186997
+    },
+    "sigwaittest receiver #2 wake-up latency p99": {
+     "status": "info",
+     "value": 615.6415188131748
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sw-04",
+   "workload": "sigwaittest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "sigwaittest receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 352.6103073162879
+    },
+    "sigwaittest receiver #2 wake-up latency p99": {
+     "status": "info",
+     "value": 1338.6850002424208
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sw-05",
+   "workload": "sigwaittest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "sigwaittest receiver #0 wake-up latency p99": {
+     "status": "info",
+     "value": 495.99383143303896
+    },
+    "sigwaittest receiver #2 wake-up latency p99": {
+     "status": "info",
+     "value": 1496.02137431888
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sg-01",
+   "workload": "signaltest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "signaltest thread #0 wake-up latency p99": {
+     "status": "info",
+     "value": 87.72079776262719
+    },
+    "signaltest thread #1 wake-up latency p99": {
+     "status": "info",
+     "value": 89.47105311088045
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sg-02",
+   "workload": "signaltest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "signaltest thread #0 wake-up latency p99": {
+     "status": "info",
+     "value": 65.71758767030039
+    },
+    "signaltest thread #1 wake-up latency p99": {
+     "status": "info",
+     "value": 69.26010449516501
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sg-03",
+   "workload": "signaltest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "signaltest thread #0 wake-up latency p99": {
+     "status": "info",
+     "value": 85.72050593605202
+    },
+    "signaltest thread #1 wake-up latency p99": {
+     "status": "info",
+     "value": 96.93014133217923
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sg-04",
+   "workload": "signaltest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "signaltest thread #0 wake-up latency p99": {
+     "status": "info",
+     "value": 85.13742086860536
+    },
+    "signaltest thread #1 wake-up latency p99": {
+     "status": "info",
+     "value": 72.09351786750872
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sg-05",
+   "workload": "signaltest",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "signaltest thread #0 wake-up latency p99": {
+     "status": "info",
+     "value": 113.2245185514605
+    },
+    "signaltest thread #1 wake-up latency p99": {
+     "status": "info",
+     "value": 115.26681650639375
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "mg-01",
+   "workload": "rt-migrate-test",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "rt-migrate-test highest task wake-up latency p99": {
+     "status": "info",
+     "value": 685.5553136862638
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "mg-02",
+   "workload": "rt-migrate-test",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "rt-migrate-test highest task wake-up latency p99": {
+     "status": "info",
+     "value": 3150.9740499501227
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "mg-03",
+   "workload": "rt-migrate-test",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "rt-migrate-test highest task wake-up latency p99": {
+     "status": "info",
+     "value": 1517.8742342741073
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "mg-04",
+   "workload": "rt-migrate-test",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "rt-migrate-test highest task wake-up latency p99": {
+     "status": "info",
+     "value": 491.85662880290363
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "mg-05",
+   "workload": "rt-migrate-test",
+   "platform": "qemu",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "rt-migrate-test highest task wake-up latency p99": {
+     "status": "info",
+     "value": 792.7289314998561
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "pt-01",
+   "workload": "ptsematest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 blocking chain inversion": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.130000313000031
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "pt-02",
+   "workload": "ptsematest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 blocking chain inversion": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.130000313000031
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "pt-03",
+   "workload": "ptsematest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 blocking chain inversion": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.130000313000031
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "pt-04",
+   "workload": "ptsematest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 blocking chain inversion": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.130000313000031
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "pt-05",
+   "workload": "ptsematest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 blocking chain inversion": {
+     "status": "pass",
+     "value": 0
+    },
+    "receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.130000313000031
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sw-01",
+   "workload": "sigwaittest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "sigwaittest receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.897000289700029
+    },
+    "sigwaittest receiver #2 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.294000229400023
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sw-02",
+   "workload": "sigwaittest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "sigwaittest receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.0250003025000303
+    },
+    "sigwaittest receiver #2 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.294000229400023
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sw-03",
+   "workload": "sigwaittest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "sigwaittest receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.0250003025000303
+    },
+    "sigwaittest receiver #2 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.294000229400023
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sw-04",
+   "workload": "sigwaittest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "sigwaittest receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.0250003025000303
+    },
+    "sigwaittest receiver #2 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.294000229400023
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sw-05",
+   "workload": "sigwaittest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "sigwaittest receiver #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 3.0250003025000303
+    },
+    "sigwaittest receiver #2 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.294000229400023
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sg-01",
+   "workload": "signaltest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "signaltest thread #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.336000233600023
+    },
+    "signaltest thread #1 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.316000231600023
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sg-02",
+   "workload": "signaltest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "signaltest thread #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.336000233600023
+    },
+    "signaltest thread #1 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.316000231600023
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sg-03",
+   "workload": "signaltest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "signaltest thread #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.9200002920000294
+    },
+    "signaltest thread #1 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.316000231600023
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sg-04",
+   "workload": "signaltest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "signaltest thread #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.911000291100029
+    },
+    "signaltest thread #1 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.316000231600023
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "sg-05",
+   "workload": "signaltest",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "signaltest thread #0 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.9200002920000294
+    },
+    "signaltest thread #1 wake-up latency p99": {
+     "status": "pass",
+     "value": 2.316000231600023
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "mg-01",
+   "workload": "rt-migrate-test",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "rt-migrate-test highest task wake-up latency p99": {
+     "status": "pass",
+     "value": 48.41700484170048
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "mg-02",
+   "workload": "rt-migrate-test",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "rt-migrate-test highest task wake-up latency p99": {
+     "status": "pass",
+     "value": 48.438004843800485
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "mg-03",
+   "workload": "rt-migrate-test",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "rt-migrate-test highest task wake-up latency p99": {
+     "status": "pass",
+     "value": 48.556004855600484
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "mg-04",
+   "workload": "rt-migrate-test",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "rt-migrate-test highest task wake-up latency p99": {
+     "status": "pass",
+     "value": 32.51100325110033
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  },
+  {
+   "run": "mg-05",
+   "workload": "rt-migrate-test",
+   "platform": "qemu-icount",
+   "gate_exit": 0,
+   "checks": {
+    "no Send/Reply deadlock": {
+     "status": "pass",
+     "value": 0
+    },
+    "rt-migrate-test highest task wake-up latency p99": {
+     "status": "pass",
+     "value": 48.556004855600484
+    }
+   },
+   "failed": [],
+   "program_exit": "0"
+  }
+ ]
+}

@@ -116,6 +116,10 @@ gate "positive control: deadlock check ignores mutex owners -> tests fail" 1 \
 gate "positive control: an old lock call names the owner of a later wait -> tests fail" 1 \
   mutate qgate/analyze.py "                    mutex_wait.pop(pt, None)   # any other call" "                    pass   # any other call" \
   tests.test_causal
+gate "positive control: kernel-refused unlocks count as owner-word mismatches -> real ptsematest test fails" 1 \
+  mutate qgate/analyze.py "        if i in refused:" "        if False:" tests.test_clean_workloads
+gate "positive control: a dead thread's teardown counted as a wake-up -> tests fail" 1 \
+  mutate qgate/analyze.py "        if dead:" "        if False:" tests.test_clean_workloads
 
 # 5. the re-trace table in the README is the one bench/verdicts.py wrote
 table_matches() {
@@ -126,7 +130,8 @@ if not r["runs"] or r["problems"]:
     sys.exit(f"results: {len(r['runs'])} runs, problems: {r['problems']}")
 md = open("bench/RESULTS.md").read()
 readme = open("README.md").read()
-rows = [l for l in md.splitlines() if l.startswith("| ") and "broken builds caught" not in l]
+table = md.split("\n\n", 1)[0]          # the re-trace table opens the file; later sections have tables of their own
+rows = [l for l in table.splitlines() if l.startswith("| ") and "broken builds caught" not in l]
 for s in r["summary"]:
     cell = f"**{s['broken_caught']}/{s['broken_runs']}** | **{s['fixed_flagged']}/{s['fixed_runs']}**"
     if not any(cell in l and s["bug"] in l for l in rows):

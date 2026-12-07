@@ -1,0 +1,24 @@
+title = "rt-tests rt-migrate-test on QNX 8.0 (unmodified third-party workload, no planted bug)"
+
+# rt-migrate-test -p 60 -l 10 -q 3 creates, after main (tid 1, raised to priority 63): three tasks at priorities
+# 60, 61 and 62 (tids 2, 3, 4) released together from a barrier every 100 ms; each busy-loops 20 ms. On one CPU the
+# lower tasks wait for the higher ones by design, so only the highest task's wake-up latency is a timing check.
+[[thread]]
+label = "task2"
+proc = "rt-migrate-test"
+tid = 4
+prio = 62
+
+[[check]]
+name = "no Send/Reply deadlock"
+kind = "deadlock"
+max_total_us = 0
+
+# Wall-clock: enforced on hardware and under QEMU -icount (virtual time), reported only under plain QEMU.
+[[check]]
+name = "rt-migrate-test highest task wake-up latency p99"
+kind = "sched_latency"
+thread = "task2"
+metric = "p99"
+max_us = 1000
+on = "hardware"

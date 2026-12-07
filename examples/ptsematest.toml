@@ -1,0 +1,44 @@
+title = "rt-tests ptsematest on QNX 8.0 (unmodified third-party workload, no planted bug)"
+
+# ptsematest -p 80 -t 2 creates, after main (tid 1, priority 10): receiver #0 (tid 2) and sender #1 (tid 3) at
+# priority 80, receiver #2 (tid 4) and sender #3 (tid 5) at priority 79. Main locks each pair's mutex before it starts
+# the threads; each receiver waits on it. Main is the mutex owner (priority inheritance lifts it to 80 / 79).
+[[thread]]
+label = "main"
+proc = "ptsematest"
+tid = 1
+holder = true
+
+[[thread]]
+label = "rx0"
+proc = "ptsematest"
+tid = 2
+prio = 80
+
+[[thread]]
+label = "rx2"
+proc = "ptsematest"
+tid = 4
+prio = 79
+
+[[check]]
+name = "no Send/Reply or mutex deadlock"
+kind = "deadlock"
+max_total_us = 0
+
+# The chain check, not the simple `inversion` rule: main holds the receivers' mutexes on purpose and sleeps, so the
+# other pair running meanwhile delays nobody. The simple rule flags exactly that (examples/ptsematest-naive.toml).
+[[check]]
+name = "receiver #0 blocking chain inversion"
+kind = "blocking_chain"
+victim = "rx0"
+max_total_us = 0
+
+# Wall-clock: enforced on hardware and under QEMU -icount (virtual time), reported only under plain QEMU.
+[[check]]
+name = "receiver #0 wake-up latency p99"
+kind = "sched_latency"
+thread = "rx0"
+metric = "p99"
+max_us = 1000
+on = "hardware"

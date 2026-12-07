@@ -19,3 +19,11 @@ tests/real/thirdparty/cyclictest-good-01.txt.gz   examples/cyclictest.toml   qem
 # the one run of ten whose 2 s trace window closed before the programs started: the gate must say exit 2, never pass
 tests/real/thirdparty/pmqhb-tcg-01.txt.gz         examples/pmqtest-hackbench.toml qemu        0
 tests/real/thirdparty/pmqhb-icount-04.txt.gz      examples/pmqtest-hackbench.toml qemu-icount 2
+# more unmodified workloads, no planted bug: rt-tests ptsematest, sigwaittest, signaltest, rt-migrate-test
+# (bench/scenarios/clean-workloads.txt; 40 runs in bench/RESULTS.md). ptsematest-naive: the simple inversion rule on
+# the same ptsematest run flags a look-alike (the holder sleeps; nobody is delayed); the chain check passes it
+tests/real/thirdparty/ptsematest-tcg-01.txt.gz      examples/ptsematest.toml      qemu        0
+tests/real/thirdparty/ptsematest-tcg-01.txt.gz      examples/ptsematest-naive.toml qemu       1
+tests/real/thirdparty/sigwaittest-icount-01.txt.gz  examples/sigwaittest.toml     qemu-icount 0
+tests/real/thirdparty/signaltest-tcg-01.txt.gz      examples/signaltest.toml      qemu        0
+tests/real/thirdparty/rt-migrate-test-icount-01.txt.gz examples/rt-migrate-test.toml qemu-icount 0

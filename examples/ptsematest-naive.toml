@@ -1,0 +1,29 @@
+title = "ptsematest with the simple inversion rule: a known look-alike (CI control, expected to fail)"
+
+# The simple `inversion` rule counts time in which the victim waits on a mutex while a lower-priority thread not
+# marked `holder` runs. In ptsematest, main (the holder) locks each receiver's mutex and then sleeps; receiver #2
+# (priority 79) runs while receiver #0 (80) waits, which delays nobody: the holder is not READY. The rule reports
+# it anyway; the chain check in examples/ptsematest.toml follows the wait to the sleeping holder and passes.
+[[thread]]
+label = "main"
+proc = "ptsematest"
+tid = 1
+holder = true
+
+[[thread]]
+label = "rx0"
+proc = "ptsematest"
+tid = 2
+prio = 80
+
+[[thread]]
+label = "rx2"
+proc = "ptsematest"
+tid = 4
+prio = 79
+
+[[check]]
+name = "receiver #0 priority inversion (simple rule)"
+kind = "inversion"
+victim = "rx0"
+max_total_us = 0
