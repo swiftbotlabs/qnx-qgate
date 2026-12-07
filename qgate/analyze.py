@@ -72,12 +72,22 @@ class Result:
 
 
 def sched_latency(trace: Trace, sel: ThreadSel) -> tuple[Stats | None, list[tuple[float, float]]]:
-    """READY -> RUNNING delay of one thread, in microseconds."""
+    """READY -> RUNNING delay of one thread, in microseconds.
+
+    Once the thread is DEAD (or DESTROY), the kernel may still make it READY and RUNNING while it tears the process
+    down (seen on QNX 8.0 when the process exits): that is no wake-up of the thread, so states are ignored from its
+    death until a CREATE reuses the tid."""
     ready_at: int | None = None
+    dead = False
     xs: list[float] = []
     spans: list[tuple[float, float]] = []
     for e, pt, st in thread_states(trace):
         if not sel.matches(trace, pt):
+            continue
+        if st in ("DEAD", "DESTROY", "CREATE"):
+            dead, ready_at = st != "CREATE", None
+            continue
+        if dead:
             continue
         if st == "READY":
             ready_at = e.cycles if ready_at is None else ready_at
@@ -481,10 +491,25 @@ _WAIT_STATES = ("SEND", "REPLY", "MUTEX")
 
 
 def _owner_word_check(trace: Trace) -> tuple[int, int]:
-    """(matches, mismatches): SYNC_MUTEX_UNLOCK calls whose owner word's low 16 bits are the unlocking thread's tid."""
+    """(matches, mismatches): SYNC_MUTEX_UNLOCK calls whose owner word's low 16 bits are the unlocking thread's tid.
+
+    An unlock the kernel refused (its KER_EXIT returns -1: e.g. a thread unlocking a mutex another thread holds, which
+    rt-tests ptsematest does thousands of times) names the real owner, not the caller, and is not counted."""
+    refused: set[int] = set()
+    last_call: dict[int, int] = {}
+    for i, e in enumerate(trace.events):
+        if e.name.startswith("SYNC_MUTEX_UNLOCK"):
+            if e.cls == "KER_CALL":
+                last_call[e.cpu] = i
+            elif e.cls == "KER_EXIT" and e.cpu in last_call:
+                if e.params.get("ret_val", "").rstrip(",").strip() == "-1":
+                    refused.add(last_call[e.cpu])
+                del last_call[e.cpu]
     running: dict[int, tuple[int, int]] = {}
     ok = bad = 0
-    for e in trace.events:
+    for i, e in enumerate(trace.events):
+        if i in refused:
+            continue
         if e.cls == "THREAD" and e.name == "THRUNNING":
             pt = e.pid_tid()
             if pt:
