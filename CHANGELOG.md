@@ -14,6 +14,9 @@
 - Action pinned: `uses: swiftbotlabs/qnx-qgate@v1` (release v1.0.0). `gate.yml` also runs on pull requests and gates
   the build named in `ci/gated-build`.
 - Codelab: step 1's list fixed; what the SDP install takes, from our install logs, outside the 30 minutes.
+- Four more unmodified rt-tests workloads (ptsematest, sigwaittest, signaltest, rt-migrate-test): 40 runs, 0 false
+  positives (50 runs with pmqtest + hackbench, 1 not judged). Fixes they found: refused mutex unlocks no longer switch
+  mutex edges off; no wake-up latency is measured after a thread is dead. `ci/run.sh` now needs bash.
 
 ## Before 1.0.0
 - `scripts/judge_check.sh`: one command, no SDP and no board, runs qgate on 8 committed real QNX 8.0 captures (rtdemo

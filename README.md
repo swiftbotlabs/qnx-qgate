@@ -67,6 +67,15 @@ served by QNX's own `pipe` resource manager), both built from the release unchan
 - **One run it refused to judge.** In one `-icount` run the 2-second trace window closed before the programs started (the
   trace holds only the shell's `sleep`). With no pmqtest thread in the trace qgate answered exit 2, never a pass. That
   capture is a committed test too.
+- **More unmodified workloads, 0 false positives in 50 runs.** Four more rt-tests programs, built from the 2.11 release
+  unmodified: ptsematest, sigwaittest, signaltest and rt-migrate-test, 5 runs each under plain QEMU and 5 under `-icount`.
+  All 40 passed. With pmqtest + hackbench: 50 runs, 49 clean passes, 0 false positives, 1 not judged (the run above).
+  Table: [`bench/RESULTS.md`](bench/RESULTS.md). The runs found two qgate bugs, both fixed with tests (neither changed a
+  verdict): mutex edges switched off on ptsematest, whose unlocks of another thread's mutex the kernel refuses, and a
+  dead thread's teardown counted as a wake-up. One honest caveat: the simple `inversion` rule (victim in `THMUTEX`, any
+  lower-priority thread running) flags all 10 ptsematest runs, because the mutex owner is asleep, not preempted; the
+  chain check follows the wait to the sleeping owner and passes. ptsematest's config uses the chain check, and the
+  naive config stays in CI as a control that must fail.
 - **Message queues, followed.** On QNX 8.0 these are kernel message queues (`MSG_QUEUE_SEND`/`MSG_QUEUE_RECEIVE`, thread
   state `MQ_RECEIVE`; the `mqueue` server only shows up at `mq_open`). Each send and receive call logs the queue
   descriptor, so the chain check follows a thread waiting on a queue to the threads of its process that have already
@@ -186,10 +195,10 @@ priority-30 thread ran, that inversion happened, however fast the emulated CPU w
 
 ## Evidence: real QNX 8.0 captures, committed
 
-`tests/real/` holds 34 unmodified `traceprinter` captures on QNX 8.0 (QEMU x86_64, one CPU, `tracelogger -w`), gzip'd:
+`tests/real/` holds 40 unmodified `traceprinter` captures on QNX 8.0 (QEMU x86_64, one CPU, `tracelogger -w`), gzip'd:
 20 of [`demo/rtdemo.c`](demo/rtdemo.c) (below), and in `faults/` and `thirdparty/` one broken and one fixed run for each
-newer check (AB-BA mutex lock order included) and for rt-tests, and two runs of the unmodified pmqtest + hackbench workload ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
-`python3 -m unittest discover -s tests` runs 55 tests by default, 18 of them on real captures; a missing capture fails the
+newer check (AB-BA mutex lock order and a message queue included) and for rt-tests, two runs of the unmodified pmqtest + hackbench workload and one each of four more unmodified rt-tests programs ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
+`python3 -m unittest discover -s tests` runs 71 tests by default, 21 of them on real captures; a missing capture fails the
 run. The rtdemo captures:
 
 | capture (`tests/real/`) | rtdemo | gate | what failed |
@@ -282,7 +291,7 @@ and the one-file HTML report are written for upload:
 
 This repository runs it on a committed QNX 8.0 capture of rt-tests `pi_stress` in
 [`.github/workflows/gate.yml`](.github/workflows/gate.yml): on every push and pull request it gates the build named in
-`ci/gated-build` (main: `fixed`, green). The open pull request PR_RED_URL switches it to `broken` (`pi_stress` built
+`ci/gated-build` (main: `fixed`, green). The open pull request [#1](https://github.com/swiftbotlabs/qnx-qgate/pull/1) switches it to `broken` (`pi_stress` built
 without priority inheritance) and its check is red, although `pi_stress` itself exits 0 on that run.
 Runs: [Actions](https://github.com/swiftbotlabs/qnx-qgate/actions). Releases: [v1.0.0](https://github.com/swiftbotlabs/qnx-qgate/releases/tag/v1.0.0).
 
