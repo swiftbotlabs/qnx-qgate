@@ -227,7 +227,9 @@ and the one-file HTML report are written for upload:
 ```
 
 This repository runs it on a committed QNX 8.0 capture of rt-tests `pi_stress` in
-[`.github/workflows/gate.yml`](.github/workflows/gate.yml): HOSTED_RUNS_LINE
+[`.github/workflows/gate.yml`](.github/workflows/gate.yml): on every push it gates the fixed build (green); started by
+hand with `build: broken` it fails the job on the broken build (red), although `pi_stress` itself exits 0 on that run.
+Runs: [Actions](https://github.com/swiftbotlabs/qnx-qgate/actions).
 
 **Any other CI.** Five lines of shell for any CI system (GitHub, GitLab, Jenkins, Buildkite, a cron job): Python 3.11+, no dependencies,
 no install step. Put the trace your pipeline captured in `$TRACE`, and your config and baseline next to your code:
@@ -277,7 +279,8 @@ there under `qemu-user`.
 
 GitHub Actions runs the full gate on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): `ci/run.sh`, then the
 container image is built, the same CI runs inside it, and the image is pushed to `ghcr.io/swiftbotlabs/qnx-qgate`.
-No QNX SDP or licence is used on GitHub's runners; the captures are committed test fixtures. CI_RUNS_LINE
+No QNX SDP or licence is used on GitHub's runners; the captures are committed test fixtures.
+Runs: [Actions](https://github.com/swiftbotlabs/qnx-qgate/actions); image: [packages](https://github.com/swiftbotlabs/qnx-qgate/pkgs/container/qnx-qgate).
 
 The same gate runs with one local command:
 
