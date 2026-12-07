@@ -117,10 +117,18 @@ def run_checks(trace: Trace, cfg: dict, baseline: dict | None = None,
                 d, wins = A.blocking_chain(trace, th[spec["victim"]], labels)
                 c.detail = d
                 spans[name] = wins
-                c.value = d["total_us"]
+                # min_mq_waits: the victim must have waited on a queue that often, or the trace missed the work and
+                # the check examined nothing (an error, never a pass)
+                c.value = d["total_us"] if d.get("mq_waits", 0) >= int(spec.get("min_mq_waits", 0)) else None
                 _judge(c, spec, baseline, "max_total_us")
+                if c.value is None:
+                    c.message = (f"the victim waited on a message queue {d.get('mq_waits', 0)} time(s), fewer than "
+                                 f"min_mq_waits = {spec['min_mq_waits']}: the trace missed the work")
                 if d.get("longest_chain"):
                     c.message += f"; {d['windows']} window(s), longest {d['longest_us']:g} us: {d['longest_chain']}"
+                if d.get("mq_waits"):
+                    c.message += (f"; {d['mq_waits']} message-queue wait(s), {d['mq_waits_followed']} followed to a "
+                                  f"thread already using that queue")
             elif kind == "deadlock":
                 d, wins = A.send_reply_deadlock(trace, spec.get("proc"), float(spec.get("min_us", 0)))
                 c.detail = d

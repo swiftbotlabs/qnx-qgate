@@ -18,14 +18,22 @@ telemetry thread. In about 30 minutes you will:
 3. Read the inversion line by line in the instrumented kernel's trace.
 4. Make a CI gate fail the build on it (`exit 1`), fix it, and watch the gate pass (`exit 0`).
 5. Hide the same bug behind a QNX message-passing server, and catch it there too.
-
-The 2-minute video of the same tool: https://youtu.be/vaYGuKzWtvo
 6. Catch a Send/Reply deadlock in a ring of six server processes (`qfaults deadlock --nodes 6`), with no thread
    names configured.
+
+The 2-minute video of the same tool: https://youtu.be/vaYGuKzWtvo
 
 What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
 [QNX Everywhere](https://qnx.software/en/developers/get-started/qnx-everywhere) licence, `qemu-system-x86_64`, Python 3.11+,
 and this repository: `git clone https://github.com/swiftbotlabs/qnx-qgate && cd qnx-qgate`.
+
+**Not in the 30 minutes: getting the SDP.** The step times start once QNX SDP 8.0 is installed. Before that you need a
+myQNX account and the free licence (QNX's own web forms), then the QNX Software Center
+downloads and installs SDP 8.0 plus four packages (`mkqnximage`, the QEMU target, the virtio startup and the
+microkernel tools): about 3.6 GB on disk. On our ARM64 Linux host (a home connection, the Software Center's x86_64
+command line under `qemu-user`) fetching the package lists and installing all of it took about 8 minutes, from the
+install logs; the account and licence came first and are not in that figure. Once the SDP is in, the rest is quick:
+`mkqnximage` builds the image in about 6 s, QNX 8.0 boots in QEMU in about 10 s, and `qcc` builds the demo in under 2 s. If you have no SDP yet, step 1 still works: it needs only Python.
 
 ## See the gate work first
 Duration: 2:00
@@ -263,12 +271,15 @@ To run the gate in your own pipeline (any CI system: five lines of shell, Python
 trace your pipeline captured in `$TRACE` and your config and baseline next to your code:
 
 ```
-git clone --depth 1 https://github.com/swiftbotlabs/qnx-qgate .qgate   # pin a commit with: git -C .qgate checkout <hash>
+git clone --depth 1 --branch v1.0.0 https://github.com/swiftbotlabs/qnx-qgate .qgate   # the release; or pin a commit
 export PYTHONPATH="$PWD/.qgate"
 python3 -m qgate.cli check "$TRACE" -c qgate.toml -b baseline.json --platform qemu \
   --junit qgate-junit.xml --html qgate-report.html
 # exit 0 = pass; 1 = a check failed and 2 = a check could not be evaluated: both fail the job
 ```
+
+On GitHub Actions the same gate is one step, pinned to the release: `uses: swiftbotlabs/qnx-qgate@v1` with
+`trace`, `config`, `baseline` and `platform` inputs (see the README).
 
 No Python on the runner? The repository's `Dockerfile` (`python:3.11-slim`) packages the same thing:
 `docker build -t qgate .qgate && docker run --rm qgate` runs qgate's own CI on its committed QNX 8.0 captures (exit 0).

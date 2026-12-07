@@ -1,5 +1,5 @@
 # capture                                         config                     platform     expected qgate exit
-# faults: demo/qfaults.c (bench/scenarios/{deadlock,irq,pulse,lockorder}.txt), plain QEMU TCG
+# faults: demo/qfaults.c (bench/scenarios/{deadlock,irq,pulse,lockorder,mqueue}.txt), plain QEMU TCG
 tests/real/faults/deadlock-broken-09.txt.gz       examples/deadlock.toml     qemu         1
 tests/real/faults/deadlock-fixed-09.txt.gz        examples/deadlock.toml     qemu         0
 tests/real/faults/irq-broken-04.txt.gz            examples/irq.toml          qemu         1
@@ -8,6 +8,8 @@ tests/real/faults/pulse-broken-06.txt.gz          examples/pulse.toml        qem
 tests/real/faults/pulse-fixed-06.txt.gz           examples/pulse.toml        qemu         0
 tests/real/faults/lockorder-broken-01.txt.gz      examples/lockorder.toml    qemu         1
 tests/real/faults/lockorder-fixed-01.txt.gz       examples/lockorder.toml    qemu         0
+tests/real/faults/mqueue-broken-02.txt.gz         examples/mqueue.toml       qemu         1
+tests/real/faults/mqueue-fixed-04.txt.gz          examples/mqueue.toml       qemu         0
 # thirdparty: rt-tests built from source (third_party/rt-tests), bench/scenarios/{pistress-*,cyclictest}.txt
 tests/real/thirdparty/pistress-bad-01.txt.gz      examples/pi_stress.toml    qemu         1
 tests/real/thirdparty/pistress-good-01.txt.gz     examples/pi_stress.toml    qemu         0

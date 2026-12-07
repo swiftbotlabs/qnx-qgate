@@ -99,6 +99,15 @@ gate "positive control: server waiting in MsgReceive counted as stuck -> real ha
   mutate qgate/analyze.py "                if not succ(pt) <= cand:" \
   '                if not succ(pt) <= cand | {q for q, s in state.items() if s == "RECEIVE"}:' \
   tests.test_real_causal.UnmodifiedWorkload
+gate "positive control: chain check ignores message-queue edges -> real mqueue capture fails" 1 \
+  mutate qgate/analyze.py '            elif st[0] in ("MQ_RECEIVE", "MQ_SEND"):' '            elif False:' \
+  tests.test_real_causal.MessageQueueInversion
+gate "positive control: intruder below the chain end counted -> tests fail" 1 \
+  mutate qgate/analyze.py "if r not in path and endp <= prio.get(r, vprio) < vprio" "if r not in path and prio.get(r, vprio) < vprio" \
+  tests.test_mqueue
+gate "positive control: mqueue check that saw no queue wait passes -> tests fail" 1 \
+  mutate qgate/gate.py 'c.value = d["total_us"] if d.get("mq_waits", 0) >= int(spec.get("min_mq_waits", 0)) else None' 'c.value = d["total_us"]' \
+  tests.test_mqueue
 gate "positive control: deadlock check that examined nothing passes -> tests fail" 1 \
   mutate qgate/gate.py 'c.value = d["total_us"] if examined else None' 'c.value = d["total_us"]' tests.test_causal
 gate "positive control: deadlock check ignores mutex owners -> tests fail" 1 \

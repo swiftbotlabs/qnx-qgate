@@ -226,13 +226,16 @@ def inversion(trace: Trace, victim: ThreadSel, others: list[ThreadSel]) -> tuple
 #   priorities  from the trace's own THREAD events (the effective priority at that moment)
 # An inversion window is time during which the victim is blocked, the thread at the end of its
 # chain is READY (it could do the work) and a thread outside the chain with a LOWER priority than
-# the victim is RUNNING. Correct priority inheritance makes such a window impossible.
+# the victim, but not lower than the chain end, is RUNNING. Correct priority inheritance makes such a
+# window impossible. (A thread below the chain end running while the end is READY is dispatch latency,
+# not a design fault: the end outranks it and gets the CPU as soon as the kernel switches.)
 # The thread that has just made the chain end READY (e.g. the holder inside SyncMutexUnlock) is not
 # counted while it finishes that kernel call, for at most WAKER_GRACE_US: the kernel trace shows the
 # wake-up a few microseconds before the context switch.
 # ---------------------------------------------------------------------------------------------
 
-_CHAIN_EDGES = ("MUTEX", "REPLY")
+_CHAIN_EDGES = ("MUTEX", "REPLY", "MQ_RECEIVE", "MQ_SEND")
+_EDGE_WORD = {"MUTEX": "MUTEX", "REPLY": "REPLY", "MQ_RECEIVE": "MQ", "MQ_SEND": "MQ"}
 WAKER_GRACE_US = 200.0
 
 
@@ -274,7 +277,7 @@ def _mutex_holders(trace: Trace) -> dict[tuple[tuple[int, int], int], tuple[int,
 
 def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int], str] | None = None
                    ) -> tuple[dict, list[tuple[float, float]]]:
-    """Inversion windows of `victim`, following REPLY and MUTEX edges through any number of threads."""
+    """Inversion windows of `victim`, following REPLY, MUTEX and message-queue edges through any number of threads."""
     vpt = victim.resolve(trace)
     if vpt is None:
         raise KeyError(f"victim thread {victim.label!r} not in trace")
@@ -293,7 +296,17 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
     who: list[str] = []
     open_w: float | None = None
     open_desc = open_who = ""
-    edges_seen = {"REPLY": 0, "MUTEX": 0}
+    edges_seen = {"REPLY": 0, "MUTEX": 0, "MQ": 0}
+    # POSIX message queues (QNX 8.0 kernel queues): MSG_QUEUE_SEND / MSG_QUEUE_RECEIVE log the queue descriptor (`fd`),
+    # which names one queue inside one process. A thread waiting to receive on (pid, fd) waits for the threads of that
+    # process that have already sent on that fd (a sender blocked on a full queue, for those that have received from
+    # it). Only threads seen using the queue BEFORE the wait count: a thread that has not written yet (still starting
+    # up) is not taken for the writer. A queue shared with another process is opened through the mqueue server under
+    # another descriptor there: those waits are counted (mq_waits - mq_waits_followed), not followed.
+    mq_writers: dict[tuple[int, int], set] = {}
+    mq_readers: dict[tuple[int, int], set] = {}
+    mq_fd: dict[tuple[int, int], int] = {}       # thread -> queue fd of its latest MSG_QUEUE_* call
+    mq_waits = mq_followed = 0                   # victim waits on a queue; of them, waits with a known peer
     blocked_us = 0.0
     blocked_at: float | None = None
 
@@ -310,12 +323,18 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
                 nxt = holders.get((node, st[1]))
             elif st[0] == "REPLY":
                 nxt = served_by.get(node)
+            elif st[0] in ("MQ_RECEIVE", "MQ_SEND"):
+                peers = (mq_writers if st[0] == "MQ_RECEIVE" else mq_readers).get((node[0], mq_fd.get(node, -1)), set())
+                peers = [p for p in sorted(peers) if p not in path]
+                # any peer could end the wait: follow one that is READY (it could do the work), else the first
+                ready = [p for p in peers if state.get(p, ("",))[0] == "READY"]
+                nxt = (ready or peers or [None])[0]
             else:
                 break
             if nxt is None or nxt in path:
                 break
             path.append(nxt)
-            kinds.append(st[0])
+            kinds.append(_EDGE_WORD[st[0]])
             node = nxt
         return path, kinds
 
@@ -342,12 +361,28 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
             elif cur and key in by_rcvid:
                 served_by[by_rcvid.pop(key)] = cur
             continue
+        if e.cls == "KER_CALL" and e.name.startswith("MSG_QUEUE_") and "fd" in e.params:
+            cur = running.get(e.cpu)
+            if cur:
+                try:
+                    mq_fd[cur] = fd = int(e.params["fd"], 0)
+                except ValueError:
+                    continue
+                table = mq_writers if e.name.startswith("MSG_QUEUE_SEND") else mq_readers
+                if e.name.startswith(("MSG_QUEUE_SEND", "MSG_QUEUE_RECEIVE")):
+                    table.setdefault((cur[0], fd), set()).add(cur)
+            continue
         if e.cls != "THREAD" or not e.name.startswith("TH"):
             continue
         pt = e.pid_tid()
         if not pt:
             continue
         st = e.name[2:]
+        if pt == vpt and st in ("MQ_RECEIVE", "MQ_SEND") and state.get(pt, ("",))[0] != st:
+            mq_waits += 1
+            table = mq_writers if st == "MQ_RECEIVE" else mq_readers
+            if table.get((pt[0], mq_fd.get(pt, -1)), set()) - {pt}:
+                mq_followed += 1
         if "priority" in e.params:
             try:
                 prio[pt] = int(e.params["priority"], 0)
@@ -376,8 +411,12 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
             end = path[-1]
             if len(path) > 1 and state.get(end, ("",))[0] == "READY":
                 wk = woke_by.get(end)
+                endp = prio.get(end, 0)
+                # the intruder must outrank (or tie) the chain end: only then is the end kept off the CPU by design.
+                # A lower-priority thread running while a higher one is READY is the kernel's dispatch latency (an
+                # interrupt being finished, emulation), which no priority scheme in the program can prevent.
                 intruders = [r for r in running.values()
-                             if r not in path and prio.get(r, vprio) < vprio
+                             if r not in path and endp <= prio.get(r, vprio) < vprio
                              and not (wk and r == wk[0] and state[r][1] <= wk[1] and e.cycles - wk[1] <= grace)]
                 if intruders:
                     inv = True
@@ -401,7 +440,7 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
     durs = [b - a for a, b in windows]
     out: dict = {"windows": len(windows), "total_us": round(sum(durs), 3),
                  "victim_blocked_us": round(blocked_us, 3), "mutex_holders_found": len(holders),
-                 "reply_edges": len(served_by)}
+                 "reply_edges": len(served_by), "mq_waits": mq_waits, "mq_waits_followed": mq_followed}
     if windows:
         i = max(range(len(durs)), key=durs.__getitem__)
         out["longest_us"] = round(durs[i], 3)

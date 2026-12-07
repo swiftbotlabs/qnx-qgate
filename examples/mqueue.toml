@@ -1,0 +1,18 @@
+title = "Priority inversion through a POSIX message queue (demo/qfaults.c mqueue)"
+
+# ctrl is qfaults' main thread (tid 1, priority 60); it waits in mq_receive() for the sensor thread (tid 2).
+# blocking_chain follows a wait on a queue to the thread of the same process that has been sending on that queue
+# (MSG_QUEUE_SEND logs the queue descriptor), and fails when that writer is READY while a thread with a lower
+# priority than ctrl runs instead. A queue carries no priority inheritance, so only the design can prevent it.
+[[thread]]
+label = "ctrl"
+proc = "qfaults"
+tid = 1
+prio = 60
+
+[[check]]
+name = "ctrl blocking chain inversion (message queue)"
+kind = "blocking_chain"
+victim = "ctrl"
+max_total_us = 0
+min_mq_waits = 10   # fewer: the trace window missed the program, and the check says so (exit 2) instead of passing

@@ -1,0 +1,15 @@
+# demo/qfaults.c mqueue: ctrl (priority 60) waits in mq_receive() for a sensor thread that sends every 1 ms, while a
+# hog (priority 30) burns 3 ms of every 5 ms. broken = sensor at priority 10 (hog keeps the writer off the CPU while
+# ctrl waits: a priority inversion through a message queue, which has no priority inheritance); fixed = sensor at
+# ctrl's priority 60. Plain QEMU TCG. Gate: examples/mqueue.toml. Each run lasts 2 s inside a 4-s trace window (a
+# first session with 1 s in 2 s missed the program in 3 of 10 runs: twice no qfaults at all, once only its start-up).
+mqueue-broken-01 | @trace=4 qfaults mqueue --seconds 2
+mqueue-broken-02 | @trace=4 qfaults mqueue --seconds 2
+mqueue-broken-03 | @trace=4 qfaults mqueue --seconds 2
+mqueue-broken-04 | @trace=4 qfaults mqueue --seconds 2
+mqueue-broken-05 | @trace=4 qfaults mqueue --seconds 2
+mqueue-fixed-01 | @trace=4 qfaults mqueue --fixed --seconds 2
+mqueue-fixed-02 | @trace=4 qfaults mqueue --fixed --seconds 2
+mqueue-fixed-03 | @trace=4 qfaults mqueue --fixed --seconds 2
+mqueue-fixed-04 | @trace=4 qfaults mqueue --fixed --seconds 2
+mqueue-fixed-05 | @trace=4 qfaults mqueue --fixed --seconds 2

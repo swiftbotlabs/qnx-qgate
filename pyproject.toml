@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qgate"
-version = "0.3.0"
+version = "1.0.0"
 description = "Real-time timing regression gate for QNX 8.0 kernel traces"
 requires-python = ">=3.11"
 license = "Apache-2.0"

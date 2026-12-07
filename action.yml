@@ -1,7 +1,7 @@
 # qgate as a GitHub Action: gate one QNX 8.0 kernel trace (traceprinter text, plain/.gz/.xz) in your workflow.
 # The job fails (exit 1) when a check fails. junit.xml and a one-file HTML report are written for upload.
 #
-#   - uses: swiftbotlabs/qnx-qgate@main
+#   - uses: swiftbotlabs/qnx-qgate@v1
 #     with:
 #       trace: traces/run.txt.gz
 #       config: qgate.toml

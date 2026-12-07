@@ -117,6 +117,31 @@ class MutexLockOrder(unittest.TestCase):
         self.assertEqual(rc, 0)
 
 
+class MessageQueueInversion(unittest.TestCase):
+    """demo/qfaults.c mqueue on QNX 8.0: ctrl (60) waits in mq_receive() for a sensor thread; a hog (30) runs 3 ms in 5.
+    broken: sensor at 10, so the hog keeps the writer off the CPU while ctrl waits; fixed: sensor at 60.
+    The program cannot tell: both runs delivered every message and exited 0."""
+
+    CFG = os.path.join(ROOT, "examples", "mqueue.toml")
+    CTRL = A.ThreadSel(label="ctrl", proc="qfaults", tid=1, prio=60)
+
+    def test_writer_kept_off_the_cpu_is_an_inversion_through_the_queue(self):
+        d, _ = A.blocking_chain(parse_file(cap("faults", "mqueue-broken-02")), self.CTRL)
+        self.assertGreater(d["mq_waits"], 1000)
+        self.assertGreaterEqual(d["mq_waits_followed"], d["mq_waits"] - 1)   # all but the wait before the first send
+        self.assertGreater(d["windows"], 100)
+        self.assertRegex(d["longest_chain"], r"^qfaults/t1\(60\) -MQ-> qfaults/t2\(10\) READY while qfaults/t3\(30\) ran$")
+        rc, _ = verdict(cap("faults", "mqueue-broken-02"), self.CFG, "qemu")
+        self.assertEqual(rc, 1)
+
+    def test_writer_at_the_readers_priority_passes(self):
+        d, _ = A.blocking_chain(parse_file(cap("faults", "mqueue-fixed-04")), self.CTRL)
+        self.assertGreater(d["mq_waits_followed"], 1000)
+        self.assertEqual(d["windows"], 0)
+        rc, _ = verdict(cap("faults", "mqueue-fixed-04"), self.CFG, "qemu")
+        self.assertEqual(rc, 0)
+
+
 class UnmodifiedWorkload(unittest.TestCase):
     """rt-tests pmqtest + hackbench, unmodified, no planted bug (bench/scenarios/pmqtest-hackbench.txt).
 

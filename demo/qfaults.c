@@ -48,6 +48,8 @@
 #include <sys/neutrino.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
+#include <mqueue.h>
+#include <fcntl.h>
 
 #define MAX_NODES 8
 #define PULSE_TICK (_PULSE_CODE_MINAVAIL + 1)
@@ -384,9 +386,77 @@ static int run_pulse(int argc, char **argv) {
     _exit(0);
 }
 
+/* -------------------------------------------------------------------------------------------- mqueue */
+
+/* A priority inversion through a POSIX message queue. ctrl (the main thread, tid 1, priority 60) waits in
+ * mq_receive() for readings that sensor (tid 2) sends every --period-us; hog (tid 3, priority 30) burns
+ * --burst-us every 5 ms. broken: sensor runs at priority 10, so hog keeps it off the CPU while ctrl waits (a queue
+ * carries no priority inheritance); fixed: sensor runs at ctrl's priority 60. One CPU. */
+static int mq_period_us = 1000, mq_sensor_prio = 10;
+static volatile int mq_running = 1;
+static unsigned long mq_sent = 0, mq_got = 0;
+static uint64_t mq_worst_gap_ns = 0;
+static mqd_t mq_q = (mqd_t)-1;
+
+static void *mq_sensor(void *arg) {
+    (void)arg;
+    pin_and_prio(mq_sensor_prio);
+    struct timespec next;
+    clock_gettime(CLOCK_MONOTONIC, &next);
+    while (mq_running) {
+        ts_add_ns(&next, (long)mq_period_us * 1000L);
+        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+        spin_us(50);                                  /* read the sensor */
+        uint64_t v = now_ns();
+        if (mq_send(mq_q, (const char *)&v, sizeof v, 1) == 0) mq_sent++;
+    }
+    return NULL;
+}
+
+static int run_mqueue(int argc, char **argv) {
+    mq_period_us = (int)arg_long(argc, argv, "--period-us", 1000, 100, 1000000);
+    hog_prio = 30;
+    hog_burst = (int)arg_long(argc, argv, "--burst-us", 3000, 0, 4900);
+    hog_period = 5000;
+    mq_sensor_prio = has_flag(argc, argv, "--fixed") ? 60 : 10;
+    pin_and_prio(60);
+    struct mq_attr at = { .mq_maxmsg = 8, .mq_msgsize = sizeof(uint64_t) };
+    mq_unlink("/qfaults-mq");
+    mq_q = mq_open("/qfaults-mq", O_CREAT | O_RDWR, 0600, &at);
+    if (mq_q == (mqd_t)-1) { perror("mq_open"); return 1; }
+    pthread_t s, g;
+    if (pthread_create(&s, NULL, mq_sensor, NULL) || pthread_create(&g, NULL, hog, NULL)) {   /* tid 2, tid 3 */
+        perror("pthread_create");
+        return 1;
+    }
+    uint64_t end = now_ns() + (uint64_t)seconds * 1000000000ull, last = 0;
+    while (now_ns() < end) {
+        uint64_t v;
+        struct timespec dl;
+        clock_gettime(CLOCK_REALTIME, &dl);
+        ts_add_ns(&dl, 100000000L);
+        if (mq_timedreceive(mq_q, (char *)&v, sizeof v, NULL, &dl) == (ssize_t)sizeof v) {
+            uint64_t t = now_ns();
+            if (last && t - last > mq_worst_gap_ns) mq_worst_gap_ns = t - last;
+            last = t;
+            mq_got++;
+        }
+    }
+    mq_running = 0;
+    irq_running = 0;
+    pthread_join(s, NULL);
+    pthread_join(g, NULL);
+    mq_close(mq_q);
+    mq_unlink("/qfaults-mq");
+    printf("qfaults: mqueue variant=%s sensor_prio=%d period_us=%d burst_us=%d sent=%lu received=%lu worst_gap_us=%llu\n",
+           mq_sensor_prio == 60 ? "fixed" : "broken", mq_sensor_prio, mq_period_us, hog_burst, mq_sent, mq_got,
+           (unsigned long long)(mq_worst_gap_ns / 1000));
+    return 0;
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) {
-        fprintf(stderr, "usage: qfaults deadlock|irq|load|lockorder|pulse [options]\n");
+        fprintf(stderr, "usage: qfaults deadlock|irq|load|lockorder|mqueue|pulse [options]\n");
         return 2;
     }
     seconds = (int)arg_long(argc, argv, "--seconds", 2, 1, 3600);
@@ -395,6 +465,7 @@ int main(int argc, char **argv) {
     if (strcmp(argv[1], "pulse") == 0) return run_pulse(argc, argv);
     if (strcmp(argv[1], "load") == 0) return run_load(argc, argv);
     if (strcmp(argv[1], "lockorder") == 0) return run_lockorder(argc, argv);
+    if (strcmp(argv[1], "mqueue") == 0) return run_mqueue(argc, argv);
     fprintf(stderr, "qfaults: unknown mode %s\n", argv[1]);
     return 2;
 }

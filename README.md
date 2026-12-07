@@ -67,12 +67,27 @@ served by QNX's own `pipe` resource manager), both built from the release unchan
 - **One run it refused to judge.** In one `-icount` run the 2-second trace window closed before the programs started (the
   trace holds only the shell's `sleep`). With no pmqtest thread in the trace qgate answered exit 2, never a pass. That
   capture is a committed test too.
-- **A limit we found.** On QNX 8.0 these queues are kernel message queues (`MSG_QUEUE_SEND`/`MSG_QUEUE_RECEIVE`, thread
-  state `MQ_RECEIVE`; the `mqueue` server only shows up at `mq_open`). The trace does not say which queue a thread waits
-  on, so the chain check does not yet follow a wait on a queue to its writer.
+- **Message queues, followed.** On QNX 8.0 these are kernel message queues (`MSG_QUEUE_SEND`/`MSG_QUEUE_RECEIVE`, thread
+  state `MQ_RECEIVE`; the `mqueue` server only shows up at `mq_open`). Each send and receive call logs the queue
+  descriptor, so the chain check follows a thread waiting on a queue to the threads of its process that have already
+  used that queue (see "Message queues" below). On the committed pmqtest capture it followed 1,836 of the four pmqtest threads'
+  1,840 queue waits (the other 4 are each thread's first wait, before its peer had used the queue) and found no inversion.
 
 In the rtdemo set, 5 of the 10 broken builds route the mutex through a server: the mutex-only check sees 0 µs in all
 5, and the chain check catches them (1,593 to 5,180 µs).
+
+**Message queues.** A queue has no priority inheritance, so the usual fix doesn't apply: if the thread that writes to
+a queue runs below a CPU load, the reader waits however high its own priority is. `qfaults mqueue`
+([`bench/scenarios/mqueue.txt`](bench/scenarios/mqueue.txt)) builds that: `ctrl` (priority 60) waits in `mq_receive()`
+for a sensor thread while a priority-30 hog runs 3 ms in every 5. Broken: the sensor runs at 10. Fixed: at 60. In
+5 + 5 runs under plain QEMU every broken run failed the gate (1,028 to 1,337 windows, `ctrl(60) -MQ-> qfaults/t2(10)
+READY while qfaults/t3(30) ran`) and every fixed run passed, although the program delivered all its messages and
+exited 0 in all ten. Before this round the same captures passed (the chain stopped at the queue). Two of them are in
+`tests/real/faults/`, with CI positive controls. A queue shared between processes is opened through the `mqueue`
+server under a different descriptor in each one; those waits are counted in the check's message, not followed.
+A first session (1-s runs in a 2-s trace window) missed the program in 3 of 10 runs; the gate answered exit 2 on two
+of them and passed the third, which held only the program's start-up. `min_mq_waits` in the config now makes that an
+error too, and the scenarios run 2 s inside a 4-s window.
 
 Reproduce (QNX SDP 8.0 sourced; rt-tests tarball from kernel.org):
 
@@ -90,8 +105,8 @@ priority-inversion regression in a small control-loop app, read it in the kernel
 (`exit 1`), fix it, watch it pass (`exit 0`), and then hide the same bug behind a message-passing server and catch it
 there too, and catch a Send/Reply deadlock between six processes.
 
-**No SDP, no board? One command, about 10 seconds** (Python 3.11+, no dependencies). It runs qgate on 8 real QNX 8.0
-kernel traces committed in [`tests/real/`](tests/real/): 4 broken builds and 4 fixed ones, and checks each exit code:
+**No SDP, no board? One command, about 15 seconds** (Python 3.11+, no dependencies). It runs qgate on 10 real QNX 8.0
+kernel traces committed in [`tests/real/`](tests/real/): 5 broken builds and 5 fixed ones, and checks each exit code:
 
 ```
 git clone https://github.com/swiftbotlabs/qnx-qgate && cd qnx-qgate
@@ -123,8 +138,13 @@ FAIL  no Send/Reply deadlock: 908407 us > limit 0 us; 1 deadlock(s) ...: qfaults
    exit 1: as expected
 == same ring, last hop by MsgSendPulse()   (expect exit 0)
    exit 0: as expected
+== message queue: writer below a CPU load   (expect exit 1)
+FAIL  ctrl blocking chain inversion (message queue): 1.41355e+06 us > limit 0 us; 1046 window(s), longest 42147.6 us: ctrl(60) -MQ-> qfaults/t2(10) READY while qfaults/t3(30) ran; ...
+   exit 1: as expected
+== message queue: writer at the reader's priority   (expect exit 0)
+   exit 0: as expected
 
-ALL 8 MATCH: every broken build fails the gate, every fixed one passes
+ALL 10 MATCH: every broken build fails the gate, every fixed one passes
 ```
 
 In the third case the mutex-only check passes (0 us); only the chain check sees the inversion. The script exits 0 only
@@ -152,7 +172,7 @@ after something went wrong. qgate is the step that runs without anyone looking, 
 | Check (`kind`) | What fails the build | Kind of fact | Enforced |
 |---|---|---|---|
 | `inversion` | a high-priority thread waits in `THMUTEX` while an unrelated lower-priority thread runs | causal | everywhere, including plain QEMU |
-| `blocking_chain` | the same, through any chain of `MsgSend` servers and mutex holders: the thread at the end of the victim's chain is `READY` while a lower-priority thread outside the chain runs. Holders come from `SyncMutexUnlock`, servers from `MsgReceive`, priorities from the trace itself | causal | everywhere, including plain QEMU |
+| `blocking_chain` | the same, through any chain of `MsgSend` servers, mutex holders and message-queue writers: the thread at the end of the victim's chain is `READY` while a thread outside the chain runs whose priority is below the victim's and not below the chain end's (one below the end is the kernel's dispatch latency, not a design fault). Holders come from `SyncMutexUnlock`, servers from `MsgReceive`, queue writers from the descriptor on `MSG_QUEUE_SEND`, priorities from the trace itself. `min_mq_waits` makes a trace with too few queue waits an error | causal | everywhere, including plain QEMU |
 | `kernel_call` | a kernel call's duration (e.g. `MsgSend` round trip p50) regresses beyond `regress_pct` + `slack` of the baseline | relative timing | everywhere |
 | `deadlock` | a set of threads `SEND`/`REPLY`/`MUTEX`-blocked only on each other (a ring across processes, an AB-BA lock order, or both mixed). Edges come from `MsgSend` coid -> `ConnectAttach` channel -> the threads receiving on it, from the thread that received each message, and from the mutex owner word of the waiter's own `SyncMutexLock` call (low 16 bits = owner tid, checked against every unlock in the trace; on a mismatch mutex edges are off and the message says so); a server waiting in `MsgReceive` (a deferred reply) never counts. A trace with no message and no mutex wait is an error, not a pass. No thread config | causal | everywhere |
 | `irq_latency` (`missed`, `overruns`) | a periodic interrupt has periods with no delivery while its handler thread was `READY` or `RUNNING` the whole time around them; or it fires again while the handler is still `READY` | causal | everywhere |
@@ -252,7 +272,7 @@ baseline; `on = "hardware"` for wall-clock checks.
 and the one-file HTML report are written for upload:
 
 ```
-- uses: swiftbotlabs/qnx-qgate@main          # or pin a commit hash
+- uses: swiftbotlabs/qnx-qgate@v1            # release v1.0.0 (v1 moves only with compatible fixes); or pin a commit
   with:
     trace: traces/run.txt.gz      # traceprinter text from your pipeline
     config: qgate.toml
@@ -261,15 +281,16 @@ and the one-file HTML report are written for upload:
 ```
 
 This repository runs it on a committed QNX 8.0 capture of rt-tests `pi_stress` in
-[`.github/workflows/gate.yml`](.github/workflows/gate.yml): on every push it gates the fixed build (green); started by
-hand with `build: broken` it fails the job on the broken build (red), although `pi_stress` itself exits 0 on that run.
-Runs: [Actions](https://github.com/swiftbotlabs/qnx-qgate/actions).
+[`.github/workflows/gate.yml`](.github/workflows/gate.yml): on every push and pull request it gates the build named in
+`ci/gated-build` (main: `fixed`, green). The open pull request PR_RED_URL switches it to `broken` (`pi_stress` built
+without priority inheritance) and its check is red, although `pi_stress` itself exits 0 on that run.
+Runs: [Actions](https://github.com/swiftbotlabs/qnx-qgate/actions). Releases: [v1.0.0](https://github.com/swiftbotlabs/qnx-qgate/releases/tag/v1.0.0).
 
 **Any other CI.** Five lines of shell for any CI system (GitHub, GitLab, Jenkins, Buildkite, a cron job): Python 3.11+, no dependencies,
 no install step. Put the trace your pipeline captured in `$TRACE`, and your config and baseline next to your code:
 
 ```
-git clone --depth 1 https://github.com/swiftbotlabs/qnx-qgate .qgate   # pin a commit with: git -C .qgate checkout <hash>
+git clone --depth 1 --branch v1.0.0 https://github.com/swiftbotlabs/qnx-qgate .qgate   # the release; or pin a commit
 export PYTHONPATH="$PWD/.qgate"
 python3 -m qgate.cli check "$TRACE" -c qgate.toml -b baseline.json --platform qemu \
   --junit qgate-junit.xml --html qgate-report.html

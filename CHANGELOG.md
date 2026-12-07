@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-07)
+- `blocking_chain` follows POSIX message queues (QNX 8.0 kernel queues): a thread in `MQ_RECEIVE` (or `MQ_SEND` on a
+  full queue) waits for the threads of its process that have already sent on (received from) the same descriptor, which
+  `MSG_QUEUE_SEND`/`MSG_QUEUE_RECEIVE` log. New `qfaults mqueue` (writer below a CPU load; fixed: writer at the
+  reader's priority), `examples/mqueue.toml`, 10 re-traced runs (5/5 caught, 0/5 flagged; the previous release
+  passed all 5 broken ones), two captures in `tests/real/faults/`, `tests/test_mqueue.py`, three CI positive controls,
+  and the one-command check now runs 10 captures. Queues shared between processes: counted, not followed.
+- `blocking_chain`: an intruder must not be below the chain end's priority. A thread below the end running while the
+  end is READY is dispatch latency (seen for 2.5 and 24.5 us in 2 of 5 fixed mqueue runs), not a design fault. The
+  140-run bench gives the same verdicts as before.
+- `blocking_chain`: `min_mq_waits` makes a trace with too few queue waits an error (exit 2), never a pass.
+- Action pinned: `uses: swiftbotlabs/qnx-qgate@v1` (release v1.0.0). `gate.yml` also runs on pull requests and gates
+  the build named in `ci/gated-build`.
+- Codelab: step 1's list fixed; what the SDP install takes, from our install logs, outside the 30 minutes.
+
+## Before 1.0.0
 - `scripts/judge_check.sh`: one command, no SDP and no board, runs qgate on 8 committed real QNX 8.0 captures (rtdemo
   direct and behind a server, rt-tests pi_stress, a six-process Send/Reply ring; broken and fixed each) and exits 0 only
   if every exit code matches. A CI gate, plus a positive control (chain check blind to REPLY edges -> script fails).

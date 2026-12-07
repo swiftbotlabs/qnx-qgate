@@ -1,10 +1,12 @@
 # qgate used as an Action (uses: ./) on a committed real QNX 8.0 capture of rt-tests pi_stress.
-# On push it gates the fixed build (expect green). Run it by hand with "broken" to watch it fail the build (expect red):
-# pi_stress itself exits 0 on that run, the kernel trace shows the inversion.
+# On push and on pull requests it gates the build named in ci/gated-build (main: fixed -> green). A pull request that
+# switches it to "broken" (pi_stress built without priority inheritance) goes red: pi_stress itself exits 0 on that run,
+# the kernel trace shows the inversion. Run it by hand to pick either build.
 name: gate a committed capture
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
     inputs:
       build:
@@ -22,8 +24,10 @@ jobs:
       - name: pick the capture
         id: pick
         env:
-          BUILD: ${{ inputs.build || 'fixed' }}
+          INPUT_BUILD: ${{ inputs.build }}
         run: |
+          BUILD="${INPUT_BUILD:-$(tr -d '[:space:]' < ci/gated-build)}"
+          echo "gating the $BUILD pi_stress build"
           case "$BUILD" in
             fixed)  echo "trace=tests/real/thirdparty/pistress-good-01.txt.gz" >> "$GITHUB_OUTPUT" ;;
             broken) echo "trace=tests/real/thirdparty/pistress-bad-01.txt.gz" >> "$GITHUB_OUTPUT" ;;
