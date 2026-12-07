@@ -119,11 +119,21 @@ def run_checks(trace: Trace, cfg: dict, baseline: dict | None = None,
                 spans[name] = wins
                 # min_mq_waits: the victim must have waited on a queue that often, or the trace missed the work and
                 # the check examined nothing (an error, never a pass)
-                c.value = d["total_us"] if d.get("mq_waits", 0) >= int(spec.get("min_mq_waits", 0)) else None
+                # min_waits_followed: the victim must have blocked that often on a wait the check could follow (a
+                # server thread, a mutex owner, a queue peer), or it examined too little to pass
+                enough_mq = d.get("mq_waits", 0) >= int(spec.get("min_mq_waits", 0))
+                enough = d.get("victim_waits_followed", 0) >= int(spec.get("min_waits_followed", 0))
+                c.value = d["total_us"] if enough_mq and enough else None
                 _judge(c, spec, baseline, "max_total_us")
-                if c.value is None:
+                if not enough_mq:
                     c.message = (f"the victim waited on a message queue {d.get('mq_waits', 0)} time(s), fewer than "
                                  f"min_mq_waits = {spec['min_mq_waits']}: the trace missed the work")
+                elif not enough:
+                    c.message = (f"the check followed {d.get('victim_waits_followed', 0)} of the victim's waits, fewer "
+                                 f"than min_waits_followed = {spec['min_waits_followed']}: it examined too little")
+                if "min_waits_followed" in spec and d.get("victim_waits_followed"):
+                    c.message += (f"; {d['victim_waits_followed']} of {d['victim_waits']} waits followed ("
+                                  + ", ".join(f"{k} {v}" for k, v in d["followed_to"].items()) + ")")
                 if d.get("longest_chain"):
                     c.message += f"; {d['windows']} window(s), longest {d['longest_us']:g} us: {d['longest_chain']}"
                 if d.get("mq_waits"):

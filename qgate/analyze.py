@@ -48,20 +48,42 @@ class ThreadSel:
     holder: bool = False  # shares the victim's mutex (expected to run while the victim waits)
 
     def matches(self, trace: Trace, pt: tuple[int, int]) -> bool:
-        pid, tid = pt
-        if tid != self.tid:
+        if pt[1] != self.tid:
             return False
         if self.pid is not None:
-            return pid == self.pid
-        return self.proc is not None and trace.proc_names.get(pid) == self.proc
+            return pt[0] == self.pid
+        return self.proc is not None and pt == self.resolve(trace)
 
     def resolve(self, trace: Trace) -> tuple[int, int] | None:
+        """The (pid, tid) this selector names. Several processes may run the same program (two mosquitto_sub
+        clients): then `prio` picks the one whose thread `tid` runs at that priority (the one it is seen at most). If that still leaves
+        more than one, or none, nothing is selected (the check errors), never an arbitrary one of them."""
         if self.pid is not None:
             return (self.pid, self.tid)
-        for pid, nm in trace.proc_names.items():
-            if nm == self.proc:
-                return (pid, self.tid)
-        return None
+        cached = self.__dict__.get("_resolved")
+        if cached is not None and cached[0] is trace:
+            return cached[1]
+        pids = [pid for pid, nm in trace.proc_names.items() if nm == self.proc]
+        if len(pids) > 1:
+            seen: dict[int, dict[int, int]] = {}
+            if self.prio is not None:
+                want = {(p, self.tid) for p in pids}
+                for e in trace.events:
+                    if e.cls == "THREAD" and "priority" in e.params:
+                        pt = e.pid_tid()
+                        if pt in want:
+                            try:
+                                pr = int(e.params["priority"], 0)
+                            except ValueError:
+                                continue
+                            n = seen.setdefault(pt[0], {})
+                            n[pr] = n.get(pr, 0) + 1
+            # a new process's first thread starts at its spawner's priority and takes its own a moment later:
+            # the priority a thread is seen at most often is its own
+            pids = [p for p in pids if seen.get(p) and max(seen[p], key=seen[p].get) == self.prio]
+        out = (pids[0], self.tid) if len(pids) == 1 else None
+        self.__dict__["_resolved"] = (trace, out)
+        return out
 
 
 @dataclass
@@ -299,6 +321,7 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
     served_by: dict[tuple[int, int], tuple[int, int]] = {}
     by_rcvid: dict[tuple[int, int], tuple[int, int]] = {}
     woke_by: dict[tuple[int, int], tuple[tuple[int, int], int]] = {}  # thread -> (who made it READY, when)
+    pending_send: tuple[tuple[int, int], int] | None = None           # (client, server pid) of a MsgSend() just logged
     grace = int(WAKER_GRACE_US * trace.cycles_per_sec / 1_000_000)
     vprio = victim.prio
     windows: list[tuple[float, float]] = []
@@ -319,6 +342,9 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
     mq_waits = mq_followed = 0                   # victim waits on a queue; of them, waits with a known peer
     blocked_us = 0.0
     blocked_at: float | None = None
+    waits = 0                                    # victim blocked on a REPLY / MUTEX / queue edge
+    followed: dict[str, int] = {}                # of them, waits with a known next thread, by its process
+    wait_followed = False
 
     def name(pt: tuple[int, int]) -> str:
         nm = labels.get(pt) or f"{trace.proc_names.get(pt[0], pt[0])}/t{pt[1]}"
@@ -368,8 +394,21 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
                 continue
             if cur and e.name == "SND_MESSAGE":
                 by_rcvid[key] = cur
+                # a new call: the thread that served the client's last one no longer works for it. If a server
+                # thread was waiting in MsgReceive(), the kernel makes it READY next: that thread has this message.
+                served_by.pop(cur, None)
+                pending_send = (cur, key[0])
             elif cur and key in by_rcvid:
                 served_by[by_rcvid.pop(key)] = cur
+            continue
+        if e.cls == "KER_CALL" and e.name.startswith(("MSG_RECEIVEV", "MSG_RECEIVEPULSEV")):
+            # a server thread back in MsgReceive() without replying has deferred the reply: whichever thread
+            # replies later, this one no longer works for those clients (io-sock does this for every blocking
+            # recv/poll). Their waits have no known owner until the reply comes.
+            srv = running.get(e.cpu)
+            if srv:
+                for cl in [c for c, s in served_by.items() if s == srv]:
+                    del served_by[cl]
             continue
         if e.cls == "KER_CALL" and e.name.startswith("MSG_QUEUE_") and "fd" in e.params:
             cur = running.get(e.cpu)
@@ -388,6 +427,11 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
         if not pt:
             continue
         st = e.name[2:]
+        if pending_send is not None and not (pt == pending_send[0] and st in ("SEND", "REPLY")):
+            # the first other thread to move: a server thread leaving RECEIVE (made READY, or run at once) has it
+            if st in ("READY", "RUNNING") and pt[0] == pending_send[1] and state.get(pt, ("",))[0] == "RECEIVE":
+                served_by[pending_send[0]] = pt
+            pending_send = None
         if pt == vpt and st in ("MQ_RECEIVE", "MQ_SEND") and state.get(pt, ("",))[0] != st:
             mq_waits += 1
             table = mq_writers if st == "MQ_RECEIVE" else mq_readers
@@ -409,6 +453,9 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
             running.pop(e.cpu, None)
         if pt == vpt and st in _CHAIN_EDGES and prev and prev[0] != st:
             vprio = prio.get(vpt, victim.prio)
+        if pt == vpt and st in _CHAIN_EDGES and (not prev or prev[0] != st):
+            waits += 1
+            wait_followed = False
         vblocked = state.get(vpt, ("",))[0] in _CHAIN_EDGES
         if vblocked and blocked_at is None:
             blocked_at = t
@@ -418,6 +465,10 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
         inv = False
         if vblocked and vprio is not None:
             path, kinds = chain()
+            if len(path) > 1 and not wait_followed:   # this wait has a known next thread: say where it led
+                wait_followed = True
+                nm = trace.proc_names.get(path[1][0], str(path[1][0]))
+                followed[nm] = followed.get(nm, 0) + 1
             end = path[-1]
             if len(path) > 1 and state.get(end, ("",))[0] == "READY":
                 wk = woke_by.get(end)
@@ -450,7 +501,9 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
     durs = [b - a for a, b in windows]
     out: dict = {"windows": len(windows), "total_us": round(sum(durs), 3),
                  "victim_blocked_us": round(blocked_us, 3), "mutex_holders_found": len(holders),
-                 "reply_edges": len(served_by), "mq_waits": mq_waits, "mq_waits_followed": mq_followed}
+                 "reply_edges": len(served_by), "mq_waits": mq_waits, "mq_waits_followed": mq_followed,
+                 "victim_waits": waits, "victim_waits_followed": sum(followed.values()),
+                 "followed_to": dict(sorted(followed.items(), key=lambda kv: -kv[1])[:5])}
     if windows:
         i = max(range(len(durs)), key=durs.__getitem__)
         out["longest_us"] = round(durs[i], 3)
@@ -460,6 +513,14 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
         for w, dur in zip(who, durs):
             ran[w] = ran.get(w, 0.0) + dur
         out["ran_instead_us"] = {k: round(v, 1) for k, v in sorted(ran.items(), key=lambda kv: -kv[1])[:5]}
+        byproc: dict[str, list] = {}             # the same, per process (or label): [windows, us]
+        for w, dur in zip(who, durs):
+            k = w.split("/t")[0].split("(")[0]
+            byproc.setdefault(k, [0, 0.0])
+            byproc[k][0] += 1
+            byproc[k][1] += dur
+        out["ran_instead_by_process"] = {k: {"windows": n, "us": round(us, 1)}
+                                         for k, (n, us) in sorted(byproc.items(), key=lambda kv: -kv[1][1])}
     return out, windows
 
 
@@ -474,7 +535,8 @@ def blocking_chain(trace: Trace, victim: ThreadSel, labels: dict[tuple[int, int]
 #   REPLY edge  client -> the thread that received its message (KER_EXIT MSG_RECEIVEV info->pid/tid) and any
 #               other thread of that server seen receiving on the same channel (any of them could reply)
 #   SEND edge   client -> the threads that receive on the channel it sent to (MSG_SENDV coid, mapped to the
-#               server's pid/chid through CONNECT_ATTACH); if that channel was never seen, every thread of the
+#               server's pid/chid through CONNECT_ATTACH, and through dup2() copies of a connection, which
+#               ConnectAttach() logs with _NTO_COF_DUP2); if that channel was never seen, every thread of the
 #               server process (COMM SND_MESSAGE names it)
 #   MUTEX edge  a thread blocked in SyncMutexLock() -> the mutex's owner. The kernel logs the mutex's owner word with
 #               the SYNC_MUTEX_LOCK call; its low 16 bits are the owner's tid (same process). The decode is checked
@@ -530,6 +592,9 @@ def _owner_word_check(trace: Trace) -> tuple[int, int]:
 
 def _hexint(v: str) -> int:
     return int(v.split("(")[0], 0)
+
+
+_NTO_COF_DUP2 = 0x8000   # ConnectAttach() flag (<sys/neutrino.h>, QNX 8.0): duplicate connection `chid` (dup2)
 
 
 def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0.0) -> tuple[dict, list[tuple[float, float]]]:
@@ -638,8 +703,13 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
             try:
                 if cls == "KER_CALL":
                     if nm.startswith("CONNECT_ATTACH") and "pid" in e.params:
-                        spid = _hexint(e.params["pid"]) or pt[0]
-                        pending_attach[pt] = (spid, _hexint(e.params.get("chid", "-1")))
+                        if _hexint(e.params.get("flags", "0")) & _NTO_COF_DUP2:
+                            # dup2(): `chid` is the connection being duplicated (a shell's 2>&1), not a channel of
+                            # this process; the new coid reaches whatever that one reaches
+                            pending_attach[pt] = ("dup", _hexint(e.params.get("chid", "-1")))
+                        else:
+                            spid = _hexint(e.params["pid"]) or pt[0]
+                            pending_attach[pt] = (spid, _hexint(e.params.get("chid", "-1")))
                     elif nm.startswith("MSG_SENDV") or nm.startswith("MSG_SENDVNC"):
                         if "coid" in e.params:
                             send_coid[pt] = _hexint(e.params["coid"])
@@ -648,7 +718,13 @@ def send_reply_deadlock(trace: Trace, proc: str | None = None, min_us: float = 0
                         receivers.setdefault((pt[0], recv_chid[pt]), set()).add(pt)
                 else:
                     if nm.startswith("CONNECT_ATTACH") and pt in pending_attach and "coid" in e.params:
-                        coid_map[(pt[0], _hexint(e.params["coid"]))] = pending_attach.pop(pt)
+                        key, target = (pt[0], _hexint(e.params["coid"])), pending_attach.pop(pt)
+                        if target[0] == "dup":
+                            target = coid_map.get((pt[0], target[1]))
+                        if target is None:
+                            coid_map.pop(key, None)     # unknown: fall back to the server COMM SND_MESSAGE names
+                        else:
+                            coid_map[key] = target
                     elif nm.startswith("MSG_RECEIVEV") and _hexint(e.params.get("info->pid", "0")) > 0:
                         cl = (_hexint(e.params["info->pid"]), _hexint(e.params["info->tid"]))
                         served_by[cl] = pt
