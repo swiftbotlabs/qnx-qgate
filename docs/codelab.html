@@ -36,9 +36,10 @@ telemetry thread. In about 30 minutes you will:</p>
 <li>Read the inversion line by line in the instrumented kernel's trace.</li>
 <li>Make a CI gate fail the build on it (<code>exit 1</code>), fix it, and watch the gate pass (<code>exit 0</code>).</li>
 <li>Hide the same bug behind a QNX message-passing server, and catch it there too.</li>
-<li>Catch a Send/Reply deadlock in a ring of six server processes (<code>qfaults deadlock --nodes 6</code>), with no thread
-   names configured.</li>
 </ol>
+<p>The 2-minute video of the same tool: https://youtu.be/vaYGuKzWtvo
+6. Catch a Send/Reply deadlock in a ring of six server processes (<code>qfaults deadlock --nodes 6</code>), with no thread
+   names configured.</p>
 <p>What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
 <a href="https://qnx.software/en/developers/get-started/qnx-everywhere">QNX Everywhere</a> licence, <code>qemu-system-x86_64</code>, Python 3.11+,
 and this repository: <code>git clone https://github.com/swiftbotlabs/qnx-qgate &amp;&amp; cd qnx-qgate</code>.</p></section><section class="step" id="s2"><h2>2. See the gate work first</h2><div class="dur">2:00</div><p>Before building anything, run the gate on two real QNX 8.0 captures of the program you are about to write. They are
@@ -141,8 +142,7 @@ own <code>traceprinter</code>, so keep the SDP environment sourced) or <code>tra
 </code></pre>
 <p><code>exit 1</code>: the build fails. <code>junit.xml</code> shows the failed checks in any CI system, and <code>report.html</code> (one file, no
 JavaScript) zooms in on the worst failing window: ctrl in red (<code>MUTEX</code>) while telem runs and the lock holder waits.
-This one is the run shown in the <a href="https://youtu.be/nMNv8fFPT1M">qgate demo video</a> (<code>tests/real/video/nopi.txt.gz</code>),
-with a 2.4 ms window:</p>
+This one is the committed capture <code>tests/real/video/nopi.txt.gz</code>, with a 2.4 ms window:</p>
 <p><img alt="qgate report for a no-PI run: ctrl blocked on the mutex while telem runs" src="img/report-nopi.png" /></p></section><section class="step" id="s8"><h2>8. Fix it</h2><div class="dur">3:00</div><p>Remove the explicit protocol, or set <code>PTHREAD_PRIO_INHERIT</code>, rebuild, and trace the default run (<code>rtdemo --seconds 2</code>).
 The same moment now looks like this (from <code>tests/real/tcg/good-1.txt.gz</code>):</p>
 <pre><code>KER_CALL :SYNC_MUTEX_LOCK/80                        &lt;- ctrl asks for the lock; the logger holds it

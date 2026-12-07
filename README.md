@@ -1,5 +1,7 @@
 # qgate: catch real-time regressions in QNX 8.0 apps on every commit
 
+**Video (1:58):** https://youtu.be/vaYGuKzWtvo · **Codelab:** https://apps.swiftbotlab.workers.dev/qnx-qgate/codelab
+
 You choose an RTOS because timing must be deterministic. Most teams still find a timing bug late, on a bench, when a
 control loop starts missing deadlines. **qgate** checks every commit instead. It records the QNX instrumented kernel's
 event trace while your scenario runs (in QEMU or on a board), works out from the kernel events who ran, who waited and
@@ -212,7 +214,22 @@ baseline; `on = "hardware"` for wall-clock checks.
 
 ## Use qgate in your CI
 
-Five lines of shell for any CI system (GitHub, GitLab, Jenkins, Buildkite, a cron job): Python 3.11+, no dependencies,
+**GitHub Actions.** qgate is an Action ([`action.yml`](action.yml)). The job fails when a check fails, and the JUnit file
+and the one-file HTML report are written for upload:
+
+```
+- uses: swiftbotlabs/qnx-qgate@main          # or pin a commit hash
+  with:
+    trace: traces/run.txt.gz      # traceprinter text from your pipeline
+    config: qgate.toml
+    baseline: baseline.json       # optional
+    platform: qemu                # hardware | qemu | qemu-icount
+```
+
+This repository runs it on a committed QNX 8.0 capture of rt-tests `pi_stress` in
+[`.github/workflows/gate.yml`](.github/workflows/gate.yml): HOSTED_RUNS_LINE
+
+**Any other CI.** Five lines of shell for any CI system (GitHub, GitLab, Jenkins, Buildkite, a cron job): Python 3.11+, no dependencies,
 no install step. Put the trace your pipeline captured in `$TRACE`, and your config and baseline next to your code:
 
 ```
@@ -226,7 +243,9 @@ python3 -m qgate.cli check "$TRACE" -c qgate.toml -b baseline.json --platform qe
 `$TRACE` is `traceprinter` text (plain, `.gz` or `.xz`), or the `.kev` itself on a runner where the SDP's
 `traceprinter` is on `PATH`. Your CI keeps the JUnit file as a test result and the HTML report as an artifact.
 
-**As a container.** [`Dockerfile`](Dockerfile) (`python:3.11-slim`, plus `git` and `file`) packages qgate and its own CI:
+**As a container.** [`Dockerfile`](Dockerfile) (`python:3.11-slim`, plus `git` and `file`) packages qgate and its own CI.
+CI builds it on every push, runs the full CI inside it and pushes it as `ghcr.io/swiftbotlabs/qnx-qgate` (`:latest` and
+the short commit hash), so `docker run --rm ghcr.io/swiftbotlabs/qnx-qgate` works without building. To build it yourself:
 
 ```
 docker build -t qgate .qgate && docker run --rm qgate     # qgate's own CI on its committed QNX 8.0 captures: exit 0
@@ -256,8 +275,11 @@ there under `qemu-user`.
 
 ## CI
 
-**Hosted CI is off for this account** (GitHub Actions is not used here), so there is no hosted run to link and no
-workflow file in the repository. The full gate runs with one local command:
+GitHub Actions runs the full gate on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): `ci/run.sh`, then the
+container image is built, the same CI runs inside it, and the image is pushed to `ghcr.io/swiftbotlabs/qnx-qgate`.
+No QNX SDP or licence is used on GitHub's runners; the captures are committed test fixtures. CI_RUNS_LINE
+
+The same gate runs with one local command:
 
 ```
 ci/run.sh          # exit 0 = PASS; writes ci/last-run.log

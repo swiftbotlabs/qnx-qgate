@@ -18,6 +18,8 @@ telemetry thread. In about 30 minutes you will:
 3. Read the inversion line by line in the instrumented kernel's trace.
 4. Make a CI gate fail the build on it (`exit 1`), fix it, and watch the gate pass (`exit 0`).
 5. Hide the same bug behind a QNX message-passing server, and catch it there too.
+
+The 2-minute video of the same tool: https://youtu.be/vaYGuKzWtvo
 6. Catch a Send/Reply deadlock in a ring of six server processes (`qfaults deadlock --nodes 6`), with no thread
    names configured.
 
@@ -161,8 +163,7 @@ python3 -m qgate.cli check nopi.kev -c examples/rtdemo.toml -b examples/rtdemo-b
 
 `exit 1`: the build fails. `junit.xml` shows the failed checks in any CI system, and `report.html` (one file, no
 JavaScript) zooms in on the worst failing window: ctrl in red (`MUTEX`) while telem runs and the lock holder waits.
-This one is the run shown in the [qgate demo video](https://youtu.be/nMNv8fFPT1M) (`tests/real/video/nopi.txt.gz`),
-with a 2.4 ms window:
+This one is the committed capture `tests/real/video/nopi.txt.gz`, with a 2.4 ms window:
 
 ![qgate report for a no-PI run: ctrl blocked on the mutex while telem runs](img/report-nopi.png)
 
