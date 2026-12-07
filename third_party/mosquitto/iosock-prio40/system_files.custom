@@ -1,0 +1,5 @@
+# qgate (bench/scenarios/mosquitto-iosock40.txt): io-sock tunables file, read with io-sock -o config=FILE.
+# io-sock's threads run at qnx.priority (default 21); here 40, above the MQTT control clients (30 and 25).
+[perms=0444] etc/qgate/io-sock-prio40.conf = {
+qnx.priority="40"
+}

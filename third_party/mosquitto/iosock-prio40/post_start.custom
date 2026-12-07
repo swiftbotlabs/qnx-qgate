@@ -1,0 +1,8 @@
+# qgate (bench/scenarios/mosquitto-iosock40.txt): restart io-sock with qnx.priority=40 (the image's startup started it
+# with the default, 21), then bring the network up again the way the image's startup does.
+slay -s KILL io-sock
+sleep 1
+io-sock -o config=/system/etc/qgate/io-sock-prio40.conf -m phy -m pci -m usb -d vtnet_pci
+waitfor /dev/socket 10
+start_net.sh
+echo "io-sock `sysctl qnx.priority`"

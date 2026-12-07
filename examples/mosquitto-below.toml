@@ -1,0 +1,67 @@
+title = "Eclipse Mosquitto 2.0.23 on QNX 8.0, every client at or below io-sock's priority (unmodified, no planted bug)"
+
+# bench/scenarios/mosquitto.txt: one broker and four clients, all talking MQTT over TCP on 127.0.0.1, so every byte
+# goes through io-sock (QNX 8.0's network stack, a resource manager): each socket call is a MsgSend() to io-sock.
+#   mosquitto      the broker, priority 10 (it drops root to the image's unprivileged user)
+#   mosquitto_sub  "control" subscriber, priority 20, topic ctl/speed, QoS 1      <- the thread we protect
+#   mosquitto_pub  "control" publisher, priority 15, 100 messages on ctl/speed, QoS 1, one every 20 ms
+#   mosquitto_sub  "logger" subscriber, priority 10, topic log/bulk
+#   mosquitto_pub  "bulk" publisher, priority 10, 300 messages on log/bulk, one every 5 ms
+# The clients are single-threaded; two processes run the same program, so `prio` picks which one a label means.
+[[thread]]
+label = "ctl_sub"
+proc = "mosquitto_sub"
+tid = 1
+prio = 20
+
+[[thread]]
+label = "ctl_pub"
+proc = "mosquitto_pub"
+tid = 1
+prio = 15
+
+[[thread]]
+label = "broker"
+proc = "mosquitto"
+tid = 1
+prio = 10
+
+# Whole system, no thread names: every client REPLY-blocked on io-sock while io-sock waits for data (a deferred
+# reply) must not read as a deadlock.
+[[check]]
+name = "no Send/Reply or mutex deadlock"
+kind = "deadlock"
+max_total_us = 0
+
+# The chain check follows each wait of the control threads to io-sock's thread that received the call: an inversion
+# is a lower-priority thread running while that io-sock thread is READY to serve the control client.
+[[check]]
+name = "control subscriber blocking chain inversion"
+kind = "blocking_chain"
+victim = "ctl_sub"
+max_total_us = 0
+min_waits_followed = 50     # under 50 followed waits the run is not judged (exit 2)
+
+[[check]]
+name = "control publisher blocking chain inversion"
+kind = "blocking_chain"
+victim = "ctl_pub"
+max_total_us = 0
+min_waits_followed = 50     # under 50 followed waits the run is not judged (exit 2)
+
+# Wall-clock: enforced on hardware and under QEMU -icount (virtual time), reported only under plain QEMU.
+[[check]]
+name = "control subscriber wake-up latency p99"
+kind = "sched_latency"
+thread = "ctl_sub"
+metric = "p99"
+max_us = 1000
+on = "hardware"
+
+[[check]]
+name = "control publisher wake-up latency p99"
+kind = "sched_latency"
+thread = "ctl_pub"
+metric = "p99"
+max_us = 1000
+on = "hardware"

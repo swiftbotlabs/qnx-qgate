@@ -5,9 +5,11 @@ instrumented kernel's tracelogger, copy every trace back and decode it with the 
   scripts/retrace.py SCENARIOS.txt --bin DIR --out DIR [--image DIR] [--icount SPEC] [--settle S]
 
 SCENARIOS.txt has one scenario per line:   name | [@trace=SECONDS] program args... [+ program2 args...]
-(`program` is a file in --bin; blank lines and lines starting with # are skipped). Each scenario runs as
+(`program` is a file in --bin; blank lines and lines starting with # are skipped; an argument /data/opt/<file> is
+packaged from --bin too, e.g. a config file or a program started through a wrapper). Each scenario runs as
     on -p 40 tracelogger -w -s <trace_s> -f /tmp/<name>.kev & sleep 1; /data/opt/<program> <args> > /tmp/<name>.out; echo "[exit $?]" >> /tmp/<name>.out
-and produces <out>/<name>.kev, <name>.txt (traceprinter) and <name>.out (the program's own output).
+and produces <out>/<name>.kev, <name>.txt (traceprinter) and <name>.out (the program's own output; <name>.bg<i> for
+each background program).
 
 Needs the QNX SDP 8.0 environment (qnxsdp-env.sh: mkqnximage, traceprinter) and qemu-system-x86_64.
 Nothing from the SDP is written into this repository.
@@ -72,10 +74,14 @@ def main() -> int:
     sc = parse_scenarios(a.scenarios)
     progs = sorted({p for _, p, _, _ in sc} | {args[i + 1] for _, _, args, _ in sc
                                                  for i, w in enumerate(args) if w == "+" and i + 1 < len(args)})
+    # an argument naming /data/opt/<file> (a program another program starts, e.g. through qrun, or a config file)
+    # is packaged too, from --bin
+    progs = sorted(set(progs) | {w[len("/data/opt/"):] for _, _, args, _ in sc for w in args
+                                 if w.startswith("/data/opt/") and "/" not in w[len("/data/opt/"):]})
     for p in progs:
         f = os.path.join(a.bin, p)
-        if not os.path.isfile(f) or os.path.islink(f):
-            sys.exit(f"missing program {f}")
+        if not NAME_RE.fullmatch(p) or not os.path.isfile(f) or os.path.islink(f):
+            sys.exit(f"missing program or file {f}")
     for tool in ("mkqnximage", "traceprinter", "qemu-system-x86_64"):
         if not shutil.which(tool):
             sys.exit(f"{tool} not on PATH (source qnxsdp-env.sh)")
@@ -89,7 +95,10 @@ def main() -> int:
     custom = os.path.join(img, "local", "snippets", "data_files.custom")
     with open(custom, "w") as fh:
         for p in progs:
-            fh.write(f"[uid=0 gid=0 perms=0755] opt/{p}={os.path.abspath(os.path.join(a.bin, p))}\n")
+            f = os.path.abspath(os.path.join(a.bin, p))
+            with open(f, "rb") as bf:
+                perms = "0755" if bf.read(4) == b"\x7fELF" else "0644"   # data files (configs) are not executable
+            fh.write(f"[uid=0 gid=0 perms={perms}] opt/{p}={f}\n")
     subprocess.run(["mkqnximage", "--build"], cwd=img, check=True, stdout=subprocess.DEVNULL)
     cmd = [sys.executable, "-u", os.path.join(HERE, "qnx_serial.py"), img, "--quiet", "--timeout", "600",
            "--settle", str(a.settle), "--cmd", f"waitfor /data/opt/{progs[0]} 60", "--cmd", "sleep 8"]
@@ -112,9 +121,11 @@ def main() -> int:
         fg = parts[-1]
         cmd += ["--cmd", f"{on}tracelogger -w -s {trace_s} -f /tmp/{name}.kev >/dev/null 2>&1 & sleep 1; {bg}"
                          f"/data/opt/{fg[0]} {' '.join(fg[1:])} >/tmp/{name}.out 2>&1; echo \"[exit $?]\" >>/tmp/{name}.out; wait"]
-    for name, *_ in sc:
+    for name, _, args, _ in sc:
         cmd += ["--fetch", f"/tmp/{name}.kev", os.path.join(a.out, f"{name}.kev"),
                 "--fetch", f"/tmp/{name}.out", os.path.join(a.out, f"{name}.out")]
+        for i in range(args.count("+")):          # the background programs' own output too
+            cmd += ["--fetch", f"/tmp/{name}.bg{i}", os.path.join(a.out, f"{name}.bg{i}")]
     rc = subprocess.run(cmd).returncode
     if rc:
         print(f"retrace: QEMU session failed (rc {rc})", file=sys.stderr)
