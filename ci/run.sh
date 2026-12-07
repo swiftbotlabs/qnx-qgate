@@ -106,7 +106,7 @@ gate "positive control: intruder below the chain end counted -> tests fail" 1 \
   mutate qgate/analyze.py "if r not in path and endp <= prio.get(r, vprio) < vprio" "if r not in path and prio.get(r, vprio) < vprio" \
   tests.test_mqueue
 gate "positive control: mqueue check that saw no queue wait passes -> tests fail" 1 \
-  mutate qgate/gate.py 'c.value = d["total_us"] if d.get("mq_waits", 0) >= int(spec.get("min_mq_waits", 0)) else None' 'c.value = d["total_us"]' \
+  mutate qgate/gate.py 'enough_mq = d.get("mq_waits", 0) >= int(spec.get("min_mq_waits", 0))' 'enough_mq = True' \
   tests.test_mqueue
 gate "positive control: deadlock check that examined nothing passes -> tests fail" 1 \
   mutate qgate/gate.py 'c.value = d["total_us"] if examined else None' 'c.value = d["total_us"]' tests.test_causal
@@ -120,6 +120,19 @@ gate "positive control: kernel-refused unlocks count as owner-word mismatches ->
   mutate qgate/analyze.py "        if i in refused:" "        if False:" tests.test_clean_workloads
 gate "positive control: a dead thread's teardown counted as a wake-up -> tests fail" 1 \
   mutate qgate/analyze.py "        if dead:" "        if False:" tests.test_clean_workloads
+gate "positive control: a MsgSend not bound to the server thread it woke -> tests fail" 1 \
+  mutate qgate/analyze.py "                served_by[pending_send[0]] = pt" "                pass" tests.test_server_edges
+gate "positive control: a deferred reply keeps the old server thread in the chain -> tests fail" 1 \
+  mutate qgate/analyze.py "                    del served_by[cl]" "                    pass" tests.test_server_edges
+gate "positive control: chain check that followed too few waits passes -> tests fail" 1 \
+  mutate qgate/gate.py 'c.value = d["total_us"] if enough_mq and enough else None' 'c.value = d["total_us"] if enough_mq else None' \
+  tests.test_server_edges
+gate "positive control: two processes of one program, first one taken -> real Mosquitto test fails" 1 \
+  mutate qgate/analyze.py "            pids = [p for p in pids if seen.get(p) and max(seen[p], key=seen[p].get) == self.prio]" "            pids = pids[:1]" \
+  tests.test_mosquitto.AboveIoSock
+gate "positive control: dup2() copies read as own channels -> real Mosquitto capture deadlocks" 1 \
+  mutate qgate/analyze.py '                        if _hexint(e.params.get("flags", "0")) & _NTO_COF_DUP2:' '                        if False:' \
+  tests.test_mosquitto.BelowIoSock
 
 # 5. the re-trace table in the README is the one bench/verdicts.py wrote
 table_matches() {

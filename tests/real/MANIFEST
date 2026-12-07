@@ -27,3 +27,10 @@ tests/real/thirdparty/ptsematest-tcg-01.txt.gz      examples/ptsematest-naive.to
 tests/real/thirdparty/sigwaittest-icount-01.txt.gz  examples/sigwaittest.toml     qemu-icount 0
 tests/real/thirdparty/signaltest-tcg-01.txt.gz      examples/signaltest.toml      qemu        0
 tests/real/thirdparty/rt-migrate-test-icount-01.txt.gz examples/rt-migrate-test.toml qemu-icount 0
+# a real open-source project, unmodified: Eclipse Mosquitto 2.0.23 broker + MQTT clients over io-sock
+# (third_party/mosquitto, bench/scenarios/mosquitto*.txt; 30 runs in bench/RESULTS.md). above-tcg-03: control clients
+# at 30/25 above io-sock's own priority 21: the chain check FAILS (io-sock keeps 21 while it holds their calls).
+# iosock40: same programs, io-sock started at 40: passes. below: clients at 20/15: passes
+tests/real/thirdparty/mosquitto-above-tcg-03.txt.gz     examples/mosquitto.toml       qemu        1
+tests/real/thirdparty/mosquitto-iosock40-tcg-02.txt.gz  examples/mosquitto.toml       qemu        0
+tests/real/thirdparty/mosquitto-below-tcg-02.txt.gz     examples/mosquitto-below.toml qemu        0

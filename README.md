@@ -82,6 +82,26 @@ served by QNX's own `pipe` resource manager), both built from the release unchan
   used that queue (see "Message queues" below). On the committed pmqtest capture it followed 1,836 of the four pmqtest threads'
   1,840 queue waits (the other 4 are each thread's first wait, before its peer had used the queue) and found no inversion.
 
+**On a real open-source QNX project, unmodified: Eclipse Mosquitto.** The [Mosquitto](third_party/mosquitto/README.md)
+2.0.23 MQTT broker and clients (its own build files carry QNX support), built from the mosquitto.org release with its
+own Makefiles, build flags only. Each run: a broker and four clients on 127.0.0.1, every socket call a `MsgSend()` to
+io-sock; a control subscriber and publisher at priority 30 and 25, a logger and a bulk publisher at 10. 30 runs (three
+layouts, 5 under plain QEMU and 5 under `-icount` each), every program exited 0 in all of them
+([`bench/RESULTS.md`](bench/RESULTS.md#eclipse-mosquitto-on-qnx-80)):
+- **Control clients above io-sock's priority (30/25 vs io-sock's 21): qgate fails all 10.** The chain check followed
+  998 to 1,032 of the subscriber's waits per run, 805 to 839 of them into io-sock, and found io-sock's threads holding
+  its calls READY at 21 behind io-sock's work for priority-10 clients and, in 8 of 10 runs, behind the priority-25
+  publisher: `ctl_sub(30) -REPLY-> io-sock/t34(21) READY while ...` (one call waited 3.2 ms; the decoded events are in
+  the results). A finding about this deployment, not a bug claim: io-sock serves every client at its own priority.
+- **Both fixes pass all 10 runs each**: the control clients at 20/15 (at or below io-sock), or the same 30/25 clients
+  with io-sock started at 40 through its own tunable (`qnx.priority="40"`). No deadlock in any of the 30 runs after
+  9,895 to 15,944 paired messages each.
+- **It found three qgate bugs, now fixed with tests and CI positive controls.** The previous release gated the wrong
+  process in all 10 "above" runs (two processes run `mosquitto_sub`; it took the first, the priority-10 logger) and
+  passed 9 of them; it reported a 380 µs "deadlock" of a process waiting on itself (a `dup2()` connection, logged with
+  `_NTO_COF_DUP2`, read as the process's own channel); and its chain edges did not follow a call into a server that
+  defers replies, as io-sock does. Committed captures: `tests/real/thirdparty/mosquitto-*`.
+
 In the rtdemo set, 5 of the 10 broken builds route the mutex through a server: the mutex-only check sees 0 µs in all
 5, and the chain check catches them (1,593 to 5,180 µs).
 
@@ -195,10 +215,10 @@ priority-30 thread ran, that inversion happened, however fast the emulated CPU w
 
 ## Evidence: real QNX 8.0 captures, committed
 
-`tests/real/` holds 40 unmodified `traceprinter` captures on QNX 8.0 (QEMU x86_64, one CPU, `tracelogger -w`), gzip'd:
+`tests/real/` holds 43 unmodified `traceprinter` captures on QNX 8.0 (QEMU x86_64, one CPU, `tracelogger -w`), gzip'd:
 20 of [`demo/rtdemo.c`](demo/rtdemo.c) (below), and in `faults/` and `thirdparty/` one broken and one fixed run for each
-newer check (AB-BA mutex lock order and a message queue included) and for rt-tests, two runs of the unmodified pmqtest + hackbench workload and one each of four more unmodified rt-tests programs ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
-`python3 -m unittest discover -s tests` runs 71 tests by default, 21 of them on real captures; a missing capture fails the
+newer check (AB-BA mutex lock order and a message queue included) and for rt-tests, two runs of the unmodified pmqtest + hackbench workload, one each of four more unmodified rt-tests programs, and three runs of Eclipse Mosquitto ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
+`python3 -m unittest discover -s tests` runs 89 tests by default, 29 of them on real captures; a missing capture fails the
 run. The rtdemo captures:
 
 | capture (`tests/real/`) | rtdemo | gate | what failed |
@@ -255,8 +275,8 @@ So qgate has a third platform, `--platform qemu-icount`: wall-clock checks are e
 a baseline captured the same way (`examples/rtdemo-icount-baseline.json`). They catch regressions in the code's own
 timing; they are not real-hardware latencies.
 
-> All numbers in this repository describe runs of our demo apps and of rt-tests under QEMU emulation. They are not
-> performance measurements of QNX.
+> All numbers in this repository describe runs of our demo apps, of rt-tests and of Mosquitto under QEMU emulation.
+> They are not performance measurements of QNX or of those projects.
 
 ## Use
 
@@ -379,12 +399,12 @@ Re-running the captures themselves (not only gating the committed ones) needs yo
 ## Layout
 
 `qgate/` analyser (trace parser, metrics, chains, deadlocks, interrupts, pulses, gate, JUnit + HTML report) · `demo/`
-rtdemo and qfaults · `third_party/rt-tests/` QNX glue and build script for rt-tests · `bench/` re-trace scenarios,
+rtdemo and qfaults · `third_party/rt-tests/` QNX glue and build script for rt-tests · `third_party/mosquitto/` the same for Eclipse Mosquitto · `bench/` re-trace scenarios,
 runner and results · `ci/` the local CI and its last log · `scripts/` capture, re-trace, spread and publish checks ·
 `examples/` configs and baselines · `tests/` unit tests (synthetic traces in the `traceprinter` layout) and real-trace
 tests (`tests/real/`) · `docs/` the codelab (`codelab.md`; `codelab.html` is built
 by `python3 docs/build.py`) · [`CHANGELOG.md`](CHANGELOG.md).
 
-No QNX software, binaries or images are included in this repository, and no rt-tests source; the traces in
-`tests/real/` are text output of runs of our demo apps and of rt-tests built from source. Licence: Apache-2.0
+No QNX software, binaries or images are included in this repository, and no rt-tests or Mosquitto source; the traces
+in `tests/real/` are text output of runs of our demo apps and of rt-tests and Mosquitto built from source. Licence: Apache-2.0
 (`third_party/rt-tests/pi_stress-no-pi.patch`: GPL-2.0-or-later, like the file it changes).

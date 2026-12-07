@@ -46,3 +46,82 @@ holder, passes them. `examples/ptsematest-naive.toml` keeps that case in CI as a
 Not run: svsematest (QNX 8.0 declares SysV semaphores but no SDP library implements `semget`/`semop`/`semctl`), and the
 Linux-only sched_deadline tests and hwlatdetect. Four -icount QEMU boots came up with a read-only data partition (no
 `/tmp`, so no trace at all); those sessions were rerun and are not runs in the table.
+
+## Eclipse Mosquitto on QNX 8.0
+
+A real open-source project QNX users run, unmodified: the [Eclipse Mosquitto](https://mosquitto.org/) 2.0.23 MQTT
+broker and its `mosquitto_pub` / `mosquitto_sub` clients, built from the mosquitto.org release tarball with Mosquitto's
+own Makefiles and the SDP's `qcc` (glue and flags: [`third_party/mosquitto/`](../third_party/mosquitto/README.md)).
+Each run: one broker (priority 10) and four clients on 127.0.0.1, so every socket call is a `MsgSend()` to io-sock,
+QNX 8.0's network stack: a priority-10 logger subscribed to `log/bulk`, a priority-10 publisher sending it 300 messages,
+and a control pair on `ctl/speed` (QoS 1, 100 messages, one every 20 ms) at the priorities in the table. 13-s trace
+window, broker stopped after 12 s ([`scenarios/mosquitto.txt`](scenarios/mosquitto.txt),
+[`scenarios/mosquitto-iosock40.txt`](scenarios/mosquitto-iosock40.txt)). Every program exited 0 in all 30 runs (all
+messages delivered). Gate configs: [`examples/mosquitto.toml`](../examples/mosquitto.toml),
+[`examples/mosquitto-below.toml`](../examples/mosquitto-below.toml). Per-run detail: `bench/mosquitto-results.json`
+(`python3 bench/mosquitto_count.py`).
+
+| layout | control sub / pub priority | io-sock priority | QEMU | runs | gate exit 0 / 1 / 2 | sub calls to io-sock where a thread below 30, outside io-sock, ran before io-sock took the call (raw-event cross-check) |
+|---|---|---|---|---|---|---|
+| above | 30 / 25 | 21 (default) | TCG | 5 | 0 / **5** / 0 | 8, 10, 11, 2, 32 of 836-838 |
+| above | 30 / 25 | 21 (default) | -icount | 5 | 0 / **5** / 0 | 4, 18, 1, 2, 0 of 829-838 |
+| below | 20 / 15 | 21 (default) | TCG | 5 | **5** / 0 / 0 | 0 of 837-838 |
+| below | 20 / 15 | 21 (default) | -icount | 5 | **5** / 0 / 0 | 0 of 837-838 |
+| iosock40 | 30 / 25 | 40 (`qnx.priority="40"`) | TCG | 5 | **5** / 0 / 0 | 0 of 837-838 |
+| iosock40 | 30 / 25 | 40 (`qnx.priority="40"`) | -icount | 5 | **5** / 0 / 0 | 0 of 837-838 |
+
+**What qgate reports.** In every "above" run both control clients fail the blocking-chain check, and only there:
+- The chain check followed 998 to 1,032 of the control subscriber's 1,024 to 1,033 waits per run, 805 to 839 of them
+  into io-sock (the rest: disk and process-manager calls while the programs load). Windows per run: 917 to 1,065;
+  total 36.8 to 40.0 ms under TCG, 3.4 to 4.1 ms of virtual time under `-icount`.
+- What it shows: io-sock's threads run at their own priority, 21, also while they hold a priority-30 client's call
+  (in each "above" run, at least 99.99% of io-sock's thread events carry priority 21). So when the subscriber calls
+  io-sock, the io-sock thread that takes the call waits READY at 21 behind io-sock's other work for the priority-10
+  clients (86 to 100% of the window time) and, in 8 of 10 runs, behind the priority-25 publisher, a thread with no
+  part in the subscriber's work: a three-priority inversion through a server.
+- One such call in `tests/real/thirdparty/mosquitto-above-tcg-03.txt.gz`, decoded (times from the subscriber's send):
+
+  ```
+     0.0 us  COMM   SND_MESSAGE    io-sock              rcvid 0x00000007    <- ctl subscriber (30) calls io-sock
+    57.7 us  THREAD THREADY        io-sock              tid 34 prio 21      <- the thread that will take it: READY at 21
+   129.7 us  THREAD THREPLY        mosquitto_sub(ctl)   tid 1 prio 30
+   169.2 us  THREAD THRUNNING      mosquitto_pub(ctl)   tid 1 prio 25       <- the priority-25 publisher runs
+   537.2 us  COMM   SND_MESSAGE    io-sock              rcvid 0x0000000b    <- and its own call is served first
+   617.0 us  THREAD THRUNNING      io-sock              tid 23 prio 21
+  1186.1 us  THREAD THRUNNING      mosquitto_pub(ctl)   tid 1 prio 25
+  1550.2 us  THREAD THRUNNING      io-sock              tid 24 prio 21
+  2971.6 us  THREAD THRUNNING      io-sock              tid 34 prio 21
+  3204.5 us  COMM   REC_MESSAGE    io-sock              rcvid 0x00000007    <- io-sock takes the subscriber's call
+  ```
+- It is a finding about this deployment, not a bug claim against Mosquitto or io-sock: clients that run above io-sock's
+  priority get their socket calls served at io-sock's priority. Both ways out pass the gate in all 10 runs each: keep
+  the clients at or below io-sock ("below"), or start io-sock above them with its own tunable (`io-sock -o
+  config=FILE`, `qnx.priority="40"`; "iosock40", mkqnximage snippets in `third_party/mosquitto/iosock-prio40/`).
+  The cross-check column comes from the raw events, not from qgate's chain code, and agrees: such calls occur only
+  in "above". Wall-clock numbers here describe these programs under emulation, not QNX or Mosquitto performance.
+- **No deadlock, after real work.** The whole-system Send/Reply and mutex deadlock check passed in all 30 runs, after
+  pairing 9,895 to 15,944 messages per run.
+
+**What the runs found in qgate (all fixed on this branch, each with a test and a CI positive control).** Gated with
+the previous qgate (`main`, 085f965), the same 30 runs give the wrong answer twice over:
+- **It judged the wrong process.** Two processes run `mosquitto_sub` (and two `mosquitto_pub`); a selector took the
+  first one in the trace. In all 10 "above" runs that was the priority-10 logger, not the priority-30 control client,
+  so 9 of the 10 passed. Now `prio` picks the process whose thread runs at that priority, and a name that still
+  matches several processes is an error (exit 2), never a guess.
+- **A deadlock that was not.** In one "below" run the deadlock check reported `qrun -SEND-> qrun` for 380 us: qrun
+  writing its exit line to stderr, a `dup2()` copy (the shell's `2>&1`) of its log file's connection. `ConnectAttach`
+  logs a dup2 with `_NTO_COF_DUP2` and the source connection in `chid`; qgate read it as an attach to a channel of
+  the process itself. Dup2 copies now take the source connection's server. This capture is
+  `tests/real/thirdparty/mosquitto-below-tcg-02.txt.gz`.
+- **Chain edges through a server like io-sock.** The chain check took a client's server thread from the server's
+  receive only, so a call still waiting to be received had no edge (or the edge of the client's previous call), and a
+  server thread that went back to `MsgReceive()` without replying (a deferred reply, which io-sock does for every
+  blocking `recv`/`poll`) stayed in the chain. Now a `MsgSend()` is bound to the server thread the kernel wakes (or
+  runs) for it, and the edge is dropped when that thread returns to `MsgReceive()`. The 240 chain results on the 40
+  captures committed before this section are unchanged. The check now reports how many of the victim's waits it
+  followed and where (`min_waits_followed` makes too few an error).
+
+Not covered: data a subscriber waits for has no kernel edge back to the broker (the subscriber waits on io-sock; the
+broker's write reaches io-sock later), so the chain stops at io-sock. Each Mosquitto program ran as one thread, so
+none of the 7 to 74 mutex waits per run with a known owner is inside Mosquitto: its locks were never contended here. One -icount
+boot came up with a read-only data partition (no `/tmp`); that session was rerun and is not in the table.

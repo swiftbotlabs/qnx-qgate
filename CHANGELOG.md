@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+- qgate on a real open-source QNX project, unmodified: Eclipse Mosquitto 2.0.23 (broker + MQTT clients) built from
+  the mosquitto.org release with its own Makefiles (`third_party/mosquitto/`: build.sh with sha256, `qrun` launcher,
+  broker config, io-sock priority-40 image snippets). 30 re-traced runs in three layouts (`bench/RESULTS.md`): control
+  clients above io-sock's priority fail the chain check in 10/10 (io-sock serves their calls at its own 21); clients
+  at or below io-sock, or io-sock started at 40, pass 10/10 each; no deadlock in 30. Three captures in
+  `tests/real/thirdparty/`, `tests/test_mosquitto.py`, `bench/mosquitto_count.py` (with a raw-event cross-check).
+- Same-name processes: a thread selector with `prio` picks the process whose thread runs at that priority; a name
+  that still matches several processes is an error. Before, the first process was taken (and `sched_latency` mixed
+  all of them): on Mosquitto that judged the priority-10 logger instead of the priority-30 control client.
+- `blocking_chain`: a `MsgSend()` is bound to the server thread the kernel wakes (or runs) for it, and the edge is
+  dropped when that thread goes back to `MsgReceive()` without replying (a deferred reply). The check reports the
+  victim's waits and how many it followed, and where; `min_waits_followed` makes too few an error. The 240 chain
+  results on the captures committed before are unchanged.
+- Deadlock check: `ConnectAttach()` with `_NTO_COF_DUP2` (a `dup2()`, e.g. a shell's `2>&1`) copies the source
+  connection's server instead of naming a channel of the process itself (a 380 us false deadlock on one Mosquitto
+  run). The deadlock results on the captures committed before are unchanged.
+- `scripts/retrace.py`: an argument `/data/opt/<file>` is packaged from `--bin` (configs, programs started through a
+  wrapper); background programs' output is fetched too.
+
 ## 1.0.0 (2026-12-07)
 - `blocking_chain` follows POSIX message queues (QNX 8.0 kernel queues): a thread in `MQ_RECEIVE` (or `MQ_SEND` on a
   full queue) waits for the threads of its process that have already sent on (received from) the same descriptor, which

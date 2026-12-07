@@ -1,0 +1,2888 @@
+{
+ "runs": [
+  {
+   "run": "above-01",
+   "layout": "above",
+   "platform": "qemu",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 1,
+   "expected": 1,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 40,
+     "messages": 10362,
+     "mutex_waits": 35
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "fail",
+     "value": 39430.44,
+     "windows": 955,
+     "total_us": 39430.44,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 998,
+     "followed_to": {
+      "io-sock": 805,
+      "devb-eide": 113,
+      "procnto-smp-instr": 79,
+      "devc-ser8250": 1
+     },
+     "longest_us": 779.479,
+     "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t24(21) READY while io-sock/t13(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 20785.9,
+      "io-sock/t24(21)": 7759.5,
+      "io-sock/t23(21)": 7564.2,
+      "io-sock/t14(21)": 1781.8,
+      "ctl_pub(25)": 469.4
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 946,
+       "us": 38428.6
+      },
+      "ctl_pub": {
+       "windows": 2,
+       "us": 469.4
+      },
+      "procnto-smp-instr": {
+       "windows": 3,
+       "us": 351.0
+      },
+      "devb-eide": {
+       "windows": 4,
+       "us": 181.5
+      }
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "fail",
+     "value": 61074.532,
+     "windows": 1027,
+     "total_us": 61074.532,
+     "reply_edges": 0,
+     "victim_waits": 1118,
+     "victim_waits_followed": 1092,
+     "followed_to": {
+      "io-sock": 1009,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     },
+     "longest_us": 1593.822,
+     "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t24(21) READY while io-sock/t13(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 29465.8,
+      "io-sock/t23(21)": 14811.8,
+      "io-sock/t24(21)": 11132.3,
+      "io-sock/t14(21)": 4599.9,
+      "io-sock/t18(21)": 729.9
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 1022,
+       "us": 60815.5
+      },
+      "devb-eide": {
+       "windows": 2,
+       "us": 139.5
+      },
+      "procnto-smp-instr": {
+       "windows": 3,
+       "us": 119.6
+      }
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 826.2951589248437,
+     "n": 6,
+     "p99": 826.295,
+     "max": 826.295
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 4491.18977121736,
+     "n": 7,
+     "p99": 4491.19,
+     "max": 4491.19
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 8,
+    "longest_such_us": 769.4,
+    "iosock_thread_priorities": {
+     "21": 28048
+    }
+   }
+  },
+  {
+   "run": "above-02",
+   "layout": "above",
+   "platform": "qemu",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 1,
+   "expected": 1,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 36,
+     "messages": 10260,
+     "mutex_waits": 24
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "fail",
+     "value": 36840.524,
+     "windows": 1012,
+     "total_us": 36840.524,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1010,
+     "followed_to": {
+      "io-sock": 816,
+      "devb-eide": 114,
+      "procnto-smp-instr": 79,
+      "devc-ser8250": 1
+     },
+     "longest_us": 687.009,
+     "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t23(21) READY while procnto-smp-instr/t10(25) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 17285.0,
+      "io-sock/t24(21)": 6533.7,
+      "io-sock/t23(21)": 6490.5,
+      "procnto-smp-instr/t10(25)": 1880.4,
+      "io-sock/t34(21)": 1794.3
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 955,
+       "us": 33013.2
+      },
+      "procnto-smp-instr": {
+       "windows": 20,
+       "us": 1955.9
+      },
+      "devb-eide": {
+       "windows": 21,
+       "us": 1442.3
+      },
+      "725022": {
+       "windows": 15,
+       "us": 404.5
+      },
+      "ctl_pub": {
+       "windows": 1,
+       "us": 24.7
+      }
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "fail",
+     "value": 56276.586,
+     "windows": 1086,
+     "total_us": 56276.586,
+     "reply_edges": 0,
+     "victim_waits": 1117,
+     "victim_waits_followed": 1088,
+     "followed_to": {
+      "io-sock": 1004,
+      "procnto-smp-instr": 70,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     },
+     "longest_us": 2045.962,
+     "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t24(21) READY while io-sock/t13(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 27148.7,
+      "io-sock/t24(21)": 8254.2,
+      "io-sock/t23(21)": 7735.0,
+      "io-sock/t14(21)": 4158.4,
+      "io-sock/t34(21)": 2830.3
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 1008,
+       "us": 51780.6
+      },
+      "devb-eide": {
+       "windows": 42,
+       "us": 1887.3
+      },
+      "procnto-smp-instr": {
+       "windows": 22,
+       "us": 1317.7
+      },
+      "io-usb-otg": {
+       "windows": 14,
+       "us": 1290.9
+      }
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 907.8507932239687,
+     "n": 7,
+     "p99": 907.851,
+     "max": 907.851
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 1082.8702841101426,
+     "n": 6,
+     "p99": 1082.87,
+     "max": 1082.87
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 10,
+    "longest_such_us": 3613.7,
+    "iosock_thread_priorities": {
+     "21": 27769,
+     "25": 1
+    }
+   }
+  },
+  {
+   "run": "above-03",
+   "layout": "above",
+   "platform": "qemu",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 1,
+   "expected": 1,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 37,
+     "messages": 10453,
+     "mutex_waits": 19
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "fail",
+     "value": 40009.454,
+     "windows": 1037,
+     "total_us": 40009.454,
+     "reply_edges": 0,
+     "victim_waits": 1031,
+     "victim_waits_followed": 1030,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     },
+     "longest_us": 1402.324,
+     "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t24(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 18853.1,
+      "io-sock/t23(21)": 6523.2,
+      "io-sock/t34(21)": 6105.9,
+      "io-sock/t24(21)": 5267.3,
+      "io-sock/t14(21)": 1537.2
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 1017,
+       "us": 38692.0
+      },
+      "ctl_pub": {
+       "windows": 9,
+       "us": 931.9
+      },
+      "devb-eide": {
+       "windows": 9,
+       "us": 318.2
+      },
+      "procnto-smp-instr": {
+       "windows": 2,
+       "us": 67.3
+      }
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "fail",
+     "value": 51352.395,
+     "windows": 1118,
+     "total_us": 51352.395,
+     "reply_edges": 0,
+     "victim_waits": 1116,
+     "victim_waits_followed": 1111,
+     "followed_to": {
+      "io-sock": 1028,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     },
+     "longest_us": 504.477,
+     "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t34(21) READY while io-sock/t13(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 24519.8,
+      "io-sock/t34(21)": 6977.9,
+      "io-sock/t23(21)": 6761.9,
+      "io-sock/t14(21)": 4791.2,
+      "io-sock/t24(21)": 3419.0
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 1055,
+       "us": 47344.3
+      },
+      "devb-eide": {
+       "windows": 34,
+       "us": 2187.4
+      },
+      "procnto-smp-instr": {
+       "windows": 17,
+       "us": 959.6
+      },
+      "io-usb-otg": {
+       "windows": 12,
+       "us": 861.0
+      }
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 520.8290864741195,
+     "n": 6,
+     "p99": 520.829,
+     "max": 520.829
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 493.8520572625899,
+     "n": 6,
+     "p99": 493.852,
+     "max": 493.852
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 836,
+    "lower_prio_ran_before_receive": 11,
+    "longest_such_us": 3204.5,
+    "iosock_thread_priorities": {
+     "21": 27695,
+     "25": 1
+    }
+   }
+  },
+  {
+   "run": "above-04",
+   "layout": "above",
+   "platform": "qemu",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 1,
+   "expected": 1,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 36,
+     "messages": 10343,
+     "mutex_waits": 17
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "fail",
+     "value": 37325.948,
+     "windows": 999,
+     "total_us": 37325.948,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1031,
+     "followed_to": {
+      "io-sock": 839,
+      "devb-eide": 113,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     },
+     "longest_us": 694.936,
+     "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t23(21) READY while io-sock/t13(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 19362.7,
+      "io-sock/t34(21)": 5896.2,
+      "io-sock/t23(21)": 5498.8,
+      "io-sock/t24(21)": 4493.5,
+      "io-sock/t14(21)": 1719.4
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 996,
+       "us": 37174.5
+      },
+      "ctl_pub": {
+       "windows": 3,
+       "us": 151.5
+      }
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "fail",
+     "value": 48200.118,
+     "windows": 1060,
+     "total_us": 48200.118,
+     "reply_edges": 0,
+     "victim_waits": 1116,
+     "victim_waits_followed": 1112,
+     "followed_to": {
+      "io-sock": 1030,
+      "procnto-smp-instr": 68,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     },
+     "longest_us": 799.567,
+     "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t34(21) READY while io-sock/t13(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 25163.6,
+      "io-sock/t34(21)": 8167.0,
+      "io-sock/t23(21)": 7056.5,
+      "io-sock/t24(21)": 4557.7,
+      "io-sock/t14(21)": 2013.7
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 1047,
+       "us": 47564.3
+      },
+      "io-usb-otg": {
+       "windows": 7,
+       "us": 436.3
+      },
+      "procnto-smp-instr": {
+       "windows": 3,
+       "us": 112.2
+      },
+      "devb-eide": {
+       "windows": 3,
+       "us": 87.4
+      }
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 239.22727078408775,
+     "n": 7,
+     "p99": 239.227,
+     "max": 239.227
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 613.0079905934626,
+     "n": 7,
+     "p99": 613.008,
+     "max": 613.008
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 2,
+    "longest_such_us": 270.8,
+    "iosock_thread_priorities": {
+     "21": 27804
+    }
+   }
+  },
+  {
+   "run": "above-05",
+   "layout": "above",
+   "platform": "qemu",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 1,
+   "expected": 1,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 37,
+     "messages": 10307,
+     "mutex_waits": 24
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "fail",
+     "value": 37182.769,
+     "windows": 1065,
+     "total_us": 37182.769,
+     "reply_edges": 0,
+     "victim_waits": 1032,
+     "victim_waits_followed": 1028,
+     "followed_to": {
+      "io-sock": 836,
+      "devb-eide": 113,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     },
+     "longest_us": 325.181,
+     "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t18(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 17251.6,
+      "io-sock/t24(21)": 6237.9,
+      "io-sock/t23(21)": 4764.9,
+      "io-sock/t34(21)": 3635.9,
+      "io-sock/t14(21)": 1797.8
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 1003,
+       "us": 34180.7
+      },
+      "devb-eide": {
+       "windows": 34,
+       "us": 1372.3
+      },
+      "procnto-smp-instr": {
+       "windows": 17,
+       "us": 790.0
+      },
+      "io-usb-otg": {
+       "windows": 7,
+       "us": 536.2
+      },
+      "ctl_pub": {
+       "windows": 4,
+       "us": 303.6
+      }
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "fail",
+     "value": 53714.229,
+     "windows": 1121,
+     "total_us": 53714.229,
+     "reply_edges": 0,
+     "victim_waits": 1120,
+     "victim_waits_followed": 1118,
+     "followed_to": {
+      "io-sock": 1034,
+      "procnto-smp-instr": 70,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     },
+     "longest_us": 541.871,
+     "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t23(21) READY while io-sock/t14(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 25554.1,
+      "io-sock/t24(21)": 7960.0,
+      "io-sock/t23(21)": 6818.5,
+      "io-sock/t34(21)": 5607.4,
+      "io-sock/t14(21)": 2681.3
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 1052,
+       "us": 49382.2
+      },
+      "devb-eide": {
+       "windows": 41,
+       "us": 2027.5
+      },
+      "procnto-smp-instr": {
+       "windows": 18,
+       "us": 1214.9
+      },
+      "io-usb-otg": {
+       "windows": 10,
+       "us": 1089.7
+      }
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 451.93272419985624,
+     "n": 6,
+     "p99": 451.933,
+     "max": 451.933
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 706.6830176635762,
+     "n": 7,
+     "p99": 706.683,
+     "max": 706.683
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 837,
+    "lower_prio_ran_before_receive": 32,
+    "longest_such_us": 612.2,
+    "iosock_thread_priorities": {
+     "21": 28003
+    }
+   }
+  },
+  {
+   "run": "below-01",
+   "layout": "below",
+   "platform": "qemu",
+   "config": "examples/mosquitto-below.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 420,
+     "reply_edges": 88,
+     "messages": 15078,
+     "mutex_waits": 74
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 1,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1031,
+     "followed_to": {
+      "io-sock": 838,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 1,
+     "victim_waits": 1135,
+     "victim_waits_followed": 1132,
+     "followed_to": {
+      "io-sock": 1050,
+      "procnto-smp-instr": 68,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 20607.47975391758,
+     "n": 7,
+     "p99": 20607.48,
+     "max": 20607.48
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 1577.113679017726,
+     "n": 7,
+     "p99": 1577.114,
+     "max": 1577.114
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 25016,
+     "254": 1
+    }
+   }
+  },
+  {
+   "run": "below-02",
+   "layout": "below",
+   "platform": "qemu",
+   "config": "examples/mosquitto-below.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 38,
+     "messages": 9895,
+     "mutex_waits": 20
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 1,
+     "victim_waits": 1032,
+     "victim_waits_followed": 1029,
+     "followed_to": {
+      "io-sock": 835,
+      "devb-eide": 114,
+      "procnto-smp-instr": 79,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 1,
+     "victim_waits": 1239,
+     "victim_waits_followed": 1231,
+     "followed_to": {
+      "io-sock": 1150,
+      "procnto-smp-instr": 67,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 843.3412979284213,
+     "n": 7,
+     "p99": 843.341,
+     "max": 843.341
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 2182.3519322551347,
+     "n": 6,
+     "p99": 2182.352,
+     "max": 2182.352
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 837,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 24935
+    }
+   }
+  },
+  {
+   "run": "below-03",
+   "layout": "below",
+   "platform": "qemu",
+   "config": "examples/mosquitto-below.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 35,
+     "messages": 10340,
+     "mutex_waits": 10
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1029,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 112,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 2
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1120,
+     "victim_waits_followed": 1115,
+     "followed_to": {
+      "io-sock": 1032,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 390.25204768424203,
+     "n": 7,
+     "p99": 390.252,
+     "max": 390.252
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 354.5597994583526,
+     "n": 6,
+     "p99": 354.56,
+     "max": 354.56
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 21869,
+     "254": 1
+    }
+   }
+  },
+  {
+   "run": "below-04",
+   "layout": "below",
+   "platform": "qemu",
+   "config": "examples/mosquitto-below.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 37,
+     "messages": 10300,
+     "mutex_waits": 13
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1032,
+     "victim_waits_followed": 1030,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 113,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 2
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1117,
+     "victim_waits_followed": 1114,
+     "followed_to": {
+      "io-sock": 1030,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 2
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 273.58810993945167,
+     "n": 6,
+     "p99": 273.588,
+     "max": 273.588
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 142.81182399985758,
+     "n": 6,
+     "p99": 142.812,
+     "max": 142.812
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 837,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 21831,
+     "254": 1
+    }
+   }
+  },
+  {
+   "run": "below-05",
+   "layout": "below",
+   "platform": "qemu",
+   "config": "examples/mosquitto-below.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 35,
+     "messages": 10240,
+     "mutex_waits": 23
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1030,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1126,
+     "victim_waits_followed": 1121,
+     "followed_to": {
+      "io-sock": 1039,
+      "procnto-smp-instr": 68,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 799.8866605521857,
+     "n": 7,
+     "p99": 799.887,
+     "max": 799.887
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 1949.520100625027,
+     "n": 8,
+     "p99": 1949.52,
+     "max": 1949.52
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 22232
+    }
+   }
+  },
+  {
+   "run": "iosock40-01",
+   "layout": "iosock40",
+   "platform": "qemu",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 480,
+     "reply_edges": 96,
+     "messages": 15944,
+     "mutex_waits": 49
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1032,
+     "victim_waits_followed": 1029,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 113,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1283,
+     "victim_waits_followed": 1275,
+     "followed_to": {
+      "io-sock": 1192,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 4041.648371053247,
+     "n": 11,
+     "p99": 4041.648,
+     "max": 4041.648
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 550.2971705692665,
+     "n": 6,
+     "p99": 550.297,
+     "max": 550.297
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 837,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "40": 27799,
+     "254": 2
+    }
+   }
+  },
+  {
+   "run": "iosock40-02",
+   "layout": "iosock40",
+   "platform": "qemu",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 36,
+     "messages": 10041,
+     "mutex_waits": 18
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1026,
+     "followed_to": {
+      "io-sock": 833,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1180,
+     "victim_waits_followed": 1172,
+     "followed_to": {
+      "io-sock": 1089,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 1071.8673246374683,
+     "n": 7,
+     "p99": 1071.867,
+     "max": 1071.867
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 512.5485618480493,
+     "n": 6,
+     "p99": 512.549,
+     "max": 512.549
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "40": 22764,
+     "254": 1
+    }
+   }
+  },
+  {
+   "run": "iosock40-03",
+   "layout": "iosock40",
+   "platform": "qemu",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 36,
+     "messages": 10124,
+     "mutex_waits": 14
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1032,
+     "victim_waits_followed": 1029,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 113,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1220,
+     "victim_waits_followed": 1212,
+     "followed_to": {
+      "io-sock": 1129,
+      "procnto-smp-instr": 68,
+      "devb-eide": 13,
+      "devc-ser8250": 2
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 918.796586566342,
+     "n": 7,
+     "p99": 918.797,
+     "max": 918.797
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 35992.61496172463,
+     "n": 7,
+     "p99": 35992.615,
+     "max": 35992.615
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 837,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "40": 24187,
+     "254": 2
+    }
+   }
+  },
+  {
+   "run": "iosock40-04",
+   "layout": "iosock40",
+   "platform": "qemu",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 35,
+     "messages": 10176,
+     "mutex_waits": 17
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1030,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1135,
+     "victim_waits_followed": 1130,
+     "followed_to": {
+      "io-sock": 1047,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 665.0366180062616,
+     "n": 7,
+     "p99": 665.037,
+     "max": 665.037
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 2350.4739834002544,
+     "n": 6,
+     "p99": 2350.474,
+     "max": 2350.474
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "40": 22222
+    }
+   }
+  },
+  {
+   "run": "iosock40-05",
+   "layout": "iosock40",
+   "platform": "qemu",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 34,
+     "messages": 10214,
+     "mutex_waits": 17
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1029,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 113,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1121,
+     "victim_waits_followed": 1117,
+     "followed_to": {
+      "io-sock": 1034,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "info",
+     "value": 543.1862561971114,
+     "n": 7,
+     "p99": 543.186,
+     "max": 543.186
+    },
+    "control publisher wake-up latency p99": {
+     "status": "info",
+     "value": 658.2599475396308,
+     "n": 6,
+     "p99": 658.26,
+     "max": 658.26
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "40": 21294
+    }
+   }
+  },
+  {
+   "run": "above-01",
+   "layout": "above",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 1,
+   "expected": 1,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 40,
+     "messages": 10518,
+     "mutex_waits": 20
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "fail",
+     "value": 3627.736,
+     "windows": 959,
+     "total_us": 3627.736,
+     "reply_edges": 0,
+     "victim_waits": 1032,
+     "victim_waits_followed": 1030,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     },
+     "longest_us": 89.837,
+     "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t24(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 2134.6,
+      "io-sock/t34(21)": 700.5,
+      "io-sock/t23(21)": 524.1,
+      "io-sock/t24(21)": 237.4,
+      "procnto-smp-instr/t9(21)": 28.2
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 954,
+       "us": 3596.5
+      },
+      "procnto-smp-instr": {
+       "windows": 3,
+       "us": 28.2
+      },
+      "devb-eide": {
+       "windows": 2,
+       "us": 3.0
+      }
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "fail",
+     "value": 4119.625,
+     "windows": 965,
+     "total_us": 4119.625,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1112,
+     "followed_to": {
+      "io-sock": 1029,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     },
+     "longest_us": 105.562,
+     "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t24(21) READY while io-sock/t18(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 2330.8,
+      "io-sock/t23(21)": 715.8,
+      "io-sock/t34(21)": 588.3,
+      "io-sock/t14(21)": 205.2,
+      "io-sock/t24(21)": 168.9
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 963,
+       "us": 4114.6
+      },
+      "devb-eide": {
+       "windows": 2,
+       "us": 5.0
+      }
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 37.11500371150037,
+     "n": 6,
+     "p99": 37.115,
+     "max": 37.115
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 80.0740080074008,
+     "n": 6,
+     "p99": 80.074,
+     "max": 80.074
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 837,
+    "lower_prio_ran_before_receive": 4,
+    "longest_such_us": 17.8,
+    "iosock_thread_priorities": {
+     "21": 26535
+    }
+   }
+  },
+  {
+   "run": "above-02",
+   "layout": "above",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 1,
+   "expected": 1,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 37,
+     "messages": 10428,
+     "mutex_waits": 17
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "fail",
+     "value": 4148.703,
+     "windows": 1012,
+     "total_us": 4148.703,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1032,
+     "followed_to": {
+      "io-sock": 839,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     },
+     "longest_us": 240.012,
+     "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while ctl_pub(25) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 2108.2,
+      "io-sock/t23(21)": 717.9,
+      "io-sock/t24(21)": 392.5,
+      "io-sock/t34(21)": 352.4,
+      "ctl_pub(25)": 330.7
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 951,
+       "us": 3578.0
+      },
+      "ctl_pub": {
+       "windows": 14,
+       "us": 330.7
+      },
+      "devb-eide": {
+       "windows": 28,
+       "us": 128.6
+      },
+      "procnto-smp-instr": {
+       "windows": 19,
+       "us": 111.5
+      }
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "fail",
+     "value": 4077.799,
+     "windows": 994,
+     "total_us": 4077.799,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1110,
+     "followed_to": {
+      "io-sock": 1027,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     },
+     "longest_us": 89.829,
+     "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t23(21) READY while io-sock/t34(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 2286.4,
+      "io-sock/t23(21)": 640.9,
+      "io-sock/t24(21)": 488.8,
+      "io-sock/t34(21)": 328.0,
+      "io-sock/t14(21)": 153.8
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 955,
+       "us": 3897.9
+      },
+      "devb-eide": {
+       "windows": 29,
+       "us": 131.0
+      },
+      "procnto-smp-instr": {
+       "windows": 10,
+       "us": 48.9
+      }
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 103.39101033910103,
+     "n": 6,
+     "p99": 103.391,
+     "max": 103.391
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 103.66301036630104,
+     "n": 6,
+     "p99": 103.663,
+     "max": 103.663
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 18,
+    "longest_such_us": 435.8,
+    "iosock_thread_priorities": {
+     "21": 26661
+    }
+   }
+  },
+  {
+   "run": "above-03",
+   "layout": "above",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 1,
+   "expected": 1,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 36,
+     "messages": 10397,
+     "mutex_waits": 9
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "fail",
+     "value": 3566.428,
+     "windows": 949,
+     "total_us": 3566.428,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1032,
+     "followed_to": {
+      "io-sock": 839,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     },
+     "longest_us": 89.838,
+     "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t24(21) READY while io-sock/t34(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 2101.2,
+      "io-sock/t24(21)": 608.2,
+      "io-sock/t23(21)": 440.2,
+      "io-sock/t34(21)": 414.2,
+      "ctl_pub(25)": 2.6
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 948,
+       "us": 3563.9
+      },
+      "ctl_pub": {
+       "windows": 1,
+       "us": 2.6
+      }
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "fail",
+     "value": 3943.403,
+     "windows": 963,
+     "total_us": 3943.403,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1113,
+     "followed_to": {
+      "io-sock": 1030,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     },
+     "longest_us": 89.829,
+     "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t23(21) READY while io-sock/t24(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 2281.5,
+      "io-sock/t24(21)": 717.6,
+      "io-sock/t23(21)": 459.0,
+      "io-sock/t34(21)": 301.0,
+      "io-sock/t14(21)": 184.3
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 963,
+       "us": 3943.4
+      }
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 103.39101033910103,
+     "n": 6,
+     "p99": 103.391,
+     "max": 103.391
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 103.66301036630104,
+     "n": 7,
+     "p99": 103.663,
+     "max": 103.663
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 1,
+    "longest_such_us": 7.0,
+    "iosock_thread_priorities": {
+     "21": 26416
+    }
+   }
+  },
+  {
+   "run": "above-04",
+   "layout": "above",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 1,
+   "expected": 1,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 37,
+     "messages": 10408,
+     "mutex_waits": 15
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "fail",
+     "value": 3375.746,
+     "windows": 917,
+     "total_us": 3375.746,
+     "reply_edges": 0,
+     "victim_waits": 1024,
+     "victim_waits_followed": 1023,
+     "followed_to": {
+      "io-sock": 830,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     },
+     "longest_us": 89.837,
+     "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t24(21) READY while io-sock/t34(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 1894.3,
+      "io-sock/t34(21)": 647.1,
+      "io-sock/t23(21)": 641.5,
+      "io-sock/t24(21)": 176.4,
+      "ctl_pub(25)": 9.8
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 912,
+       "us": 3359.3
+      },
+      "ctl_pub": {
+       "windows": 2,
+       "us": 9.8
+      },
+      "devb-eide": {
+       "windows": 2,
+       "us": 5.0
+      },
+      "procnto-smp-instr": {
+       "windows": 1,
+       "us": 1.7
+      }
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "fail",
+     "value": 4200.908,
+     "windows": 980,
+     "total_us": 4200.908,
+     "reply_edges": 0,
+     "victim_waits": 1183,
+     "victim_waits_followed": 1180,
+     "followed_to": {
+      "io-sock": 1097,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     },
+     "longest_us": 105.562,
+     "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t24(21) READY while io-sock/t18(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 2279.4,
+      "io-sock/t23(21)": 632.6,
+      "io-sock/t34(21)": 539.0,
+      "io-sock/t24(21)": 323.3,
+      "io-sock/t14(21)": 180.6
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 961,
+       "us": 4060.5
+      },
+      "devb-eide": {
+       "windows": 18,
+       "us": 135.0
+      },
+      "procnto-smp-instr": {
+       "windows": 1,
+       "us": 5.4
+      }
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 103.38701033870103,
+     "n": 6,
+     "p99": 103.387,
+     "max": 103.387
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 103.65801036580103,
+     "n": 6,
+     "p99": 103.658,
+     "max": 103.658
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 829,
+    "lower_prio_ran_before_receive": 2,
+    "longest_such_us": 23.2,
+    "iosock_thread_priorities": {
+     "21": 26840
+    }
+   }
+  },
+  {
+   "run": "above-05",
+   "layout": "above",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 1,
+   "expected": 1,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 36,
+     "messages": 10381,
+     "mutex_waits": 9
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "fail",
+     "value": 3572.933,
+     "windows": 947,
+     "total_us": 3572.933,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1032,
+     "followed_to": {
+      "io-sock": 839,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     },
+     "longest_us": 89.838,
+     "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t23(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 2106.0,
+      "io-sock/t24(21)": 765.1,
+      "io-sock/t23(21)": 694.2,
+      "io-sock/t14(21)": 7.6
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 947,
+       "us": 3572.9
+      }
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "fail",
+     "value": 4054.803,
+     "windows": 963,
+     "total_us": 4054.803,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1111,
+     "followed_to": {
+      "io-sock": 1028,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     },
+     "longest_us": 105.562,
+     "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t23(21) READY while io-sock/t18(21) ran",
+     "ran_instead_us": {
+      "io-sock/t13(21)": 2284.5,
+      "io-sock/t23(21)": 779.9,
+      "io-sock/t24(21)": 606.9,
+      "io-sock/t14(21)": 178.5,
+      "io-sock/t18(21)": 105.6
+     },
+     "ran_instead_by_process": {
+      "io-sock": {
+       "windows": 962,
+       "us": 4052.2
+      },
+      "devb-eide": {
+       "windows": 1,
+       "us": 2.6
+      }
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 130.58501305850132,
+     "n": 6,
+     "p99": 130.585,
+     "max": 130.585
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 13.250001325000133,
+     "n": 6,
+     "p99": 13.25,
+     "max": 13.25
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 26528,
+     "25": 1
+    }
+   }
+  },
+  {
+   "run": "below-01",
+   "layout": "below",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto-below.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 37,
+     "messages": 10471,
+     "mutex_waits": 19
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1029,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 114,
+      "procnto-smp-instr": 77,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1112,
+     "followed_to": {
+      "io-sock": 1029,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 125.39501253950125,
+     "n": 7,
+     "p99": 125.395,
+     "max": 125.395
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 68.36200683620068,
+     "n": 6,
+     "p99": 68.362,
+     "max": 68.362
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 20450
+    }
+   }
+  },
+  {
+   "run": "below-02",
+   "layout": "below",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto-below.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 35,
+     "messages": 10325,
+     "mutex_waits": 11
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1030,
+     "followed_to": {
+      "io-sock": 838,
+      "devb-eide": 113,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1111,
+     "followed_to": {
+      "io-sock": 1028,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 103.58201035820103,
+     "n": 6,
+     "p99": 103.582,
+     "max": 103.582
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 103.67701036770103,
+     "n": 6,
+     "p99": 103.677,
+     "max": 103.677
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 20630
+    }
+   }
+  },
+  {
+   "run": "below-03",
+   "layout": "below",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto-below.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 37,
+     "messages": 10441,
+     "mutex_waits": 8
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1031,
+     "followed_to": {
+      "io-sock": 838,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1112,
+     "followed_to": {
+      "io-sock": 1029,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 103.58201035820103,
+     "n": 6,
+     "p99": 103.582,
+     "max": 103.582
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 103.58501035850104,
+     "n": 6,
+     "p99": 103.585,
+     "max": 103.585
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 20494
+    }
+   }
+  },
+  {
+   "run": "below-04",
+   "layout": "below",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto-below.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 36,
+     "messages": 10417,
+     "mutex_waits": 15
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1032,
+     "victim_waits_followed": 1029,
+     "followed_to": {
+      "io-sock": 836,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1112,
+     "followed_to": {
+      "io-sock": 1028,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 2
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 103.57801035780103,
+     "n": 6,
+     "p99": 103.578,
+     "max": 103.578
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 103.58001035800103,
+     "n": 6,
+     "p99": 103.58,
+     "max": 103.58
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 837,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 20583
+    }
+   }
+  },
+  {
+   "run": "below-05",
+   "layout": "below",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto-below.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 36,
+     "messages": 10411,
+     "mutex_waits": 12
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1031,
+     "followed_to": {
+      "io-sock": 838,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1111,
+     "followed_to": {
+      "io-sock": 1028,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 103.58201035820103,
+     "n": 7,
+     "p99": 103.582,
+     "max": 103.582
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 22.311002231100222,
+     "n": 7,
+     "p99": 22.311,
+     "max": 22.311
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "21": 20474
+    }
+   }
+  },
+  {
+   "run": "iosock40-01",
+   "layout": "iosock40",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 37,
+     "messages": 10495,
+     "mutex_waits": 23
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1030,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1112,
+     "followed_to": {
+      "io-sock": 1029,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 100.023010002301,
+     "n": 6,
+     "p99": 100.023,
+     "max": 100.023
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 47.687004768700476,
+     "n": 7,
+     "p99": 47.687,
+     "max": 47.687
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "40": 19954
+    }
+   }
+  },
+  {
+   "run": "iosock40-02",
+   "layout": "iosock40",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 36,
+     "messages": 10410,
+     "mutex_waits": 7
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1028,
+     "followed_to": {
+      "io-sock": 834,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 2
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1112,
+     "followed_to": {
+      "io-sock": 1029,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 185.51701855170185,
+     "n": 6,
+     "p99": 185.517,
+     "max": 185.517
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 230.98202309820232,
+     "n": 6,
+     "p99": 230.982,
+     "max": 230.982
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "40": 19917
+    }
+   }
+  },
+  {
+   "run": "iosock40-03",
+   "layout": "iosock40",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 37,
+     "messages": 10365,
+     "mutex_waits": 8
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1033,
+     "victim_waits_followed": 1029,
+     "followed_to": {
+      "io-sock": 836,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1111,
+     "followed_to": {
+      "io-sock": 1028,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 103.39501033950103,
+     "n": 6,
+     "p99": 103.395,
+     "max": 103.395
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 103.63901036390104,
+     "n": 6,
+     "p99": 103.639,
+     "max": 103.639
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 838,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "40": 19879
+    }
+   }
+  },
+  {
+   "run": "iosock40-04",
+   "layout": "iosock40",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 36,
+     "messages": 10412,
+     "mutex_waits": 16
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1032,
+     "victim_waits_followed": 1031,
+     "followed_to": {
+      "io-sock": 837,
+      "devb-eide": 114,
+      "procnto-smp-instr": 79,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1111,
+     "followed_to": {
+      "io-sock": 1028,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 103.39101033910103,
+     "n": 6,
+     "p99": 103.391,
+     "max": 103.391
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 103.63801036380103,
+     "n": 7,
+     "p99": 103.638,
+     "max": 103.638
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 837,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "40": 19947
+    }
+   }
+  },
+  {
+   "run": "iosock40-05",
+   "layout": "iosock40",
+   "platform": "qemu-icount",
+   "config": "examples/mosquitto.toml",
+   "gate_exit": 0,
+   "expected": 0,
+   "program_exits": {
+    "bg0": "mosquitto 0",
+    "bg1": "mosquitto_sub 0",
+    "bg2": "mosquitto_sub 0",
+    "bg3": "mosquitto_pub 0",
+    "out": "mosquitto_pub 0"
+   },
+   "workload_completed": true,
+   "checks": {
+    "no Send/Reply or mutex deadlock": {
+     "status": "pass",
+     "value": 0,
+     "deadlocks": 0,
+     "total_us": 0,
+     "send_edges_mapped": 110,
+     "reply_edges": 35,
+     "messages": 10408,
+     "mutex_waits": 10
+    },
+    "control subscriber blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1032,
+     "victim_waits_followed": 1028,
+     "followed_to": {
+      "io-sock": 835,
+      "devb-eide": 114,
+      "procnto-smp-instr": 78,
+      "devc-ser8250": 1
+     }
+    },
+    "control publisher blocking chain inversion": {
+     "status": "pass",
+     "value": 0,
+     "windows": 0,
+     "total_us": 0,
+     "reply_edges": 0,
+     "victim_waits": 1114,
+     "victim_waits_followed": 1112,
+     "followed_to": {
+      "io-sock": 1029,
+      "procnto-smp-instr": 69,
+      "devb-eide": 13,
+      "devc-ser8250": 1
+     }
+    },
+    "control subscriber wake-up latency p99": {
+     "status": "pass",
+     "value": 22.00500220050022,
+     "n": 6,
+     "p99": 22.005,
+     "max": 22.005
+    },
+    "control publisher wake-up latency p99": {
+     "status": "pass",
+     "value": 103.63901036390104,
+     "n": 6,
+     "p99": 103.639,
+     "max": 103.639
+    }
+   },
+   "cross_check": {
+    "sends_to_iosock": 837,
+    "lower_prio_ran_before_receive": 0,
+    "longest_such_us": 0.0,
+    "iosock_thread_priorities": {
+     "40": 19863
+    }
+   }
+  }
+ ]
+}
