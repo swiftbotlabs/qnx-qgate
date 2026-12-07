@@ -1,0 +1,41 @@
+# The full CI (ci/run.sh: tests, every committed real QNX 8.0 capture, positive controls, publish check) on every push,
+# then the container image: built, the same CI run inside it, and pushed to ghcr.io/swiftbotlabs/qnx-qgate.
+# No QNX SDP, licence or myQNX credentials are used here; the captures are committed test fixtures.
+name: ci
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ci/run.sh
+        run: ci/run.sh "$RUNNER_TEMP/ci.log"
+  image:
+    needs: ci
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/swiftbotlabs/qnx-qgate
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker build
+        run: docker build --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" -t "$IMAGE:${GITHUB_SHA::7}" -t "$IMAGE:latest" .
+      - name: the CI inside the image
+        run: docker run --rm "$IMAGE:${GITHUB_SHA::7}"
+      - name: push to ghcr.io
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker push "$IMAGE:${GITHUB_SHA::7}"
+          docker push "$IMAGE:latest"

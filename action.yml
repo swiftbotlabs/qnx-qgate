@@ -1,0 +1,61 @@
+# qgate as a GitHub Action: gate one QNX 8.0 kernel trace (traceprinter text, plain/.gz/.xz) in your workflow.
+# The job fails (exit 1) when a check fails. junit.xml and a one-file HTML report are written for upload.
+#
+#   - uses: swiftbotlabs/qnx-qgate@main
+#     with:
+#       trace: traces/run.txt.gz
+#       config: qgate.toml
+#       baseline: baseline.json        # optional
+#       platform: qemu                 # hardware | qemu | qemu-icount
+#
+# The trace comes from your own QNX SDP 8.0 setup (tracelogger + traceprinter); this action needs no QNX software.
+name: qgate (QNX 8.0 kernel-trace gate)
+description: Fail the build on priority inversion, Send/Reply and mutex deadlocks, starved interrupt handlers and pulse backlogs, read from a QNX 8.0 kernel trace.
+author: Swift Bot Labs
+branding:
+  icon: activity
+  color: red
+inputs:
+  trace:
+    description: Path to the trace (traceprinter text; .gz and .xz are fine)
+    required: true
+  config:
+    description: Path to the qgate config (TOML)
+    required: true
+  baseline:
+    description: Optional baseline JSON for regression checks
+    required: false
+    default: ""
+  platform:
+    description: hardware, qemu or qemu-icount
+    required: false
+    default: qemu
+  python-version:
+    description: Python used to run qgate (3.11 or newer)
+    required: false
+    default: "3.12"
+outputs:
+  junit:
+    description: Path of the JUnit XML report
+    value: ${{ steps.gate.outputs.junit }}
+  html:
+    description: Path of the HTML report
+    value: ${{ steps.gate.outputs.html }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: install qgate
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --quiet "$GITHUB_ACTION_PATH"
+    - name: qgate check
+      id: gate
+      shell: bash
+      env:
+        QG_TRACE: ${{ inputs.trace }}
+        QG_CONFIG: ${{ inputs.config }}
+        QG_BASELINE: ${{ inputs.baseline }}
+        QG_PLATFORM: ${{ inputs.platform }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/action_check.sh"

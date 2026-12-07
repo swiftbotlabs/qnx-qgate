@@ -6,3 +6,5 @@ demo/rtdemo
 __pycache__/
 report*.html
 junit*.xml
+build/
+*.egg-info/

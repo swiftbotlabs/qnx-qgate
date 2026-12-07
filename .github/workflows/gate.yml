@@ -1,0 +1,44 @@
+# qgate used as an Action (uses: ./) on a committed real QNX 8.0 capture of rt-tests pi_stress.
+# On push it gates the fixed build (expect green). Run it by hand with "broken" to watch it fail the build (expect red):
+# pi_stress itself exits 0 on that run, the kernel trace shows the inversion.
+name: gate a committed capture
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build:
+        description: which pi_stress build to gate
+        type: choice
+        options: [fixed, broken]
+        default: fixed
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: pick the capture
+        id: pick
+        env:
+          BUILD: ${{ inputs.build || 'fixed' }}
+        run: |
+          case "$BUILD" in
+            fixed)  echo "trace=tests/real/thirdparty/pistress-good-01.txt.gz" >> "$GITHUB_OUTPUT" ;;
+            broken) echo "trace=tests/real/thirdparty/pistress-bad-01.txt.gz" >> "$GITHUB_OUTPUT" ;;
+            *) echo "unknown build: $BUILD"; exit 2 ;;
+          esac
+      - name: qgate
+        uses: ./
+        with:
+          trace: ${{ steps.pick.outputs.trace }}
+          config: examples/pi_stress.toml
+          platform: qemu
+      - name: keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qgate-report
+          path: ${{ runner.temp }}/qgate/
+          if-no-files-found: ignore
