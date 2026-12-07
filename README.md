@@ -1,6 +1,6 @@
 # qgate: catch real-time regressions in QNX 8.0 apps on every commit
 
-**Video (1:58):** https://youtu.be/vaYGuKzWtvo · **Codelab:** https://apps.swiftbotlab.workers.dev/qnx-qgate/codelab
+**Video (2:52):** https://youtu.be/VIDEO_R9 · **Codelab:** https://apps.swiftbotlab.workers.dev/qnx-qgate/codelab
 
 **Built for this challenge:** the first commit is `7440464`, on 2026-11-29 ([full history](https://github.com/swiftbotlabs/qnx-qgate/commits/main)).
 The rt-tests sources compile unmodified (our QNX glue is in [`third_party/rt-tests/`](third_party/rt-tests/README.md)), except

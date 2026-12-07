@@ -1,0 +1,28 @@
+# What a judge does, on a clean GitHub-hosted Linux runner: an anonymous `git clone` of the public repository (not the
+# checkout action), nothing installed (the runner image's own python3), then the one-command check and the full CI.
+name: fresh clone
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fresh-clone:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: anonymous clone of the public repo at this commit
+        run: |
+          cd "$RUNNER_TEMP"
+          git clone "https://github.com/${GITHUB_REPOSITORY}" qnx-qgate
+          cd qnx-qgate && git checkout --quiet "$GITHUB_SHA" && git log -1 --format='%h %s'
+          python3 --version
+      - name: sh scripts/judge_check.sh (10 real QNX 8.0 captures)
+        working-directory: ${{ runner.temp }}/qnx-qgate
+        run: |
+          start=$(date +%s)
+          sh scripts/judge_check.sh
+          echo "judge_check.sh: exit 0 in $(( $(date +%s) - start )) s"
+      - name: bash ci/run.sh (the full CI)
+        working-directory: ${{ runner.temp }}/qnx-qgate
+        run: bash ci/run.sh "$RUNNER_TEMP/ci.log"
