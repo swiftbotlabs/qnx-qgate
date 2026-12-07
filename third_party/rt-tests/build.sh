@@ -5,7 +5,7 @@
 #
 # RT_TESTS_TARBALL: rt-tests-2.11.tar.xz from https://mirrors.edge.kernel.org/pub/linux/utils/rt-tests/
 # (checked against its sha256 below; rt-tests is GPL-2.0 and is not stored in this repository).
-# OUT_DIR gets bin/{cyclictest,pmqtest,hackbench,qfaults,rtdemo}, pi-good/pi_stress (as released) and pi-bad/pi_stress (with
+# OUT_DIR gets bin/{cyclictest,pmqtest,hackbench,ptsematest,sigwaittest,signaltest,rt-migrate-test,qfaults,rtdemo}, pi-good/pi_stress (as released) and pi-bad/pi_stress (with
 # pi_stress-no-pi.patch). The rt-tests sources are compiled unmodified except for that patch; the QNX glue is in
 # this directory (qnx_compat.h is force-included; include/ shadows <sys/syscall.h> and <numa.h>).
 # Needs the QNX SDP 8.0 environment (qnxsdp-env.sh: qcc).
@@ -34,6 +34,15 @@ $CC -I"$s/include" -I"$s/cyclictest" -o "$out/bin/cyclictest" "$s/cyclictest/cyc
 $CC -I"$s/include" -o "$out/bin/pmqtest" "$s/pmqtest/pmqtest.c" "$s/lib/rt-utils.c" "$s/lib/rt-error.c" $glue \
   "$here/qnx_getcpu.c"
 $CC -include strings.h -I"$s/include" -o "$out/bin/hackbench" "$s/hackbench/hackbench.c" $glue -lsocket
+# more unmodified workloads, no planted bug (bench/scenarios/clean-workloads.txt). svsematest is not built: QNX 8.0's
+# C library declares the SysV semaphore calls (semget/semop/semctl) but no SDP library implements them.
+for p in ptsematest sigwaittest; do
+  $CC -I"$s/include" -o "$out/bin/$p" "$s/$p/$p.c" "$s/lib/rt-utils.c" "$s/lib/rt-error.c" $glue "$here/qnx_getcpu.c"
+done
+$CC -I"$s/include" -o "$out/bin/signaltest" "$s/signaltest/signaltest.c" "$s/lib/rt-utils.c" "$s/lib/rt-error.c" \
+  "$s/lib/rt-numa.c" $glue "$here/qnx_numa.c"
+$CC -I"$s/include" -o "$out/bin/rt-migrate-test" "$s/rt-migrate-test/rt-migrate-test.c" "$s/lib/rt-utils.c" \
+  "$s/lib/rt-error.c" $glue "$here/qnx_getcpu.c"
 qcc -Vgcc_ntox86_64 -O2 -Wall -o "$out/bin/qfaults" "$root/demo/qfaults.c"
 qcc -Vgcc_ntox86_64 -O2 -Wall -o "$out/bin/rtdemo" "$root/demo/rtdemo.c"
 ls -l "$out"/bin "$out"/pi-good "$out"/pi-bad
