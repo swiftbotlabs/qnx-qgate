@@ -28,7 +28,11 @@ img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
 a{color:var(--acc)}
 footer{margin-top:60px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
 </style></head>
-<body><div class="wrap"><header><div class="kick">Codelab · QNX 8.0 · QEMU</div><h1>Catch a priority inversion in a QNX 8.0 app with the kernel trace</h1><div class="meta">12 steps · about 30 minutes</div></header><nav class="toc"><strong>Steps</strong><ol><li><a href="#s1">What you&#x27;ll build</a><span class="d">1:00</span></li><li><a href="#s2">See the gate work first</a><span class="d">2:00</span></li><li><a href="#s3">Set up QNX 8.0 in QEMU</a><span class="d">5:00</span></li><li><a href="#s4">Write the program</a><span class="d">4:00</span></li><li><a href="#s5">Plant the regression</a><span class="d">2:00</span></li><li><a href="#s6">Trace it</a><span class="d">4:00</span></li><li><a href="#s7">Gate it</a><span class="d">3:00</span></li><li><a href="#s8">Fix it</a><span class="d">3:00</span></li><li><a href="#s9">Hide it behind a server</a><span class="d">2:00</span></li><li><a href="#s10">Catch a Send/Reply deadlock</a><span class="d">1:00</span></li><li><a href="#s11">Keep it fixed in CI</a><span class="d">2:00</span></li><li><a href="#s12">What you learned</a><span class="d">1:00</span></li></ol></nav><section class="step" id="s1"><h2>1. What you&#x27;ll build</h2><div class="dur">1:00</div><p>A small real-time program for QNX 8.0 with a 1 kHz control loop, a logger that shares the loop's mutex, and a busy
+<body><div class="wrap"><header><div class="kick">Codelab · QNX 8.0 · QEMU</div><h1>Catch a priority inversion in a QNX 8.0 app with the kernel trace</h1><div class="meta">12 steps · about 30 minutes</div></header><nav class="toc"><strong>Steps</strong><ol><li><a href="#s1">What you&#x27;ll build</a><span class="d">1:00</span></li><li><a href="#s2">See the gate work first</a><span class="d">2:00</span></li><li><a href="#s3">Set up QNX 8.0 in QEMU</a><span class="d">5:00</span></li><li><a href="#s4">Write the program</a><span class="d">4:00</span></li><li><a href="#s5">Plant the regression</a><span class="d">2:00</span></li><li><a href="#s6">Trace it</a><span class="d">4:00</span></li><li><a href="#s7">Gate it</a><span class="d">3:00</span></li><li><a href="#s8">Fix it</a><span class="d">3:00</span></li><li><a href="#s9">Hide it behind a server</a><span class="d">2:00</span></li><li><a href="#s10">Catch a Send/Reply deadlock</a><span class="d">1:00</span></li><li><a href="#s11">Keep it fixed in CI</a><span class="d">2:00</span></li><li><a href="#s12">What you learned</a><span class="d">1:00</span></li></ol></nav>
+<section class="step" id="s1">
+<h2>Step 1. What you&#x27;ll build</h2>
+<div class="dur">Time: 1:00</div>
+<p>A small real-time program for QNX 8.0 with a 1 kHz control loop, a logger that shares the loop's mutex, and a busy
 telemetry thread. In about 30 minutes you will:</p>
 <ol>
 <li>Run it on QNX 8.0 in QEMU (no board, no KVM needed).</li>
@@ -42,7 +46,13 @@ telemetry thread. In about 30 minutes you will:</p>
    names configured.</p>
 <p>What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
 <a href="https://qnx.software/en/developers/get-started/qnx-everywhere">QNX Everywhere</a> licence, <code>qemu-system-x86_64</code>, Python 3.11+,
-and this repository: <code>git clone https://github.com/swiftbotlabs/qnx-qgate &amp;&amp; cd qnx-qgate</code>.</p></section><section class="step" id="s2"><h2>2. See the gate work first</h2><div class="dur">2:00</div><p>Before building anything, run the gate on two real QNX 8.0 captures of the program you are about to write. They are
+and this repository: <code>git clone https://github.com/swiftbotlabs/qnx-qgate &amp;&amp; cd qnx-qgate</code>.</p>
+</section>
+
+<section class="step" id="s2">
+<h2>Step 2. See the gate work first</h2>
+<div class="dur">Time: 2:00</div>
+<p>Before building anything, run the gate on two real QNX 8.0 captures of the program you are about to write. They are
 committed in <code>tests/real/</code> (this step needs no SDP):</p>
 <pre><code>python3 -m qgate.cli check tests/real/tcg/good-1.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu; echo &quot;exit $?&quot;
 python3 -m qgate.cli check tests/real/tcg/nopi.txt.gz   -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu; echo &quot;exit $?&quot;
@@ -55,7 +65,13 @@ FAIL  ctrl blocking chain inversion: 10727.1 us &gt; limit 0 us; 182 window(s), 
 PASS  client MsgSend round trip p50: 53.8718 us (baseline 82.9254)
 exit 1
 </code></pre>
-<p>Exit code <code>1</code> is what fails a CI job. The rest of this codelab produces that trace yourself, from source.</p></section><section class="step" id="s3"><h2>3. Set up QNX 8.0 in QEMU</h2><div class="dur">5:00</div><p>Install the <code>mkqnximage</code> host tool from the QNX Software Center along with SDP 8.0, source the SDP environment and build
+<p>Exit code <code>1</code> is what fails a CI job. The rest of this codelab produces that trace yourself, from source.</p>
+</section>
+
+<section class="step" id="s3">
+<h2>Step 3. Set up QNX 8.0 in QEMU</h2>
+<div class="dur">Time: 5:00</div>
+<p>Install the <code>mkqnximage</code> host tool from the QNX Software Center along with SDP 8.0, source the SDP environment and build
 a minimal image:</p>
 <pre><code>source ~/qnx800/qnxsdp-env.sh
 mkdir -p ~/qnx-vm &amp;&amp; cd ~/qnx-vm
@@ -67,7 +83,13 @@ The image boots the instrumented kernel (<code>procnto-smp-instr</code>) and inc
 <pre><code>qemu-system-x86_64 -accel tcg -cpu max -smp 1 -m 512M -nographic \
   -drive file=output/disk-qemu.vmdk,if=ide -kernel output/ifs.bin -serial mon:stdio
 </code></pre>
-<p>Wait for <code>Startup complete</code>, then check with <code>uname -a</code> (<code>QNX noname 8.0.0 ... x86pc x86_64</code>). Quit QEMU with Ctrl-A then X.</p></section><section class="step" id="s4"><h2>4. Write the program</h2><div class="dur">4:00</div><p>Open <a href="https://github.com/swiftbotlabs/qnx-qgate/blob/main/demo/rtdemo.c"><code>demo/rtdemo.c</code></a>. The parts that matter:</p>
+<p>Wait for <code>Startup complete</code>, then check with <code>uname -a</code> (<code>QNX noname 8.0.0 ... x86pc x86_64</code>). Quit QEMU with Ctrl-A then X.</p>
+</section>
+
+<section class="step" id="s4">
+<h2>Step 4. Write the program</h2>
+<div class="dur">Time: 4:00</div>
+<p>Open <a href="https://github.com/swiftbotlabs/qnx-qgate/blob/main/demo/rtdemo.c"><code>demo/rtdemo.c</code></a>. The parts that matter:</p>
 <pre><code class="language-c">/* The control loop: absolute-time 1 kHz loop, marked with user trace events */
 clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &amp;next, NULL);
 TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, _NTO_TRACE_USERFIRST + 1, cycle, 0); /* released */
@@ -77,48 +99,36 @@ spin_us(20);
 pthread_mutex_unlock(&amp;shared);
 TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, _NTO_TRACE_USERFIRST + 2, cycle, 0); /* done */
 </code></pre>
-<div class="tbl"><table>
-<thead>
-<tr>
-<th style="text-align: left;">thread</th>
-<th style="text-align: left;">tid</th>
-<th style="text-align: left;">priority</th>
-<th style="text-align: left;">what it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">ctrl</td>
-<td style="text-align: left;">2</td>
-<td style="text-align: left;">50</td>
-<td style="text-align: left;">the loop above, deadline 500 µs</td>
-</tr>
-<tr>
-<td style="text-align: left;">logger</td>
-<td style="text-align: left;">3</td>
-<td style="text-align: left;">10</td>
-<td style="text-align: left;">holds <code>shared</code> for ~300 µs every 10 ms</td>
-</tr>
-<tr>
-<td style="text-align: left;">telem</td>
-<td style="text-align: left;">4</td>
-<td style="text-align: left;">30</td>
-<td style="text-align: left;">700 µs of unrelated work, woken while the logger holds the lock</td>
-</tr>
-</tbody>
-</table></div>
+<p>The program runs three threads:</p>
+<ul>
+<li><strong>ctrl</strong> (tid 2, priority 50): the loop above, deadline 500 µs.</li>
+<li><strong>logger</strong> (tid 3, priority 10): holds <code>shared</code> for ~300 µs every 10 ms.</li>
+<li><strong>telem</strong> (tid 4, priority 30): 700 µs of unrelated work, woken while the logger holds the lock.</li>
+</ul>
 <p>Every thread pins itself to CPU 0 with <code>ThreadCtl(_NTO_TCTL_RUNMASK, ...)</code> and sets a <code>SCHED_FIFO</code> priority.</p>
 <p>Build it from the repository directory and add it to the image's data partition:</p>
 <pre><code>qcc -Vgcc_ntox86_64 -O2 -Wall -o rtdemo demo/rtdemo.c
 echo &quot;[uid=0 gid=0 perms=0755] opt/rtdemo=$PWD/rtdemo&quot; &gt;&gt; ~/qnx-vm/local/snippets/data_files.custom
 (cd ~/qnx-vm &amp;&amp; mkqnximage --build)
-</code></pre></section><section class="step" id="s5"><h2>5. Plant the regression</h2><div class="dur">2:00</div><p>QNX mutexes use priority inheritance by default. Code ported from elsewhere often loses it, for example by setting a
+</code></pre>
+</section>
+
+<section class="step" id="s5">
+<h2>Step 5. Plant the regression</h2>
+<div class="dur">Time: 2:00</div>
+<p>QNX mutexes use priority inheritance by default. Code ported from elsewhere often loses it, for example by setting a
 protocol explicitly or using a semaphore as a lock. The <code>--no-pi</code> flag does exactly that:</p>
 <pre><code class="language-c">pthread_mutexattr_setprotocol(&amp;ma, no_pi ? PTHREAD_PRIO_NONE : PTHREAD_PRIO_INHERIT);
 </code></pre>
 <p>Without inheritance this can happen: the logger (10) holds the lock, ctrl (50) wants it and blocks, telem (30)
 becomes ready and preempts the logger, and ctrl waits for telem's whole job although telem has nothing to do with
-the lock.</p></section><section class="step" id="s6"><h2>6. Trace it</h2><div class="dur">4:00</div><p>Boot the image and, in the QNX shell, record 3 s of wide-mode kernel events while the program runs for 2 s:</p>
+the lock.</p>
+</section>
+
+<section class="step" id="s6">
+<h2>Step 6. Trace it</h2>
+<div class="dur">Time: 4:00</div>
+<p>Boot the image and, in the QNX shell, record 3 s of wide-mode kernel events while the program runs for 2 s:</p>
 <pre><code>tracelogger -w -s 3 -f /tmp/nopi.kev &amp; sleep 1; /data/opt/rtdemo --seconds 2 --no-pi; wait
 </code></pre>
 <p>Copy <code>/tmp/nopi.kev</code> to the host (scp if your image has networking, or <code>scripts/qnx_serial.py --fetch</code> over the serial
@@ -135,7 +145,13 @@ THREAD   :THREADY    pid:585746 tid:2 priority:50   &lt;- ctrl is ready again
 THREAD   :THRUNNING  pid:585746 tid:2 priority:50
 USREVENT :EVENT:2    , d0:0x000002e8                &lt;- cycle 744 done
 </code></pre>
-<p>The kernel recorded the cause directly: ctrl waited in <code>THMUTEX</code> while an unrelated, lower-priority thread ran.</p></section><section class="step" id="s7"><h2>7. Gate it</h2><div class="dur">3:00</div><p>Reading traces by hand doesn't scale. Let the gate read it. qgate takes the binary <code>.kev</code> directly (it calls the SDP's
+<p>The kernel recorded the cause directly: ctrl waited in <code>THMUTEX</code> while an unrelated, lower-priority thread ran.</p>
+</section>
+
+<section class="step" id="s7">
+<h2>Step 7. Gate it</h2>
+<div class="dur">Time: 3:00</div>
+<p>Reading traces by hand doesn't scale. Let the gate read it. qgate takes the binary <code>.kev</code> directly (it calls the SDP's
 own <code>traceprinter</code>, so keep the SDP environment sourced) or <code>traceprinter</code> text:</p>
 <pre><code>python3 -m qgate.cli check nopi.kev -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu \
   --junit junit.xml --html report.html; echo &quot;exit $?&quot;
@@ -143,7 +159,13 @@ own <code>traceprinter</code>, so keep the SDP environment sourced) or <code>tra
 <p><code>exit 1</code>: the build fails. <code>junit.xml</code> shows the failed checks in any CI system, and <code>report.html</code> (one file, no
 JavaScript) zooms in on the worst failing window: ctrl in red (<code>MUTEX</code>) while telem runs and the lock holder waits.
 This one is the committed capture <code>tests/real/video/nopi.txt.gz</code>, with a 2.4 ms window:</p>
-<p><img alt="qgate report for a no-PI run: ctrl blocked on the mutex while telem runs" src="img/report-nopi.png" /></p></section><section class="step" id="s8"><h2>8. Fix it</h2><div class="dur">3:00</div><p>Remove the explicit protocol, or set <code>PTHREAD_PRIO_INHERIT</code>, rebuild, and trace the default run (<code>rtdemo --seconds 2</code>).
+<p><img alt="qgate report for a no-PI run: ctrl blocked on the mutex while telem runs" src="img/report-nopi.png" /></p>
+</section>
+
+<section class="step" id="s8">
+<h2>Step 8. Fix it</h2>
+<div class="dur">Time: 3:00</div>
+<p>Remove the explicit protocol, or set <code>PTHREAD_PRIO_INHERIT</code>, rebuild, and trace the default run (<code>rtdemo --seconds 2</code>).
 The same moment now looks like this (from <code>tests/real/tcg/good-1.txt.gz</code>):</p>
 <pre><code>KER_CALL :SYNC_MUTEX_LOCK/80                        &lt;- ctrl asks for the lock; the logger holds it
 THREAD   :THREADY    pid:585746 tid:3 priority:50   &lt;- the logger inherits ctrl's priority (it was 10)
@@ -154,7 +176,13 @@ THREAD   :THREADY    pid:585746 tid:2 priority:50   &lt;- ctrl is ready again
 </code></pre>
 <p>The kernel boosts the lock holder to the priority of its highest waiter, so ctrl waits only for the logger's own
 critical section. Run <code>qgate check</code> again: both inversion checks report 0 µs and the gate exits <code>0</code>.</p>
-<p><img alt="qgate report for the fixed run: every check passes" src="img/report-pi.png" /></p></section><section class="step" id="s9"><h2>9. Hide it behind a server</h2><div class="dur">2:00</div><p>In a QNX system a high-priority thread rarely waits on a mutex itself. It sends a message to a server, and the server
+<p><img alt="qgate report for the fixed run: every check passes" src="img/report-pi.png" /></p>
+</section>
+
+<section class="step" id="s9">
+<h2>Step 9. Hide it behind a server</h2>
+<div class="dur">Time: 2:00</div>
+<p>In a QNX system a high-priority thread rarely waits on a mutex itself. It sends a message to a server, and the server
 waits on the mutex. Run <code>rtdemo --via-server --no-pi</code>: ctrl now publishes its state with <code>MsgSend()</code> to a "store"
 thread that takes the lock. QNX runs the store at ctrl's priority (message-driven priority inheritance), but the
 logger is still not boosted:</p>
@@ -171,7 +199,13 @@ exit 1
 <code>blocking_chain</code> check follows the chain through the kernel trace: <code>MsgReceive</code> tells it which server thread got
 ctrl's message, <code>SyncMutexUnlock</code> tells it who held the mutex, and the trace's own priorities tell it that a
 lower-priority thread ran while the end of the chain was ready to run.</p>
-<p><img alt="qgate report for the via-server run: ctrl in REPLY, the store in MUTEX, telem running" src="img/report-chain.png" /></p></section><section class="step" id="s10"><h2>10. Catch a Send/Reply deadlock</h2><div class="dur">1:00</div><p>Message passing has its own classic bug. Server A sends to server B while B sends to A (or a longer ring): every
+<p><img alt="qgate report for the via-server run: ctrl in REPLY, the store in MUTEX, telem running" src="img/report-chain.png" /></p>
+</section>
+
+<section class="step" id="s10">
+<h2>Step 10. Catch a Send/Reply deadlock</h2>
+<div class="dur">Time: 1:00</div>
+<p>Message passing has its own classic bug. Server A sends to server B while B sends to A (or a longer ring): every
 thread in the ring is blocked in <code>SEND</code> or <code>REPLY</code> on the next one, forever, and nothing in the kernel breaks it.
 qgate's <code>deadlock</code> check rebuilds the wait-for graph of every process from the same kernel trace, so it needs no thread
 names at all. Run it on two committed captures of <code>qfaults deadlock --nodes 6</code> (<a href="https://github.com/swiftbotlabs/qnx-qgate/blob/main/demo/qfaults.c"><code>demo/qfaults.c</code></a>).
@@ -189,7 +223,13 @@ exit 0
 </code></pre>
 <p>The ring is printed hop by hop, node 0 to node 5 and back. In the fixed trace the check followed 5,468 messages (every process, the six nodes
 included) and found no ring. A server that defers its reply while it waits in <code>MsgReceive()</code> never counts: a thread is
-deadlocked only if everything it waits for is itself blocked in the ring.</p></section><section class="step" id="s11"><h2>11. Keep it fixed in CI</h2><div class="dur">2:00</div><p>Record a few known-good runs, make a baseline (the median per metric), and check every new capture against it:</p>
+deadlocked only if everything it waits for is itself blocked in the ring.</p>
+</section>
+
+<section class="step" id="s11">
+<h2>Step 11. Keep it fixed in CI</h2>
+<div class="dur">Time: 2:00</div>
+<p>Record a few known-good runs, make a baseline (the median per metric), and check every new capture against it:</p>
 <pre><code>python3 -m qgate.cli baseline good1.kev good2.kev good3.kev -c examples/rtdemo.toml -o baseline.json
 python3 -m qgate.cli check new.kev -c examples/rtdemo.toml -b baseline.json --platform qemu --junit junit.xml
 </code></pre>
@@ -210,7 +250,13 @@ python3 -m qgate.cli check &quot;$TRACE&quot; -c qgate.toml -b baseline.json --p
 <p>No Python on the runner? The repository's <code>Dockerfile</code> (<code>python:3.11-slim</code>) packages the same thing:
 <code>docker build -t qgate .qgate &amp;&amp; docker run --rm qgate</code> runs qgate's own CI on its committed QNX 8.0 captures (exit 0).</p>
 <p>Tip: the SDP host tools are x86_64 Linux binaries. On an ARM64 Linux host they also run under <code>qemu-user</code> (binfmt),
-which is how this codelab was tested.</p></section><section class="step" id="s12"><h2>12. What you learned</h2><div class="dur">1:00</div><ul>
+which is how this codelab was tested.</p>
+</section>
+
+<section class="step" id="s12">
+<h2>Step 12. What you learned</h2>
+<div class="dur">Time: 1:00</div>
+<ul>
 <li>How to build and boot a QNX 8.0 image in QEMU with <code>mkqnximage</code>, and get files on and off it.</li>
 <li>How <code>tracelogger</code> and <code>traceprinter</code> expose scheduling decisions: <code>THMUTEX</code>, <code>THREPLY</code>, <code>THRUNNING</code>, priorities and
   your own user events.</li>
@@ -219,7 +265,9 @@ which is how this codelab was tested.</p></section><section class="step" id="s12
 <li>How a Send/Reply deadlock ring shows up (every thread <code>SEND</code>- or <code>REPLY</code>-blocked on the next), and why the fix is a
   pulse back instead of a message.</li>
 <li>Why CI on an emulator should gate on causal facts, and how <code>-icount</code> makes timing checks repeatable there too.</li>
-</ul></section>
+</ul>
+</section>
+
 <footer>qgate · Apache-2.0 · <a href="https://github.com/swiftbotlabs/qnx-qgate">source on GitHub</a>. QNX is a trademark of its owner; this is an independent
 project. Numbers shown come from a demo app under QEMU emulation and are not QNX performance measurements.</footer>
 </div></body></html>

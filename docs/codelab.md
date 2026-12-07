@@ -91,11 +91,11 @@ pthread_mutex_unlock(&shared);
 TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, _NTO_TRACE_USERFIRST + 2, cycle, 0); /* done */
 ```
 
-| thread | tid | priority | what it does |
-| :--- | :--- | :--- | :--- |
-| ctrl | 2 | 50 | the loop above, deadline 500 µs |
-| logger | 3 | 10 | holds `shared` for ~300 µs every 10 ms |
-| telem | 4 | 30 | 700 µs of unrelated work, woken while the logger holds the lock |
+The program runs three threads:
+
+- **ctrl** (tid 2, priority 50): the loop above, deadline 500 µs.
+- **logger** (tid 3, priority 10): holds `shared` for ~300 µs every 10 ms.
+- **telem** (tid 4, priority 30): 700 µs of unrelated work, woken while the logger holds the lock.
 
 Every thread pins itself to CPU 0 with `ThreadCtl(_NTO_TCTL_RUNMASK, ...)` and sets a `SCHED_FIFO` priority.
 

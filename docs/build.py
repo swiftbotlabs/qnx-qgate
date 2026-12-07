@@ -74,7 +74,7 @@ def build_codelab():
         steps.append((name, dur, markdown.markdown(text, extensions=["fenced_code", "tables"])))
     total = sum(int(d.split(":")[0]) * 60 + int(d.split(":")[1]) for _, d, _ in steps if d)
     toc = "".join(f'<li><a href="#s{i}">{html.escape(n)}</a><span class="d">{d}</span></li>' for i, (n, d, _) in enumerate(steps, 1))
-    secs = "".join(f'<section class="step" id="s{i}"><h2>{i}. {html.escape(n)}</h2><div class="dur">{d}</div>{h}</section>'
+    secs = "".join(f'\n<section class="step" id="s{i}">\n<h2>Step {i}. {html.escape(n)}</h2>\n<div class="dur">Time: {d}</div>\n{h}\n</section>\n'
                    for i, (n, d, h) in enumerate(steps, 1))
     secs = secs.replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
     # links to repo files: ../demo/x -> GitHub blob, ../README.md -> repo

@@ -2,6 +2,10 @@
 
 **Video (1:58):** https://youtu.be/vaYGuKzWtvo · **Codelab:** https://apps.swiftbotlab.workers.dev/qnx-qgate/codelab
 
+**Built for this challenge:** the first commit is `7440464`, on 2026-11-29 ([full history](https://github.com/swiftbotlabs/qnx-qgate/commits/main)).
+The rt-tests sources compile unmodified (our QNX glue is in [`third_party/rt-tests/`](third_party/rt-tests/README.md)), except
+for the one-line patch that removes priority inheritance for the "bad" build: [`pi_stress-no-pi.patch`](third_party/rt-tests/pi_stress-no-pi.patch).
+
 You choose an RTOS because timing must be deterministic. Most teams still find a timing bug late, on a bench, when a
 control loop starts missing deadlines. **qgate** checks every commit instead. It records the QNX instrumented kernel's
 event trace while your scenario runs (in QEMU or on a board), works out from the kernel events who ran, who waited and
@@ -86,19 +90,49 @@ priority-inversion regression in a small control-loop app, read it in the kernel
 (`exit 1`), fix it, watch it pass (`exit 0`), and then hide the same bug behind a message-passing server and catch it
 there too, and catch a Send/Reply deadlock between six processes.
 
-No SDP yet? See the gate on real QNX 8.0 captures in two minutes (Python 3.11+, no dependencies):
+**No SDP, no board? One command, about 10 seconds** (Python 3.11+, no dependencies). It runs qgate on 8 real QNX 8.0
+kernel traces committed in [`tests/real/`](tests/real/): 4 broken builds and 4 fixed ones, and checks each exit code:
 
 ```
 git clone https://github.com/swiftbotlabs/qnx-qgate && cd qnx-qgate
-python3 -m qgate.cli check tests/real/tcg/nopi.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu --html report.html; echo "exit $?"
+sh scripts/judge_check.sh
 ```
+
+Expected output (abridged: the full run prints every check line):
+
 ```
-INFO  ctrl wake-up latency p99: [qemu: reported only] 74.971 us (baseline 79.8733)
-INFO  ctrl deadline misses (500 us): [qemu: reported only] 16 misses > limit 0 misses
+== rtdemo, mutex without priority inheritance   (expect exit 1)
 FAIL  ctrl priority inversion: 391.78 us > limit 0 us
 FAIL  ctrl blocking chain inversion: 10727.1 us > limit 0 us; 182 window(s), longest 766.094 us: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran
-PASS  client MsgSend round trip p50: 53.8718 us (baseline 82.9254)
-exit 1
+   exit 1: as expected
+== rtdemo, fixed (priority inheritance on)   (expect exit 0)
+   exit 0: as expected
+== rtdemo, same bug hidden behind a MsgSend server   (expect exit 1)
+PASS  ctrl priority inversion: 0 us
+FAIL  ctrl blocking chain inversion: 7311.22 us > limit 0 us; 156 window(s), longest 673.247 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran
+   exit 1: as expected
+== rtdemo, behind the server, fixed   (expect exit 0)
+   exit 0: as expected
+== rt-tests pi_stress, PI removed (it still exits 0)   (expect exit 1)
+FAIL  high priority inversion: 1308.34 us > limit 0 us
+   exit 1: as expected
+== rt-tests pi_stress, unmodified   (expect exit 0)
+   exit 0: as expected
+== six processes in a Send/Reply ring   (expect exit 1)
+FAIL  no Send/Reply deadlock: 908407 us > limit 0 us; 1 deadlock(s) ...: qfaults[938003]/t1 -REPLY-> ... -SEND-> qfaults[938003]/t1
+   exit 1: as expected
+== same ring, last hop by MsgSendPulse()   (expect exit 0)
+   exit 0: as expected
+
+ALL 8 MATCH: every broken build fails the gate, every fixed one passes
+```
+
+In the third case the mutex-only check passes (0 us); only the chain check sees the inversion. The script exits 0 only
+if all 8 match. `ci/run.sh` runs it on every push, with a positive control that blinds the chain check and requires the
+script to fail. One capture, with an HTML report:
+
+```
+python3 -m qgate.cli check tests/real/tcg/nopi.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu --html report.html; echo "exit $?"
 ```
 
 ## Why a gate, not a trace viewer
@@ -250,7 +284,7 @@ CI builds it on every push, runs the full CI inside it and pushes it as `ghcr.io
 the short commit hash), so `docker run --rm ghcr.io/swiftbotlabs/qnx-qgate` works without building. To build it yourself:
 
 ```
-docker build -t qgate .qgate && docker run --rm qgate     # qgate's own CI on its committed QNX 8.0 captures: exit 0
+docker build -t qgate . && docker run --rm qgate     # qgate's own CI on its committed QNX 8.0 captures: exit 0
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/w" -w /w qgate \
   qgate check "$TRACE" -c qgate.toml -b baseline.json --platform qemu --junit qgate-junit.xml   # your trace
 ```

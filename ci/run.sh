@@ -32,7 +32,7 @@ gate() {  # gate NAME EXPECTED_RC CMD...   (EXPECTED_RC: 0, or 1 for a gate that
   [ "$rc" -eq "$want" ] || { verdict=FAIL; fails=$((fails + 1)); }
   printf '%-4s %-62s rc=%s want=%s %5.1fs\n' "$verdict" "$name" "$rc" "$want" \
     "$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{print b-a}')" >> "$log"
-  grep -E '^(Ran |OK|FAILED|FAIL |PASS |ERROR|INFO |publishable|BLOCKED|\| |mutation|SyntaxError)' "$tmp/out" | sed 's/^/       /' | head -12 >> "$log"
+  grep -E '^(Ran |OK|FAILED|FAIL |PASS |ERROR|INFO |publishable|BLOCKED|\| |mutation|SyntaxError|ALL |[0-9]+ OF )' "$tmp/out" | sed 's/^/       /' | head -12 >> "$log"
 }
 
 # 1. unit + real-capture tests (fail if zero tests ran)
@@ -47,6 +47,20 @@ gate "README check: rtdemo --no-pi capture fails the gate" 1 \
   python3 -m qgate.cli check tests/real/tcg/nopi.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu
 gate "README check: rtdemo good capture passes the gate" 0 \
   python3 -m qgate.cli check tests/real/tcg/good-1.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu
+
+gate "judge one-command check: 8 real captures, 4 broken fail + 4 fixed pass" 0 sh scripts/judge_check.sh
+judge_check_mutant() {  # positive control: with the chain check blind to REPLY edges, the one-command check must say so
+  rm -rf "$tmp/j" && mkdir "$tmp/j" && cp -r qgate scripts tests examples "$tmp/j/"
+  python3 - "$tmp/j/qgate/analyze.py" <<'PY' || return 3
+import sys
+p = sys.argv[1]; s = open(p).read()
+old = "                nxt = served_by.get(node)"
+if old not in s: sys.exit("mutation target not found")
+open(p, "w").write(s.replace(old, "                nxt = None", 1))
+PY
+  sh "$tmp/j/scripts/judge_check.sh"
+}
+gate "positive control: chain ignores REPLY edges -> judge one-command check fails" 1 judge_check_mutant
 
 # 3. every committed capture of the new checks and of third-party code, through the CLI, against its manifest
 while read -r f cfg plat want; do

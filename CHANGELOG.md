@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- `scripts/judge_check.sh`: one command, no SDP and no board, runs qgate on 8 committed real QNX 8.0 captures (rtdemo
+  direct and behind a server, rt-tests pi_stress, a six-process Send/Reply ring; broken and fixed each) and exits 0 only
+  if every exit code matches. A CI gate, plus a positive control (chain check blind to REPLY edges -> script fails).
+  Expected output in the README, with the first commit and a link to the rt-tests patch.
+- Codelab: the step 4 thread table is now a list (it read as loose words in text-only readers), and each step is
+  "Step N. title" on its own line with a "Time:" line, so no heading runs into the step before it.
 - Drop-in CI: `Dockerfile` (`python:3.11-slim` + `git` + `file`) runs `ci/run.sh` on the committed captures and is a
   ready `qgate` for your own traces; `.dockerignore` and a build-time guard keep QNX SDP output out of the image.
   A five-line "use qgate in your CI" shell snippet in the README and the codelab.
