@@ -40,13 +40,20 @@ telemetry thread. In about 30 minutes you will:</p>
 <li>Read the inversion line by line in the instrumented kernel's trace.</li>
 <li>Make a CI gate fail the build on it (<code>exit 1</code>), fix it, and watch the gate pass (<code>exit 0</code>).</li>
 <li>Hide the same bug behind a QNX message-passing server, and catch it there too.</li>
+<li>Catch a Send/Reply deadlock in a ring of six server processes (<code>qfaults deadlock --nodes 6</code>), with no thread
+   names configured.</li>
 </ol>
-<p>The 2-minute video of the same tool: https://youtu.be/vaYGuKzWtvo
-6. Catch a Send/Reply deadlock in a ring of six server processes (<code>qfaults deadlock --nodes 6</code>), with no thread
-   names configured.</p>
+<p>The 2-minute video of the same tool: https://youtu.be/vaYGuKzWtvo</p>
 <p>What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
 <a href="https://qnx.software/en/developers/get-started/qnx-everywhere">QNX Everywhere</a> licence, <code>qemu-system-x86_64</code>, Python 3.11+,
 and this repository: <code>git clone https://github.com/swiftbotlabs/qnx-qgate &amp;&amp; cd qnx-qgate</code>.</p>
+<p><strong>Not in the 30 minutes: getting the SDP.</strong> The step times start once QNX SDP 8.0 is installed. Before that you need a
+myQNX account and the free licence (QNX's own web forms), then the QNX Software Center
+downloads and installs SDP 8.0 plus four packages (<code>mkqnximage</code>, the QEMU target, the virtio startup and the
+microkernel tools): about 3.6 GB on disk. On our ARM64 Linux host (a home connection, the Software Center's x86_64
+command line under <code>qemu-user</code>) fetching the package lists and installing all of it took about 8 minutes, from the
+install logs; the account and licence came first and are not in that figure. Once the SDP is in, the rest is quick:
+<code>mkqnximage</code> builds the image in about 6 s, QNX 8.0 boots in QEMU in about 10 s, and <code>qcc</code> builds the demo in under 2 s. If you have no SDP yet, step 1 still works: it needs only Python.</p>
 </section>
 
 <section class="step" id="s2">
@@ -241,12 +248,14 @@ emulation speed doesn't change, so they are enforced everywhere.</p>
 instruction count, not the host clock. In five identical runs the <code>MsgSend</code> median was 26.924 µs every time and no run missed a deadline, against 57.6 to 84.8 µs and 17 to 67 misses without it (<code>tests/real/</code>). Use <code>--platform qemu-icount</code> and a baseline captured the same way.</p>
 <p>To run the gate in your own pipeline (any CI system: five lines of shell, Python 3.11+, nothing to install), put the
 trace your pipeline captured in <code>$TRACE</code> and your config and baseline next to your code:</p>
-<pre><code>git clone --depth 1 https://github.com/swiftbotlabs/qnx-qgate .qgate   # pin a commit with: git -C .qgate checkout &lt;hash&gt;
+<pre><code>git clone --depth 1 --branch v1.0.0 https://github.com/swiftbotlabs/qnx-qgate .qgate   # the release; or pin a commit
 export PYTHONPATH=&quot;$PWD/.qgate&quot;
 python3 -m qgate.cli check &quot;$TRACE&quot; -c qgate.toml -b baseline.json --platform qemu \
   --junit qgate-junit.xml --html qgate-report.html
 # exit 0 = pass; 1 = a check failed and 2 = a check could not be evaluated: both fail the job
 </code></pre>
+<p>On GitHub Actions the same gate is one step, pinned to the release: <code>uses: swiftbotlabs/qnx-qgate@v1</code> with
+<code>trace</code>, <code>config</code>, <code>baseline</code> and <code>platform</code> inputs (see the README).</p>
 <p>No Python on the runner? The repository's <code>Dockerfile</code> (<code>python:3.11-slim</code>) packages the same thing:
 <code>docker build -t qgate .qgate &amp;&amp; docker run --rm qgate</code> runs qgate's own CI on its committed QNX 8.0 captures (exit 0).</p>
 <p>Tip: the SDP host tools are x86_64 Linux binaries. On an ARM64 Linux host they also run under <code>qemu-user</code> (binfmt),
