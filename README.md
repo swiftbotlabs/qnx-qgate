@@ -6,7 +6,7 @@
 > - **Files:** [`scripts/capture.sh`](scripts/capture.sh) builds with `qcc`, makes the image with `mkqnximage`, boots the instrumented `procnto-smp-instr` and records with `tracelogger -w`; [`demo/rtdemo.c`](demo/rtdemo.c) and [`demo/qfaults.c`](demo/qfaults.c) use `ChannelCreate`/`MsgSend`/`MsgReceive`/`MsgReply`, `MsgSendPulse`, `InterruptAttachThread`/`InterruptWait` and PI mutexes; [`tests/real/`](tests/real/) holds the unmodified `traceprinter` captures.
 > - **Functions:** `qgate/kev.py` `parse_kev()` decodes the binary `.kev` kernel event trace with no SDP (checked against QNX's `traceprinter` on 464 captures), `qgate/trace.py` `parse_file()` reads either form; `qgate/analyze.py` `blocking_chain()`, `send_reply_deadlock()`, `irq_latency()` and `pulse_backlog()` work from the QNX kernel's thread states (`MUTEX`, `SEND`, `REPLY`, `RECEIVE`, `READY`) and kernel calls.
 > - **Output:** `sh scripts/judge_check.sh` ends with `ALL 10 MATCH: every broken build fails the gate, every fixed one passes` (10 QNX 8.0 captures).
-> - **Video:** 0:00 pi_stress on QNX 8.0 and the gate failing it; 1:40 one inversion window from the kernel trace; 1:53 a bug behind a `MsgSend()` server; 2:10 QEMU `-icount`.
+> - **Video:** 0:00 pi_stress on QNX 8.0 and the gate failing it; 1:28 an inversion through a POSIX message queue; 1:40 one inversion window from the kernel trace; 1:53 a bug behind a `MsgSend()` server; 2:10 140 builds re-traced on QNX 8.0.
 >
 > Version, target, toolchain: **QNX SDP 8.0**, target **QEMU x86_64** (`mkqnximage --type=qemu --arch=x86_64`), toolchain **`qcc -Vgcc_ntox86_64`**.
 
