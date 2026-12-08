@@ -4,7 +4,7 @@
 
 > **Where QNX 8.0 shows**
 > - **Files:** [`scripts/capture.sh`](scripts/capture.sh) builds with `qcc`, makes the image with `mkqnximage`, boots the instrumented `procnto-smp-instr` and records with `tracelogger -w`; [`demo/rtdemo.c`](demo/rtdemo.c) and [`demo/qfaults.c`](demo/qfaults.c) use `ChannelCreate`/`MsgSend`/`MsgReceive`/`MsgReply`, `MsgSendPulse`, `InterruptAttachThread`/`InterruptWait` and PI mutexes; [`tests/real/`](tests/real/) holds the unmodified `traceprinter` captures.
-> - **Functions:** `qgate/trace.py` `parse_file()` reads the QNX kernel event trace; `qgate/analyze.py` `blocking_chain()`, `send_reply_deadlock()`, `irq_latency()` and `pulse_backlog()` work from the QNX kernel's thread states (`MUTEX`, `SEND`, `REPLY`, `RECEIVE`, `READY`) and kernel calls.
+> - **Functions:** `qgate/kev.py` `parse_kev()` decodes the binary `.kev` kernel event trace with no SDP (checked against QNX's `traceprinter` on 464 captures), `qgate/trace.py` `parse_file()` reads either form; `qgate/analyze.py` `blocking_chain()`, `send_reply_deadlock()`, `irq_latency()` and `pulse_backlog()` work from the QNX kernel's thread states (`MUTEX`, `SEND`, `REPLY`, `RECEIVE`, `READY`) and kernel calls.
 > - **Output:** `sh scripts/judge_check.sh` ends with `ALL 10 MATCH: every broken build fails the gate, every fixed one passes` (10 QNX 8.0 captures).
 > - **Video:** 0:00 pi_stress on QNX 8.0 and the gate failing it; 1:40 one inversion window from the kernel trace; 1:53 a bug behind a `MsgSend()` server; 2:10 QEMU `-icount`.
 >
@@ -52,12 +52,11 @@ build flagged ([`bench/RESULTS.md`](bench/RESULTS.md), per-run detail in
 compiles for QNX 8.0 with a small glue layer. Two of its programs:
 
 - `pi_stress` with its mutex's priority inheritance removed (a one-line patch) **runs to completion and exits 0 in all
-  10 runs**, reporting every inversion as performed. qgate fails all 10 from the trace: 1,066 to 5,780 µs of
-  inversion, about one window per inversion (`high(3) -MUTEX-> low(1) READY while med(2) ran`). Unpatched, all 10 pass.
-- `cyclictest` at priority 20 next to a priority-30 load: qgate's timer-interrupt-to-thread latency is 2,790 to
-  9,897 µs (virtual time, QEMU `-icount`), against cyclictest's own Max of 2,953 to 10,832 µs. At priority 80 qgate
-  measures 7.6 to 9.5 µs and passes all 10. (With `-i 500`, cyclictest's own Max reaches 653 µs while the interrupt
-  to thread part stays under 10 µs: cyclictest measures from the requested wake-up time, qgate from the interrupt.)
+  10 runs**, reporting every inversion as performed. qgate fails all 10 from the trace, with about one inversion
+  window per inversion it performed (`high(3) -MUTEX-> low(1) READY while med(2) ran`). Unpatched, all 10 pass.
+- `cyclictest` at priority 20 next to a priority-30 load: qgate's timer-interrupt-to-thread check fails all 10 runs
+  (virtual time, QEMU `-icount`), in step with cyclictest's own Max. At priority 80 it passes all 10. (qgate measures
+  from the interrupt, cyclictest from the requested wake-up time, so the two differ by design.)
 
 **On an unmodified workload, with no planted bug.** rt-tests `pmqtest` (two pairs of threads at priority 80 and 79
 passing POSIX message-queue messages) next to rt-tests `hackbench` (20 threads at priority 10 moving data through pipes,
@@ -70,8 +69,8 @@ served by QNX's own `pipe` resource manager), both built from the release unchan
   waits on the pipe server per run, 8,980 to 19,679 were deferred replies: at some point during the wait every pipe
   thread was back in `MsgReceive`. A rule that treats a server waiting in `MsgReceive` as stuck reports a deadlock on
   this capture; `ci/run.sh` breaks qgate that way on purpose and requires the capture's test to fail.
-- **pmqtest's wake-up latency p99**: 2.83 to 3.83 µs in virtual time under `-icount` (enforced, limit 1,000 µs: PASS);
-  28 to 162 µs under plain QEMU, where it is reported, not enforced.
+- **pmqtest's wake-up latency p99** stays under its limit in every `-icount` run (enforced in virtual time: PASS);
+  under plain QEMU it is reported, not enforced.
 - **One run it refused to judge.** In one `-icount` run the 2-second trace window closed before the programs started (the
   trace holds only the shell's `sleep`). With no pmqtest thread in the trace qgate answered exit 2, never a pass. That
   capture is a committed test too.
@@ -99,19 +98,18 @@ layouts, 5 under plain QEMU and 5 under `-icount` each), every program exited 0 
 - **Control clients above io-sock's priority (30/25 vs io-sock's 21): qgate fails all 10.** The chain check followed
   998 to 1,032 of the subscriber's waits per run, 805 to 839 of them into io-sock, and found io-sock's threads holding
   its calls READY at 21 behind io-sock's work for priority-10 clients and, in 8 of 10 runs, behind the priority-25
-  publisher: `ctl_sub(30) -REPLY-> io-sock/t34(21) READY while ...` (one call waited 3.2 ms; the decoded events are in
-  the results). A finding about this deployment, not a bug claim: io-sock serves every client at its own priority.
+  publisher: `ctl_sub(30) -REPLY-> io-sock/t34(21) READY while ...` (the decoded events are in the results). A finding about this deployment, not a bug claim: io-sock serves every client at its own priority.
 - **Both fixes pass all 10 runs each**: the control clients at 20/15 (at or below io-sock), or the same 30/25 clients
   with io-sock started at 40 through its own tunable (`qnx.priority="40"`). No deadlock in any of the 30 runs after
   9,895 to 15,944 paired messages each.
 - **It found three qgate bugs, now fixed with tests and CI positive controls.** The previous release gated the wrong
   process in all 10 "above" runs (two processes run `mosquitto_sub`; it took the first, the priority-10 logger) and
-  passed 9 of them; it reported a 380 µs "deadlock" of a process waiting on itself (a `dup2()` connection, logged with
+  passed 9 of them; it reported a false "deadlock" of a process waiting on itself (a `dup2()` connection, logged with
   `_NTO_COF_DUP2`, read as the process's own channel); and its chain edges did not follow a call into a server that
   defers replies, as io-sock does. Committed captures: `tests/real/thirdparty/mosquitto-*`.
 
-In the rtdemo set, 5 of the 10 broken builds route the mutex through a server: the mutex-only check sees 0 µs in all
-5, and the chain check catches them (1,593 to 5,180 µs).
+In the rtdemo set, 5 of the 10 broken builds route the mutex through a server: the mutex-only check passes all
+5, and the chain check fails all 5.
 
 **Message queues.** A queue has no priority inheritance, so the usual fix doesn't apply: if the thread that writes to
 a queue runs below a CPU load, the reader waits however high its own priority is. `qfaults mqueue`
@@ -150,33 +148,34 @@ git clone https://github.com/swiftbotlabs/qnx-qgate && cd qnx-qgate
 sh scripts/judge_check.sh
 ```
 
-Expected output (abridged: the full run prints every check line):
+Expected output (abridged: the full run prints every check line; shown with `QGATE_OPTS=--no-times`, which replaces
+time values with ‹t›, see the licence note below):
 
 ```
 == rtdemo, mutex without priority inheritance   (expect exit 1)
-FAIL  ctrl priority inversion: 391.78 us > limit 0 us
-FAIL  ctrl blocking chain inversion: 10727.1 us > limit 0 us; 182 window(s), longest 766.094 us: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran
+FAIL  ctrl priority inversion: ‹t› > limit 0 us
+FAIL  ctrl blocking chain inversion: ‹t› > limit 0 us; 182 window(s), longest ‹t›: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran
    exit 1: as expected
 == rtdemo, fixed (priority inheritance on)   (expect exit 0)
    exit 0: as expected
 == rtdemo, same bug hidden behind a MsgSend server   (expect exit 1)
 PASS  ctrl priority inversion: 0 us
-FAIL  ctrl blocking chain inversion: 7311.22 us > limit 0 us; 156 window(s), longest 673.247 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran
+FAIL  ctrl blocking chain inversion: ‹t› > limit 0 us; 156 window(s), longest ‹t›: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran
    exit 1: as expected
 == rtdemo, behind the server, fixed   (expect exit 0)
    exit 0: as expected
 == rt-tests pi_stress, PI removed (it still exits 0)   (expect exit 1)
-FAIL  high priority inversion: 1308.34 us > limit 0 us
+FAIL  high priority inversion: ‹t› > limit 0 us
    exit 1: as expected
 == rt-tests pi_stress, unmodified   (expect exit 0)
    exit 0: as expected
 == six processes in a Send/Reply ring   (expect exit 1)
-FAIL  no Send/Reply deadlock: 908407 us > limit 0 us; 1 deadlock(s) ...: qfaults[938003]/t1 -REPLY-> ... -SEND-> qfaults[938003]/t1
+FAIL  no Send/Reply deadlock: ‹t› > limit 0 us; 1 deadlock(s) ...: qfaults[938003]/t1 -REPLY-> ... -SEND-> qfaults[938003]/t1
    exit 1: as expected
 == same ring, last hop by MsgSendPulse()   (expect exit 0)
    exit 0: as expected
 == message queue: writer below a CPU load   (expect exit 1)
-FAIL  ctrl blocking chain inversion (message queue): 1.41355e+06 us > limit 0 us; 1046 window(s), longest 42147.6 us: ctrl(60) -MQ-> qfaults/t2(10) READY while qfaults/t3(30) ran; ...
+FAIL  ctrl blocking chain inversion (message queue): ‹t› > limit 0 us; 1046 window(s), longest ‹t›: ctrl(60) -MQ-> qfaults/t2(10) READY while qfaults/t3(30) ran; ...
    exit 1: as expected
 == message queue: writer at the reader's priority   (expect exit 0)
    exit 0: as expected
@@ -184,7 +183,7 @@ FAIL  ctrl blocking chain inversion (message queue): 1.41355e+06 us > limit 0 us
 ALL 10 MATCH: every broken build fails the gate, every fixed one passes
 ```
 
-In the third case the mutex-only check passes (0 us); only the chain check sees the inversion. The script exits 0 only
+In the third case the mutex-only check passes; only the chain check sees the inversion. The script exits 0 only
 if all 8 match. `ci/run.sh` runs it on every push, with a positive control that blinds the chain check and requires the
 script to fail. One capture, with an HTML report:
 
@@ -232,59 +231,89 @@ run. The rtdemo captures:
 | capture (`tests/real/`) | rtdemo | gate | what failed |
 |---|---|---|---|
 | `tcg/good-1` … `good-5` | default | PASS, exit 0 (all five) | nothing |
-| `tcg/nopi` | `--no-pi` | FAIL, exit 1 | mutex inversion 391.8 µs; blocking chain 10,727 µs |
-| `tcg/slow` | `--msg-work-us 150` | FAIL, exit 1 | `MsgSend` p50 188.6 µs vs baseline 82.9 µs |
+| `tcg/nopi` | `--no-pi` | FAIL, exit 1 | mutex inversion; blocking chain |
+| `tcg/slow` | `--msg-work-us 150` | FAIL, exit 1 | `MsgSend` p50 over its baseline budget |
 | `tcg/via-server` | `--via-server` | PASS, exit 0 | nothing |
-| `tcg/via-server-nopi` | `--via-server --no-pi` | FAIL, exit 1 | blocking chain 7,311 µs (the mutex-only check sees 0 µs) |
+| `tcg/via-server-nopi` | `--via-server --no-pi` | FAIL, exit 1 | blocking chain (the mutex-only check passes) |
 | `icount/good-1` … `good-5` | default | PASS, exit 0 (all five) | nothing |
-| `icount/nopi` | `--no-pi` | FAIL, exit 1 | blocking chain 5,290 µs (the mutex-only check sees 0 µs) |
-| `icount/slow` | `--msg-work-us 150` | FAIL, exit 1 | `MsgSend` p50 157.0 µs vs baseline 26.9 µs |
+| `icount/nopi` | `--no-pi` | FAIL, exit 1 | blocking chain (the mutex-only check passes) |
+| `icount/slow` | `--msg-work-us 150` | FAIL, exit 1 | `MsgSend` p50 over its baseline budget |
 | `icount/via-server` | `--via-server` | PASS, exit 0 | nothing |
-| `icount/via-server-nopi` | `--via-server --no-pi` | FAIL, exit 1 | blocking chain 5,026 µs (the mutex-only check sees 0 µs) |
+| `icount/via-server-nopi` | `--via-server --no-pi` | FAIL, exit 1 | blocking chain (the mutex-only check passes) |
 | `video/good` | default (the run in the demo video) | PASS, exit 0 | nothing |
-| `video/nopi` | `--no-pi` (the run in the demo video) | FAIL, exit 1 | mutex inversion 7,748.1 µs in 85 windows, longest 2,374.6 µs; blocking chain 13,141 µs |
+| `video/nopi` | `--no-pi` (the run in the demo video) | FAIL, exit 1 | mutex inversion in 85 windows; blocking chain |
 
-Under plain QEMU the deadline-miss count could not have told these apart: the five correct runs logged 17 to 67 missed
-deadlines, the `--no-pi` run 16. That is why wall-clock checks are reported, not enforced, there.
+Under plain QEMU the deadline-miss count could not have told these apart: the correct runs missed as many deadlines as
+the `--no-pi` run. That is why wall-clock checks are reported, not enforced, there.
 
 The real-trace tests include a positive control: with the two inversion checks removed from the config, the `--no-pi`
 capture passes the gate (exit 0); with them in, it fails (exit 1). The checks catch the bug, not the test.
 
-## Repeatable timing in QEMU: `-icount` (measured)
+## Repeatable timing in QEMU: `-icount`
 
 With `-icount shift=0,sleep=off,align=off`, QEMU's guest clock follows the number of executed instructions instead of
 the host clock. We captured the same default run five times each way (`tests/real/tcg/good-*`, `tests/real/icount/good-*`)
-and measured the spread with `scripts/spread.py`:
-
-| metric (5 identical default runs each) | plain TCG: min – max | `-icount`: min – max |
-|---|---|---|
-| `MsgSend` round trip p50 | 57.6 – 84.8 µs (×1.47) | **26.924 µs in all five runs** |
-| `MsgSend` round trip p99 | 168.8 – 473.2 µs (×2.80) | 27.533 – 27.540 µs |
-| ctrl deadline misses (> 500 µs) | 17 – 67 | **0 in all five runs** |
-| ctrl wake-up latency p99 | 66.9 – 178.8 µs (×2.67) | 1.98 – 3.83 µs (×1.93) |
-| ctrl response time p99 | 484.3 – 554.1 µs (×1.14) | 128.0 – 188.5 µs (×1.47) |
-
-A capture took 28–30 s with `-icount` against 39–42 s without (`sleep=off` skips the guest's idle time;
-`tests/real/README.md`). `-icount` works under TCG with no KVM; no error to report.
+and compared the spread with `scripts/spread.py` (run it on those captures to see the values).
 
 What we learned from it:
 
-- **The message-passing timing repeats exactly.** The `MsgSend` median was the same to the nanosecond in all five runs,
-  so a tight regression budget becomes usable in CI. Under plain TCG the same metric moved 47 % between identical runs.
-- **Not everything freezes.** Wake-up and response-time tails still vary (×1.9 and ×1.5), most likely because device
+- **The message-passing timing repeats exactly.** The `MsgSend` median was identical in all five `-icount` runs, so a
+  tight regression budget becomes usable in CI. Under plain TCG the same metric moved between identical runs.
+- **Not everything freezes.** Wake-up and response-time tails still vary under `-icount`, most likely because device
   interrupts (serial console, network, entropy) still arrive on host time. Keep a margin on those limits.
 - **A repeatable schedule is also a fixed schedule.** Under `-icount` the threads always meet in the same phase. In our
-  `--no-pi` run the telemetry thread never collided with the lock: 0 deadline misses, and the mutex-only inversion check
-  saw 0 µs. The blocking-chain check still failed the build: for 5,290 µs, threads below ctrl's priority (mostly the app's
-  own client/server pair at 20, and `io-sock` at 21) ran while ctrl waited on the unboosted logger. Timing checks only see the schedules a run happens to hit; the causal check sees the
-  missing priority inheritance itself.
+  `--no-pi` run the telemetry thread never collided with the lock, and the mutex-only inversion check passed. The
+  blocking-chain check still failed the build: threads below ctrl's priority (mostly the app's own client/server pair
+  at 20, and `io-sock` at 21) ran while ctrl waited on the unboosted logger. Timing checks only see the schedules a run
+  happens to hit; the causal check sees the missing priority inheritance itself.
 
 So qgate has a third platform, `--platform qemu-icount`: wall-clock checks are enforced again, in virtual time, against
 a baseline captured the same way (`examples/rtdemo-icount-baseline.json`). They catch regressions in the code's own
 timing; they are not real-hardware latencies.
 
-> All numbers in this repository describe runs of our demo apps, of rt-tests and of Mosquitto under QEMU emulation.
-> They are not performance measurements of QNX or of those projects.
+> **No timing results are published here.** The QNX licence (section 4.6(i)) bars publishing results of a performance
+> evaluation of the QNX software without BlackBerry's written approval, so this README, the codelab and the entry show
+> verdicts, counts and blocking chains only. `qgate check --no-times` prints exactly that; run it without the flag on
+> your own captures to see the values. Gate verdicts never depend on QEMU's speed: the causal checks read event order.
+
+## Binary `.kev` traces, no SDP needed
+
+`qgate/kev.py` reads the file `tracelogger` writes: the text header, the system page, then 16-byte events (header word:
+structure, CPU, class, event code; then the cycle counter's low word and two payload words, with longer events spread
+over several records). The layout is the one in the SDP's public `<sys/trace.h>`; which payload word holds which
+parameter (`coid`, `rcvid`, the mutex `owner` word, `info->pid`, thread priorities, ...) is in `qgate/kevtable.py`. We
+built that table by matching our own captures event for event with the text QNX's `traceprinter` prints for them.
+
+`scripts/kev_crosscheck.py` is the proof, and you can rerun it on your own captures: for every `X.kev` with its
+`traceprinter` text next to it, both decoders must give the same events (cycle count, CPU, class, name), the same values
+for every parameter a check reads, and the same verdict for every check of the matching `examples/*.toml`. On 464 of
+our QNX 8.0 captures (32,031,789 events, 78,544,942 parameters, 1,788 check verdicts) it found no difference
+(`bench/kev-crosscheck.json`). Two naming details are allowed by design: a system-log event that `traceprinter` calls
+`SLOG` or `SLOG2` depending on its payload, and free-text log parameters, which no check reads.
+`QGATE_TRACEPRINTER=path` (or a path to the tool) makes qgate decode through the SDP's `traceprinter` instead.
+What we have not tested: aarch64 captures (the format is the same little-endian layout, but all our captures are x86_64).
+
+## `qgate explain`: a model says why, the re-trace proves it
+
+```
+export QGATE_LLM_KEY=...          # any OpenAI-compatible endpoint: QGATE_LLM_URL, QGATE_LLM_MODEL (default gemini-3.5-flash)
+qgate explain trace.kev -c examples/rtdemo.toml --platform qemu --source demo/rtdemo.c --context "rtdemo --seconds 1"
+qgate explain ... --prompt-only   # print exactly what would be sent, send nothing
+```
+
+The verdict never depends on a model: qgate fails the build from the kernel trace first. `explain` then gives the model
+what a reviewer would read: the failing checks with their blocking chains, the kernel events of the worst window (who
+ran, who blocked on what, with priorities, in order, filtered to the gated threads), the command line and the source
+(`--no-comments` strips comments). No time values are sent. The model answers with the cause, a code change and the
+checks it expects to turn green. You apply it, rebuild, re-trace, and only `qgate check` on the new trace counts.
+
+How good is it? `scripts/explain_eval.py` runs it on the 9 committed broken captures whose fix we know (the
+fixed build's capture passes the gate) and grades each answer against that known fix with a pattern written before the
+first run, applied to the model's fix only (our first grader also read the cause text and scored 6 of 9; we
+fixed the grader, not the answers). Every answer is saved whole in `bench/explain/`. With gemini-3.5-flash and every comment stripped from the
+sources: **4 of 9 right (deadlock ring, AB-BA lock order, message queue, interrupt handler)**. Where it was wrong it proposed a change that hides the symptom instead of the known fix: dropping the lock the logger takes (rtdemo), replying before taking the lock (behind a server), raising the consumer's priority when each pulse needs more work than the period allows (no priority fixes that), raising the broker's priority instead of io-sock's (Mosquitto). The interrupt answer names the right change (handler above the load) but puts it behind a new flag. pi_stress got no answer: the free API quota ran out. That is the point of the design: the model's fix is a suggestion, and the re-trace through the same gate decides. Limits: `demo/qfaults.c` and `demo/rtdemo.c` hold the broken and the
+fixed variant side by side behind a flag, so there the model must work out from the trace which variant ran and point
+at the right code; the rt-tests pi_stress and Mosquitto cases give it no source at all, only the command line.
 
 ## Use
 
@@ -294,7 +323,7 @@ qgate summary TRACE
 qgate baseline good1.kev good2.kev good3.kev -c qgate.toml -o baseline.json     # median of known-good runs
 qgate check TRACE -c qgate.toml -b baseline.json --platform qemu --junit junit.xml --html report.html
 ```
-`TRACE` is a binary `.kev` from `tracelogger -w` (decoded by the SDP's own `traceprinter`, which must be on `PATH`) or
+`TRACE` is a binary `.kev` from `tracelogger -w` (decoded by qgate itself, no SDP needed; see below) or
 its `traceprinter` text output, plain or `.gz`/`.xz`; the kind is detected from the content. `--platform` is
 `hardware` (default), `qemu` or `qemu-icount`.
 
@@ -334,8 +363,7 @@ python3 -m qgate.cli check "$TRACE" -c qgate.toml -b baseline.json --platform qe
 # exit 0 = pass; 1 = a check failed and 2 = a check could not be evaluated: both fail the job
 ```
 
-`$TRACE` is `traceprinter` text (plain, `.gz` or `.xz`), or the `.kev` itself on a runner where the SDP's
-`traceprinter` is on `PATH`. Your CI keeps the JUnit file as a test result and the HTML report as an artifact.
+`$TRACE` is the `.kev` itself (no SDP on the runner) or `traceprinter` text (plain, `.gz` or `.xz`). Your CI keeps the JUnit file as a test result and the HTML report as an artifact.
 
 **As a container.** [`Dockerfile`](Dockerfile) (`python:3.11-slim`, plus `git` and `file`) packages qgate and its own CI.
 CI builds it on every push, runs the full CI inside it and pushes it as `ghcr.io/swiftbotlabs/qnx-qgate` (`:latest` and

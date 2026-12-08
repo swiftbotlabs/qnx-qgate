@@ -36,7 +36,7 @@ What the runs found in qgate, each fixed with a test and a CI positive control:
   it could not decode and switched mutex edges off for the whole trace (still a pass, but blind to mutex rings). Refused
   unlocks are now skipped by the decode check; mutex edges stay on for all ten ptsematest runs.
 - During process exit the kernel makes an already DEAD thread READY and RUNNING again; the wake-up latency check counted
-  that as a 10.7 ms wake-up of rt-migrate-test's top task in a TCG run (reported only there, so no verdict changed).
+  that as a wake-up of rt-migrate-test's top task in a TCG run (reported only there, so no verdict changed).
   States after a thread's death are now ignored until a new thread takes the tid.
 
 One look-alike remains by design: the simple `inversion` rule (victim waits on a mutex while a lower-priority thread
@@ -72,26 +72,25 @@ messages delivered). Gate configs: [`examples/mosquitto.toml`](../examples/mosqu
 
 **What qgate reports.** In every "above" run both control clients fail the blocking-chain check, and only there:
 - The chain check followed 998 to 1,032 of the control subscriber's 1,024 to 1,033 waits per run, 805 to 839 of them
-  into io-sock (the rest: disk and process-manager calls while the programs load). Windows per run: 917 to 1,065;
-  total 36.8 to 40.0 ms under TCG, 3.4 to 4.1 ms of virtual time under `-icount`.
+  into io-sock (the rest: disk and process-manager calls while the programs load). Windows per run: 917 to 1,065.
 - What it shows: io-sock's threads run at their own priority, 21, also while they hold a priority-30 client's call
   (in each "above" run, at least 99.99% of io-sock's thread events carry priority 21). So when the subscriber calls
   io-sock, the io-sock thread that takes the call waits READY at 21 behind io-sock's other work for the priority-10
-  clients (86 to 100% of the window time) and, in 8 of 10 runs, behind the priority-25 publisher, a thread with no
+  clients and, in 8 of 10 runs, behind the priority-25 publisher, a thread with no
   part in the subscriber's work: a three-priority inversion through a server.
-- One such call in `tests/real/thirdparty/mosquitto-above-tcg-03.txt.gz`, decoded (times from the subscriber's send):
+- One such call in `tests/real/thirdparty/mosquitto-above-tcg-03.txt.gz`, decoded (events in trace order; times left out, see the README's licence note):
 
   ```
-     0.0 us  COMM   SND_MESSAGE    io-sock              rcvid 0x00000007    <- ctl subscriber (30) calls io-sock
-    57.7 us  THREAD THREADY        io-sock              tid 34 prio 21      <- the thread that will take it: READY at 21
-   129.7 us  THREAD THREPLY        mosquitto_sub(ctl)   tid 1 prio 30
-   169.2 us  THREAD THRUNNING      mosquitto_pub(ctl)   tid 1 prio 25       <- the priority-25 publisher runs
-   537.2 us  COMM   SND_MESSAGE    io-sock              rcvid 0x0000000b    <- and its own call is served first
-   617.0 us  THREAD THRUNNING      io-sock              tid 23 prio 21
-  1186.1 us  THREAD THRUNNING      mosquitto_pub(ctl)   tid 1 prio 25
-  1550.2 us  THREAD THRUNNING      io-sock              tid 24 prio 21
-  2971.6 us  THREAD THRUNNING      io-sock              tid 34 prio 21
-  3204.5 us  COMM   REC_MESSAGE    io-sock              rcvid 0x00000007    <- io-sock takes the subscriber's call
+  COMM   SND_MESSAGE    io-sock              rcvid 0x00000007    <- ctl subscriber (30) calls io-sock
+  THREAD THREADY        io-sock              tid 34 prio 21      <- the thread that will take it: READY at 21
+  THREAD THREPLY        mosquitto_sub(ctl)   tid 1 prio 30
+  THREAD THRUNNING      mosquitto_pub(ctl)   tid 1 prio 25       <- the priority-25 publisher runs
+  COMM   SND_MESSAGE    io-sock              rcvid 0x0000000b    <- and its own call is served first
+  THREAD THRUNNING      io-sock              tid 23 prio 21
+  THREAD THRUNNING      mosquitto_pub(ctl)   tid 1 prio 25
+  THREAD THRUNNING      io-sock              tid 24 prio 21
+  THREAD THRUNNING      io-sock              tid 34 prio 21
+  COMM   REC_MESSAGE    io-sock              rcvid 0x00000007    <- io-sock takes the subscriber's call
   ```
 - It is a finding about this deployment, not a bug claim against Mosquitto or io-sock: clients that run above io-sock's
   priority get their socket calls served at io-sock's priority. Both ways out pass the gate in all 10 runs each: keep
@@ -108,7 +107,7 @@ the previous qgate (`main`, 085f965), the same 30 runs give the wrong answer twi
   first one in the trace. In all 10 "above" runs that was the priority-10 logger, not the priority-30 control client,
   so 9 of the 10 passed. Now `prio` picks the process whose thread runs at that priority, and a name that still
   matches several processes is an error (exit 2), never a guess.
-- **A deadlock that was not.** In one "below" run the deadlock check reported `qrun -SEND-> qrun` for 380 us: qrun
+- **A deadlock that was not.** In one "below" run the deadlock check reported `qrun -SEND-> qrun`: qrun
   writing its exit line to stderr, a `dup2()` copy (the shell's `2>&1`) of its log file's connection. `ConnectAttach`
   logs a dup2 with `_NTO_COF_DUP2` and the source connection in `chid`; qgate read it as an attach to a channel of
   the process itself. Dup2 copies now take the source connection's server. This capture is

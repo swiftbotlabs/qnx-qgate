@@ -28,9 +28,9 @@
     },
     "control subscriber blocking chain inversion": {
      "status": "fail",
-     "value": 39430.44,
+     "value": null,
      "windows": 955,
-     "total_us": 39430.44,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1033,
      "victim_waits_followed": 998,
@@ -40,7 +40,7 @@
       "procnto-smp-instr": 79,
       "devc-ser8250": 1
      },
-     "longest_us": 779.479,
+     "longest_us": null,
      "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t24(21) READY while io-sock/t13(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 20785.9,
@@ -70,9 +70,9 @@
     },
     "control publisher blocking chain inversion": {
      "status": "fail",
-     "value": 61074.532,
+     "value": null,
      "windows": 1027,
-     "total_us": 61074.532,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1118,
      "victim_waits_followed": 1092,
@@ -82,7 +82,7 @@
       "devb-eide": 13,
       "devc-ser8250": 1
      },
-     "longest_us": 1593.822,
+     "longest_us": null,
      "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t24(21) READY while io-sock/t13(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 29465.8,
@@ -108,23 +108,23 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 826.2951589248437,
+     "value": null,
      "n": 6,
-     "p99": 826.295,
-     "max": 826.295
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 4491.18977121736,
+     "value": null,
      "n": 7,
-     "p99": 4491.19,
-     "max": 4491.19
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
     "sends_to_iosock": 838,
     "lower_prio_ran_before_receive": 8,
-    "longest_such_us": 769.4,
+    "longest_such_us": null,
     "iosock_thread_priorities": {
      "21": 28048
     }
@@ -158,9 +158,9 @@
     },
     "control subscriber blocking chain inversion": {
      "status": "fail",
-     "value": 36840.524,
+     "value": null,
      "windows": 1012,
-     "total_us": 36840.524,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1033,
      "victim_waits_followed": 1010,
@@ -170,7 +170,7 @@
       "procnto-smp-instr": 79,
       "devc-ser8250": 1
      },
-     "longest_us": 687.009,
+     "longest_us": null,
      "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t23(21) READY while procnto-smp-instr/t10(25) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 17285.0,
@@ -204,9 +204,9 @@
     },
     "control publisher blocking chain inversion": {
      "status": "fail",
-     "value": 56276.586,
+     "value": null,
      "windows": 1086,
-     "total_us": 56276.586,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1117,
      "victim_waits_followed": 1088,
@@ -216,7 +216,7 @@
       "devb-eide": 13,
       "devc-ser8250": 1
      },
-     "longest_us": 2045.962,
+     "longest_us": null,
      "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t24(21) READY while io-sock/t13(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 27148.7,
@@ -246,23 +246,23 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 907.8507932239687,
+     "value": null,
      "n": 7,
-     "p99": 907.851,
-     "max": 907.851
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 1082.8702841101426,
+     "value": null,
      "n": 6,
-     "p99": 1082.87,
-     "max": 1082.87
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
     "sends_to_iosock": 838,
     "lower_prio_ran_before_receive": 10,
-    "longest_such_us": 3613.7,
+    "longest_such_us": null,
     "iosock_thread_priorities": {
      "21": 27769,
      "25": 1
@@ -297,9 +297,9 @@
     },
     "control subscriber blocking chain inversion": {
      "status": "fail",
-     "value": 40009.454,
+     "value": null,
      "windows": 1037,
-     "total_us": 40009.454,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1031,
      "victim_waits_followed": 1030,
@@ -309,7 +309,7 @@
       "procnto-smp-instr": 78,
       "devc-ser8250": 1
      },
-     "longest_us": 1402.324,
+     "longest_us": null,
      "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t24(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 18853.1,
@@ -339,9 +339,9 @@
     },
     "control publisher blocking chain inversion": {
      "status": "fail",
-     "value": 51352.395,
+     "value": null,
      "windows": 1118,
-     "total_us": 51352.395,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1116,
      "victim_waits_followed": 1111,
@@ -351,7 +351,7 @@
       "devb-eide": 13,
       "devc-ser8250": 1
      },
-     "longest_us": 504.477,
+     "longest_us": null,
      "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t34(21) READY while io-sock/t13(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 24519.8,
@@ -381,23 +381,23 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 520.8290864741195,
+     "value": null,
      "n": 6,
-     "p99": 520.829,
-     "max": 520.829
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 493.8520572625899,
+     "value": null,
      "n": 6,
-     "p99": 493.852,
-     "max": 493.852
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
     "sends_to_iosock": 836,
     "lower_prio_ran_before_receive": 11,
-    "longest_such_us": 3204.5,
+    "longest_such_us": null,
     "iosock_thread_priorities": {
      "21": 27695,
      "25": 1
@@ -432,9 +432,9 @@
     },
     "control subscriber blocking chain inversion": {
      "status": "fail",
-     "value": 37325.948,
+     "value": null,
      "windows": 999,
-     "total_us": 37325.948,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1033,
      "victim_waits_followed": 1031,
@@ -444,7 +444,7 @@
       "procnto-smp-instr": 78,
       "devc-ser8250": 1
      },
-     "longest_us": 694.936,
+     "longest_us": null,
      "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t23(21) READY while io-sock/t13(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 19362.7,
@@ -466,9 +466,9 @@
     },
     "control publisher blocking chain inversion": {
      "status": "fail",
-     "value": 48200.118,
+     "value": null,
      "windows": 1060,
-     "total_us": 48200.118,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1116,
      "victim_waits_followed": 1112,
@@ -478,7 +478,7 @@
       "devb-eide": 13,
       "devc-ser8250": 1
      },
-     "longest_us": 799.567,
+     "longest_us": null,
      "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t34(21) READY while io-sock/t13(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 25163.6,
@@ -508,23 +508,23 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 239.22727078408775,
+     "value": null,
      "n": 7,
-     "p99": 239.227,
-     "max": 239.227
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 613.0079905934626,
+     "value": null,
      "n": 7,
-     "p99": 613.008,
-     "max": 613.008
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
     "sends_to_iosock": 838,
     "lower_prio_ran_before_receive": 2,
-    "longest_such_us": 270.8,
+    "longest_such_us": null,
     "iosock_thread_priorities": {
      "21": 27804
     }
@@ -558,9 +558,9 @@
     },
     "control subscriber blocking chain inversion": {
      "status": "fail",
-     "value": 37182.769,
+     "value": null,
      "windows": 1065,
-     "total_us": 37182.769,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1032,
      "victim_waits_followed": 1028,
@@ -570,7 +570,7 @@
       "procnto-smp-instr": 78,
       "devc-ser8250": 1
      },
-     "longest_us": 325.181,
+     "longest_us": null,
      "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t18(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 17251.6,
@@ -604,9 +604,9 @@
     },
     "control publisher blocking chain inversion": {
      "status": "fail",
-     "value": 53714.229,
+     "value": null,
      "windows": 1121,
-     "total_us": 53714.229,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1120,
      "victim_waits_followed": 1118,
@@ -616,7 +616,7 @@
       "devb-eide": 13,
       "devc-ser8250": 1
      },
-     "longest_us": 541.871,
+     "longest_us": null,
      "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t23(21) READY while io-sock/t14(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 25554.1,
@@ -646,23 +646,23 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 451.93272419985624,
+     "value": null,
      "n": 6,
-     "p99": 451.933,
-     "max": 451.933
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 706.6830176635762,
+     "value": null,
      "n": 7,
-     "p99": 706.683,
-     "max": 706.683
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
     "sends_to_iosock": 837,
     "lower_prio_ran_before_receive": 32,
-    "longest_such_us": 612.2,
+    "longest_such_us": null,
     "iosock_thread_priorities": {
      "21": 28003
     }
@@ -726,17 +726,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 20607.47975391758,
+     "value": null,
      "n": 7,
-     "p99": 20607.48,
-     "max": 20607.48
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 1577.113679017726,
+     "value": null,
      "n": 7,
-     "p99": 1577.114,
-     "max": 1577.114
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -807,17 +807,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 843.3412979284213,
+     "value": null,
      "n": 7,
-     "p99": 843.341,
-     "max": 843.341
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 2182.3519322551347,
+     "value": null,
      "n": 6,
-     "p99": 2182.352,
-     "max": 2182.352
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -887,17 +887,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 390.25204768424203,
+     "value": null,
      "n": 7,
-     "p99": 390.252,
-     "max": 390.252
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 354.5597994583526,
+     "value": null,
      "n": 6,
-     "p99": 354.56,
-     "max": 354.56
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -968,17 +968,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 273.58810993945167,
+     "value": null,
      "n": 6,
-     "p99": 273.588,
-     "max": 273.588
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 142.81182399985758,
+     "value": null,
      "n": 6,
-     "p99": 142.812,
-     "max": 142.812
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -1049,17 +1049,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 799.8866605521857,
+     "value": null,
      "n": 7,
-     "p99": 799.887,
-     "max": 799.887
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 1949.520100625027,
+     "value": null,
      "n": 8,
-     "p99": 1949.52,
-     "max": 1949.52
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -1129,17 +1129,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 4041.648371053247,
+     "value": null,
      "n": 11,
-     "p99": 4041.648,
-     "max": 4041.648
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 550.2971705692665,
+     "value": null,
      "n": 6,
-     "p99": 550.297,
-     "max": 550.297
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -1210,17 +1210,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 1071.8673246374683,
+     "value": null,
      "n": 7,
-     "p99": 1071.867,
-     "max": 1071.867
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 512.5485618480493,
+     "value": null,
      "n": 6,
-     "p99": 512.549,
-     "max": 512.549
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -1291,17 +1291,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 918.796586566342,
+     "value": null,
      "n": 7,
-     "p99": 918.797,
-     "max": 918.797
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 35992.61496172463,
+     "value": null,
      "n": 7,
-     "p99": 35992.615,
-     "max": 35992.615
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -1372,17 +1372,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 665.0366180062616,
+     "value": null,
      "n": 7,
-     "p99": 665.037,
-     "max": 665.037
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 2350.4739834002544,
+     "value": null,
      "n": 6,
-     "p99": 2350.474,
-     "max": 2350.474
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -1452,17 +1452,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "info",
-     "value": 543.1862561971114,
+     "value": null,
      "n": 7,
-     "p99": 543.186,
-     "max": 543.186
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "info",
-     "value": 658.2599475396308,
+     "value": null,
      "n": 6,
-     "p99": 658.26,
-     "max": 658.26
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -1502,9 +1502,9 @@
     },
     "control subscriber blocking chain inversion": {
      "status": "fail",
-     "value": 3627.736,
+     "value": null,
      "windows": 959,
-     "total_us": 3627.736,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1032,
      "victim_waits_followed": 1030,
@@ -1514,7 +1514,7 @@
       "procnto-smp-instr": 78,
       "devc-ser8250": 1
      },
-     "longest_us": 89.837,
+     "longest_us": null,
      "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t24(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 2134.6,
@@ -1540,9 +1540,9 @@
     },
     "control publisher blocking chain inversion": {
      "status": "fail",
-     "value": 4119.625,
+     "value": null,
      "windows": 965,
-     "total_us": 4119.625,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1114,
      "victim_waits_followed": 1112,
@@ -1552,7 +1552,7 @@
       "devb-eide": 13,
       "devc-ser8250": 1
      },
-     "longest_us": 105.562,
+     "longest_us": null,
      "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t24(21) READY while io-sock/t18(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 2330.8,
@@ -1574,23 +1574,23 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 37.11500371150037,
+     "value": null,
      "n": 6,
-     "p99": 37.115,
-     "max": 37.115
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 80.0740080074008,
+     "value": null,
      "n": 6,
-     "p99": 80.074,
-     "max": 80.074
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
     "sends_to_iosock": 837,
     "lower_prio_ran_before_receive": 4,
-    "longest_such_us": 17.8,
+    "longest_such_us": null,
     "iosock_thread_priorities": {
      "21": 26535
     }
@@ -1624,9 +1624,9 @@
     },
     "control subscriber blocking chain inversion": {
      "status": "fail",
-     "value": 4148.703,
+     "value": null,
      "windows": 1012,
-     "total_us": 4148.703,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1033,
      "victim_waits_followed": 1032,
@@ -1636,7 +1636,7 @@
       "procnto-smp-instr": 78,
       "devc-ser8250": 1
      },
-     "longest_us": 240.012,
+     "longest_us": null,
      "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while ctl_pub(25) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 2108.2,
@@ -1666,9 +1666,9 @@
     },
     "control publisher blocking chain inversion": {
      "status": "fail",
-     "value": 4077.799,
+     "value": null,
      "windows": 994,
-     "total_us": 4077.799,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1114,
      "victim_waits_followed": 1110,
@@ -1678,7 +1678,7 @@
       "devb-eide": 13,
       "devc-ser8250": 1
      },
-     "longest_us": 89.829,
+     "longest_us": null,
      "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t23(21) READY while io-sock/t34(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 2286.4,
@@ -1704,23 +1704,23 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 103.39101033910103,
+     "value": null,
      "n": 6,
-     "p99": 103.391,
-     "max": 103.391
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 103.66301036630104,
+     "value": null,
      "n": 6,
-     "p99": 103.663,
-     "max": 103.663
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
     "sends_to_iosock": 838,
     "lower_prio_ran_before_receive": 18,
-    "longest_such_us": 435.8,
+    "longest_such_us": null,
     "iosock_thread_priorities": {
      "21": 26661
     }
@@ -1754,9 +1754,9 @@
     },
     "control subscriber blocking chain inversion": {
      "status": "fail",
-     "value": 3566.428,
+     "value": null,
      "windows": 949,
-     "total_us": 3566.428,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1033,
      "victim_waits_followed": 1032,
@@ -1766,7 +1766,7 @@
       "procnto-smp-instr": 78,
       "devc-ser8250": 1
      },
-     "longest_us": 89.838,
+     "longest_us": null,
      "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t24(21) READY while io-sock/t34(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 2101.2,
@@ -1788,9 +1788,9 @@
     },
     "control publisher blocking chain inversion": {
      "status": "fail",
-     "value": 3943.403,
+     "value": null,
      "windows": 963,
-     "total_us": 3943.403,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1114,
      "victim_waits_followed": 1113,
@@ -1800,7 +1800,7 @@
       "devb-eide": 13,
       "devc-ser8250": 1
      },
-     "longest_us": 89.829,
+     "longest_us": null,
      "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t23(21) READY while io-sock/t24(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 2281.5,
@@ -1818,23 +1818,23 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 103.39101033910103,
+     "value": null,
      "n": 6,
-     "p99": 103.391,
-     "max": 103.391
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 103.66301036630104,
+     "value": null,
      "n": 7,
-     "p99": 103.663,
-     "max": 103.663
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
     "sends_to_iosock": 838,
     "lower_prio_ran_before_receive": 1,
-    "longest_such_us": 7.0,
+    "longest_such_us": null,
     "iosock_thread_priorities": {
      "21": 26416
     }
@@ -1868,9 +1868,9 @@
     },
     "control subscriber blocking chain inversion": {
      "status": "fail",
-     "value": 3375.746,
+     "value": null,
      "windows": 917,
-     "total_us": 3375.746,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1024,
      "victim_waits_followed": 1023,
@@ -1880,7 +1880,7 @@
       "procnto-smp-instr": 78,
       "devc-ser8250": 1
      },
-     "longest_us": 89.837,
+     "longest_us": null,
      "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t24(21) READY while io-sock/t34(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 1894.3,
@@ -1910,9 +1910,9 @@
     },
     "control publisher blocking chain inversion": {
      "status": "fail",
-     "value": 4200.908,
+     "value": null,
      "windows": 980,
-     "total_us": 4200.908,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1183,
      "victim_waits_followed": 1180,
@@ -1922,7 +1922,7 @@
       "devb-eide": 13,
       "devc-ser8250": 1
      },
-     "longest_us": 105.562,
+     "longest_us": null,
      "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t24(21) READY while io-sock/t18(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 2279.4,
@@ -1948,23 +1948,23 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 103.38701033870103,
+     "value": null,
      "n": 6,
-     "p99": 103.387,
-     "max": 103.387
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 103.65801036580103,
+     "value": null,
      "n": 6,
-     "p99": 103.658,
-     "max": 103.658
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
     "sends_to_iosock": 829,
     "lower_prio_ran_before_receive": 2,
-    "longest_such_us": 23.2,
+    "longest_such_us": null,
     "iosock_thread_priorities": {
      "21": 26840
     }
@@ -1998,9 +1998,9 @@
     },
     "control subscriber blocking chain inversion": {
      "status": "fail",
-     "value": 3572.933,
+     "value": null,
      "windows": 947,
-     "total_us": 3572.933,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1033,
      "victim_waits_followed": 1032,
@@ -2010,7 +2010,7 @@
       "procnto-smp-instr": 78,
       "devc-ser8250": 1
      },
-     "longest_us": 89.838,
+     "longest_us": null,
      "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t23(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 2106.0,
@@ -2027,9 +2027,9 @@
     },
     "control publisher blocking chain inversion": {
      "status": "fail",
-     "value": 4054.803,
+     "value": null,
      "windows": 963,
-     "total_us": 4054.803,
+     "total_us": null,
      "reply_edges": 0,
      "victim_waits": 1114,
      "victim_waits_followed": 1111,
@@ -2039,7 +2039,7 @@
       "devb-eide": 13,
       "devc-ser8250": 1
      },
-     "longest_us": 105.562,
+     "longest_us": null,
      "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t23(21) READY while io-sock/t18(21) ran",
      "ran_instead_us": {
       "io-sock/t13(21)": 2284.5,
@@ -2061,17 +2061,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 130.58501305850132,
+     "value": null,
      "n": 6,
-     "p99": 130.585,
-     "max": 130.585
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 13.250001325000133,
+     "value": null,
      "n": 6,
-     "p99": 13.25,
-     "max": 13.25
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -2142,17 +2142,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 125.39501253950125,
+     "value": null,
      "n": 7,
-     "p99": 125.395,
-     "max": 125.395
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 68.36200683620068,
+     "value": null,
      "n": 6,
-     "p99": 68.362,
-     "max": 68.362
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -2222,17 +2222,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 103.58201035820103,
+     "value": null,
      "n": 6,
-     "p99": 103.582,
-     "max": 103.582
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 103.67701036770103,
+     "value": null,
      "n": 6,
-     "p99": 103.677,
-     "max": 103.677
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -2302,17 +2302,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 103.58201035820103,
+     "value": null,
      "n": 6,
-     "p99": 103.582,
-     "max": 103.582
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 103.58501035850104,
+     "value": null,
      "n": 6,
-     "p99": 103.585,
-     "max": 103.585
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -2382,17 +2382,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 103.57801035780103,
+     "value": null,
      "n": 6,
-     "p99": 103.578,
-     "max": 103.578
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 103.58001035800103,
+     "value": null,
      "n": 6,
-     "p99": 103.58,
-     "max": 103.58
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -2462,17 +2462,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 103.58201035820103,
+     "value": null,
      "n": 7,
-     "p99": 103.582,
-     "max": 103.582
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 22.311002231100222,
+     "value": null,
      "n": 7,
-     "p99": 22.311,
-     "max": 22.311
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -2542,17 +2542,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 100.023010002301,
+     "value": null,
      "n": 6,
-     "p99": 100.023,
-     "max": 100.023
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 47.687004768700476,
+     "value": null,
      "n": 7,
-     "p99": 47.687,
-     "max": 47.687
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -2622,17 +2622,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 185.51701855170185,
+     "value": null,
      "n": 6,
-     "p99": 185.517,
-     "max": 185.517
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 230.98202309820232,
+     "value": null,
      "n": 6,
-     "p99": 230.982,
-     "max": 230.982
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -2702,17 +2702,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 103.39501033950103,
+     "value": null,
      "n": 6,
-     "p99": 103.395,
-     "max": 103.395
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 103.63901036390104,
+     "value": null,
      "n": 6,
-     "p99": 103.639,
-     "max": 103.639
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -2782,17 +2782,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 103.39101033910103,
+     "value": null,
      "n": 6,
-     "p99": 103.391,
-     "max": 103.391
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 103.63801036380103,
+     "value": null,
      "n": 7,
-     "p99": 103.638,
-     "max": 103.638
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {
@@ -2862,17 +2862,17 @@
     },
     "control subscriber wake-up latency p99": {
      "status": "pass",
-     "value": 22.00500220050022,
+     "value": null,
      "n": 6,
-     "p99": 22.005,
-     "max": 22.005
+     "p99": null,
+     "max": null
     },
     "control publisher wake-up latency p99": {
      "status": "pass",
-     "value": 103.63901036390104,
+     "value": null,
      "n": 6,
-     "p99": 103.639,
-     "max": 103.639
+     "p99": null,
+     "max": null
     }
    },
    "cross_check": {

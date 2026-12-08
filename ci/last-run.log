@@ -1,25 +1,25 @@
 qgate local CI
-date:    2026-12-07T16:53:32Z
-commit:  91f4341
-host:    Linux aarch64, Python 3.14.4
+date:    2026-12-08T08:30:57Z
+commit:  c2e83fa (+35 uncommitted changes)
+host:    Linux x86_64, Python 3.14.4
 reproduce: git checkout <commit>; ci/run.sh   (GitHub Actions runs the same script on every push)
 
-PASS unit + real-capture tests (python -m unittest)                 rc=0 want=0 212.0s
-       Ran 89 tests in 187.859s
+PASS unit + real-capture tests (python -m unittest)                 rc=0 want=0 105.5s
+       Ran 99 tests in 102.319s
        OK
-PASS README check: rtdemo --no-pi capture fails the gate            rc=1 want=1   2.2s
+PASS README check: rtdemo --no-pi capture fails the gate            rc=1 want=1   0.7s
        INFO  ctrl wake-up latency p99: [qemu: reported only] 74.971 us (baseline 79.8733)
        INFO  ctrl deadline misses (500 us): [qemu: reported only] 16 misses > limit 0 misses
        FAIL  ctrl priority inversion: 391.78 us > limit 0 us
        FAIL  ctrl blocking chain inversion: 10727.1 us > limit 0 us; 182 window(s), longest 766.094 us: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran
        PASS  client MsgSend round trip p50: 53.8718 us (baseline 82.9254)
-PASS README check: rtdemo good capture passes the gate              rc=0 want=0   1.5s
+PASS README check: rtdemo good capture passes the gate              rc=0 want=0   0.8s
        INFO  ctrl wake-up latency p99: [qemu: reported only] 66.9249 us (baseline 79.8733)
        INFO  ctrl deadline misses (500 us): [qemu: reported only] 54 misses > limit 0 misses
        PASS  ctrl priority inversion: 0 us
        PASS  ctrl blocking chain inversion: 0 us
        PASS  client MsgSend round trip p50: 59.5024 us (baseline 82.9254)
-PASS judge one-command check: 8 real captures, 4 broken fail + 4 fixed pass rc=0 want=0  18.5s
+PASS judge one-command check: 8 real captures, 4 broken fail + 4 fixed pass rc=0 want=0  19.3s
        FAIL  ctrl priority inversion: 391.78 us > limit 0 us
        FAIL  ctrl blocking chain inversion: 10727.1 us > limit 0 us; 182 window(s), longest 766.094 us: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran
        PASS  client MsgSend round trip p50: 53.8718 us (baseline 82.9254)
@@ -32,7 +32,7 @@ PASS judge one-command check: 8 real captures, 4 broken fail + 4 fixed pass rc=0
        PASS  ctrl priority inversion: 0 us
        PASS  ctrl blocking chain inversion: 0 us
        PASS  client MsgSend round trip p50: 54.6537 us (baseline 82.9254)
-PASS positive control: chain ignores REPLY edges -> judge one-command check fails rc=1 want=1  47.3s
+PASS positive control: chain ignores REPLY edges -> judge one-command check fails rc=1 want=1  19.1s
        FAIL  ctrl priority inversion: 391.78 us > limit 0 us
        FAIL  ctrl blocking chain inversion: 10727.1 us > limit 0 us; 182 window(s), longest 766.094 us: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran
        PASS  client MsgSend round trip p50: 53.8718 us (baseline 82.9254)
@@ -45,155 +45,155 @@ PASS positive control: chain ignores REPLY edges -> judge one-command check fail
        PASS  ctrl priority inversion: 0 us
        PASS  ctrl blocking chain inversion: 0 us
        PASS  client MsgSend round trip p50: 54.6537 us (baseline 82.9254)
-PASS capture deadlock-broken-09 (examples/deadlock.toml)            rc=1 want=1   0.7s
+PASS capture deadlock-broken-09 (examples/deadlock.toml)            rc=1 want=1   0.5s
        FAIL  no Send/Reply deadlock: 908407 us > limit 0 us; 1 deadlock(s) from 1092620.2 us (still deadlocked at end of trace): qfaults[938003]/t1 -REPLY-> qfaults[938005]/t1 -REPLY-> qfaults[938006]/t1 -REPLY-> qfaults[938007]/t1 -REPLY-> qfaults[938008]/t1 -REPLY-> qfaults[938009]/t1 -SEND-> qfaults[938003]/t1
-PASS capture deadlock-fixed-09 (examples/deadlock.toml)             rc=0 want=0   4.0s
+PASS capture deadlock-fixed-09 (examples/deadlock.toml)             rc=0 want=0   1.8s
        PASS  no Send/Reply deadlock: 0 us (5468 messages paired, 19 clients and 157 connections in the wait-for graph, 3 mutex waits with a known owner)
-PASS capture irq-broken-04 (examples/irq.toml)                      rc=1 want=1   0.8s
+PASS capture irq-broken-04 (examples/irq.toml)                      rc=1 want=1   0.3s
        FAIL  handler missed interrupts: 395 missed > limit 0 missed (402 interrupt wake-ups, 0 overruns, 395 missed while the handler was busy or READY, 178 absent while it waited)
        PASS  handler interrupt overruns: 0 overruns (402 interrupt wake-ups, 0 overruns)
        INFO  handler interrupt latency p99: [qemu: reported only] 2379.8 us > limit 500 us (402 interrupt wake-ups, 0 overruns)
-PASS capture irq-fixed-04 (examples/irq.toml)                       rc=0 want=0   1.1s
+PASS capture irq-fixed-04 (examples/irq.toml)                       rc=0 want=0   0.4s
        PASS  handler missed interrupts: 0 missed (989 interrupt wake-ups, 0 overruns, 0 missed while the handler was busy or READY, 0 absent while it waited)
        PASS  handler interrupt overruns: 0 overruns (989 interrupt wake-ups, 0 overruns)
        INFO  handler interrupt latency p99: [qemu: reported only] 89.779 us (989 interrupt wake-ups, 0 overruns)
-PASS capture pulse-broken-06 (examples/pulse.toml)                  rc=1 want=1   1.7s
+PASS capture pulse-broken-06 (examples/pulse.toml)                  rc=1 want=1   0.5s
        FAIL  consumer keeps up with its pulses: 21.268 % > limit 5 % (978 sent, 770 received, 208 queued at end)
        INFO  consumer pulse backlog (max depth): [qemu: reported only] 209 pulses > limit 8 pulses (978 sent, 770 received, 208 queued at end)
        INFO  consumer pulse age p99: [qemu: reported only] 206454 us > limit 2000 us (978 sent, 770 received, 208 queued at end)
-PASS capture pulse-fixed-06 (examples/pulse.toml)                   rc=0 want=0   1.2s
+PASS capture pulse-fixed-06 (examples/pulse.toml)                   rc=0 want=0   0.5s
        PASS  consumer keeps up with its pulses: 0 % (980 sent, 980 received, 0 queued at end)
        INFO  consumer pulse backlog (max depth): [qemu: reported only] 8 pulses (980 sent, 980 received, 0 queued at end)
        INFO  consumer pulse age p99: [qemu: reported only] 1814.28 us (980 sent, 980 received, 0 queued at end)
-PASS capture lockorder-broken-01 (examples/lockorder.toml)          rc=1 want=1   0.6s
+PASS capture lockorder-broken-01 (examples/lockorder.toml)          rc=1 want=1   0.2s
        FAIL  no deadlock (mutexes or Send/Reply): 1.1152e+06 us > limit 0 us; 1 deadlock(s) from 1119801.4 us (still deadlocked at end of trace): qfaults[589836]/t2 -MUTEX-> qfaults[589836]/t3 -MUTEX-> qfaults[589836]/t2
-PASS capture lockorder-fixed-01 (examples/lockorder.toml)           rc=0 want=0   0.8s
+PASS capture lockorder-fixed-01 (examples/lockorder.toml)           rc=0 want=0   0.5s
        PASS  no deadlock (mutexes or Send/Reply): 0 us (309 messages paired, 12 clients and 22 connections in the wait-for graph, 743 mutex waits with a known owner)
-PASS capture mqueue-broken-02 (examples/mqueue.toml)                rc=1 want=1   2.7s
+PASS capture mqueue-broken-02 (examples/mqueue.toml)                rc=1 want=1   0.9s
        FAIL  ctrl blocking chain inversion (message queue): 1.41355e+06 us > limit 0 us; 1046 window(s), longest 42147.6 us: ctrl(60) -MQ-> qfaults/t2(10) READY while qfaults/t3(30) ran; 1997 message-queue wait(s), 1996 followed to a thread already using that queue
-PASS capture mqueue-fixed-04 (examples/mqueue.toml)                 rc=0 want=0   1.8s
+PASS capture mqueue-fixed-04 (examples/mqueue.toml)                 rc=0 want=0   1.0s
        PASS  ctrl blocking chain inversion (message queue): 0 us; 1993 message-queue wait(s), 1992 followed to a thread already using that queue
-PASS capture pistress-bad-01 (examples/pi_stress.toml)              rc=1 want=1   2.8s
+PASS capture pistress-bad-01 (examples/pi_stress.toml)              rc=1 want=1   0.7s
        FAIL  high priority inversion: 1308.34 us > limit 0 us
        FAIL  high blocking chain inversion: 1308.34 us > limit 0 us; 306 window(s), longest 61.134 us: high(3) -MUTEX-> low(1) READY while med(2) ran
        PASS  no Send/Reply deadlock: 0 us (743 messages paired, 14 clients and 22 connections in the wait-for graph, 306 mutex waits with a known owner)
-PASS capture pistress-good-01 (examples/pi_stress.toml)             rc=0 want=0   1.1s
+PASS capture pistress-good-01 (examples/pi_stress.toml)             rc=0 want=0   0.7s
        PASS  high priority inversion: 0 us
        PASS  high blocking chain inversion: 0 us
        PASS  no Send/Reply deadlock: 0 us (770 messages paired, 15 clients and 22 connections in the wait-for graph, 306 mutex waits with a known owner)
-PASS capture cyclictest-bad-01 (examples/cyclictest.toml)           rc=1 want=1   1.2s
+PASS capture cyclictest-bad-01 (examples/cyclictest.toml)           rc=1 want=1   0.5s
        FAIL  timer interrupt -> cyclictest thread, max: [qemu-icount: virtual time] 2893.71 us > limit 1000 us (1000 interrupt wake-ups, 5 overruns)
        FAIL  cyclictest wake-up latency p99: [qemu-icount: virtual time] 1015.29 us > limit 1000 us
-PASS capture cyclictest-good-01 (examples/cyclictest.toml)          rc=0 want=0   1.4s
+PASS capture cyclictest-good-01 (examples/cyclictest.toml)          rc=0 want=0   0.5s
        PASS  timer interrupt -> cyclictest thread, max: [qemu-icount: virtual time] 7.615 us (1000 interrupt wake-ups, 0 overruns)
        PASS  cyclictest wake-up latency p99: [qemu-icount: virtual time] 1.542 us
-PASS capture pmqhb-tcg-01 (examples/pmqtest-hackbench.toml)         rc=0 want=0  10.3s
+PASS capture pmqhb-tcg-01 (examples/pmqtest-hackbench.toml)         rc=0 want=0   5.1s
        PASS  no Send/Reply deadlock: 0 us (17086 messages paired, 46 clients and 56 connections in the wait-for graph, 398 mutex waits with a known owner)
        INFO  pmqtest receiver #0 wake-up latency p99: [qemu: reported only] 34.6745 us
        INFO  pmqtest receiver #2 wake-up latency p99: [qemu: reported only] 111.36 us
-PASS capture pmqhb-icount-04 (examples/pmqtest-hackbench.toml)      rc=2 want=2   0.8s
+PASS capture pmqhb-icount-04 (examples/pmqtest-hackbench.toml)      rc=2 want=2   0.3s
        PASS  no Send/Reply deadlock: 0 us (479 messages paired, 11 clients and 11 connections in the wait-for graph, 7 mutex waits with a known owner)
        ERROR pmqtest receiver #0 wake-up latency p99: metric not found in trace (check selectors / tracing filters)
        ERROR pmqtest receiver #2 wake-up latency p99: metric not found in trace (check selectors / tracing filters)
-PASS capture ptsematest-tcg-01 (examples/ptsematest.toml)           rc=0 want=0   0.5s
+PASS capture ptsematest-tcg-01 (examples/ptsematest.toml)           rc=0 want=0   0.4s
        PASS  no Send/Reply or mutex deadlock: 0 us (547 messages paired, 15 clients and 22 connections in the wait-for graph, 2 mutex waits with a known owner)
        PASS  receiver #0 blocking chain inversion: 0 us
        INFO  receiver #0 wake-up latency p99: [qemu: reported only] 39.1679 us
 PASS capture ptsematest-tcg-01 (examples/ptsematest-naive.toml)     rc=1 want=1   0.4s
        FAIL  receiver #0 priority inversion (simple rule): 77.254 us > limit 0 us
-PASS capture sigwaittest-icount-01 (examples/sigwaittest.toml)      rc=0 want=0   1.9s
+PASS capture sigwaittest-icount-01 (examples/sigwaittest.toml)      rc=0 want=0   1.5s
        PASS  no Send/Reply deadlock: 0 us (627 messages paired, 16 clients and 22 connections in the wait-for graph, 0 mutex waits with a known owner)
        PASS  sigwaittest receiver #0 wake-up latency p99: [qemu-icount: virtual time] 2.897 us
        PASS  sigwaittest receiver #2 wake-up latency p99: [qemu-icount: virtual time] 2.294 us
-PASS capture signaltest-tcg-01 (examples/signaltest.toml)           rc=0 want=0   0.9s
+PASS capture signaltest-tcg-01 (examples/signaltest.toml)           rc=0 want=0   1.0s
        PASS  no Send/Reply deadlock: 0 us (540 messages paired, 13 clients and 21 connections in the wait-for graph, 0 mutex waits with a known owner)
        INFO  signaltest thread #0 wake-up latency p99: [qemu: reported only] 87.7208 us
        INFO  signaltest thread #1 wake-up latency p99: [qemu: reported only] 89.4711 us
-PASS capture rt-migrate-test-icount-01 (examples/rt-migrate-test.toml) rc=0 want=0   0.5s
+PASS capture rt-migrate-test-icount-01 (examples/rt-migrate-test.toml) rc=0 want=0   0.3s
        PASS  no Send/Reply deadlock: 0 us (554 messages paired, 15 clients and 23 connections in the wait-for graph, 0 mutex waits with a known owner)
        PASS  rt-migrate-test highest task wake-up latency p99: [qemu-icount: virtual time] 48.417 us
-PASS capture mosquitto-above-tcg-03 (examples/mosquitto.toml)       rc=1 want=1   5.4s
+PASS capture mosquitto-above-tcg-03 (examples/mosquitto.toml)       rc=1 want=1   6.1s
        PASS  no Send/Reply or mutex deadlock: 0 us (10453 messages paired, 37 clients and 110 connections in the wait-for graph, 19 mutex waits with a known owner)
        FAIL  control subscriber blocking chain inversion: 40009.5 us > limit 0 us; 1030 of 1031 waits followed (io-sock 837, devb-eide 114, procnto-smp-instr 78, devc-ser8250 1); 1037 window(s), longest 1402.32 us: ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t24(21) ran
        FAIL  control publisher blocking chain inversion: 51352.4 us > limit 0 us; 1111 of 1116 waits followed (io-sock 1028, procnto-smp-instr 69, devb-eide 13, devc-ser8250 1); 1118 window(s), longest 504.477 us: ctl_pub(25) -REPLY-> io-sock/t34(21) READY while io-sock/t13(21) ran
        INFO  control subscriber wake-up latency p99: [qemu: reported only] 520.829 us
        INFO  control publisher wake-up latency p99: [qemu: reported only] 493.852 us
-PASS capture mosquitto-iosock40-tcg-02 (examples/mosquitto.toml)    rc=0 want=0   8.0s
+PASS capture mosquitto-iosock40-tcg-02 (examples/mosquitto.toml)    rc=0 want=0   5.9s
        PASS  no Send/Reply or mutex deadlock: 0 us (10041 messages paired, 36 clients and 110 connections in the wait-for graph, 18 mutex waits with a known owner)
        PASS  control subscriber blocking chain inversion: 0 us; 1026 of 1033 waits followed (io-sock 833, devb-eide 114, procnto-smp-instr 78, devc-ser8250 1)
        PASS  control publisher blocking chain inversion: 0 us; 1172 of 1180 waits followed (io-sock 1089, procnto-smp-instr 69, devb-eide 13, devc-ser8250 1)
        INFO  control subscriber wake-up latency p99: [qemu: reported only] 1071.87 us > limit 1000 us
        INFO  control publisher wake-up latency p99: [qemu: reported only] 512.549 us
-PASS capture mosquitto-below-tcg-02 (examples/mosquitto-below.toml) rc=0 want=0   7.3s
+PASS capture mosquitto-below-tcg-02 (examples/mosquitto-below.toml) rc=0 want=0   6.1s
        PASS  no Send/Reply or mutex deadlock: 0 us (9895 messages paired, 38 clients and 110 connections in the wait-for graph, 20 mutex waits with a known owner)
        PASS  control subscriber blocking chain inversion: 0 us; 1029 of 1032 waits followed (io-sock 835, devb-eide 114, procnto-smp-instr 79, devc-ser8250 1)
        PASS  control publisher blocking chain inversion: 0 us; 1231 of 1239 waits followed (io-sock 1150, procnto-smp-instr 67, devb-eide 13, devc-ser8250 1)
        INFO  control subscriber wake-up latency p99: [qemu: reported only] 843.341 us
        INFO  control publisher wake-up latency p99: [qemu: reported only] 2182.35 us > limit 1000 us
-PASS positive control: deadlock fixpoint disabled -> tests fail     rc=1 want=1   0.3s
-       Ran 19 tests in 0.004s
+PASS positive control: deadlock fixpoint disabled -> tests fail     rc=1 want=1   0.2s
+       Ran 19 tests in 0.008s
        FAILED (failures=5)
-PASS positive control: missed-interrupt count disabled -> tests fail rc=1 want=1   0.1s
-       Ran 19 tests in 0.004s
+PASS positive control: missed-interrupt count disabled -> tests fail rc=1 want=1   0.2s
+       Ran 19 tests in 0.008s
        FAILED (failures=1)
-PASS positive control: pulse depth never grows -> tests fail        rc=1 want=1   0.1s
-       Ran 19 tests in 0.004s
+PASS positive control: pulse depth never grows -> tests fail        rc=1 want=1   0.2s
+       Ran 19 tests in 0.009s
        FAILED (failures=3)
-PASS positive control: chain check ignores REPLY edges -> tests fail rc=1 want=1   0.2s
-       Ran 9 tests in 0.089s
+PASS positive control: chain check ignores REPLY edges -> tests fail rc=1 want=1   0.3s
+       Ran 9 tests in 0.192s
        FAILED (failures=2)
-PASS positive control: inversion check sees no intruders -> tests fail rc=1 want=1  24.4s
-       Ran 10 tests in 24.207s
+PASS positive control: inversion check sees no intruders -> tests fail rc=1 want=1  26.7s
+       Ran 10 tests in 26.572s
        FAILED (failures=3)
-PASS positive control: absent victim passes again -> tests fail     rc=1 want=1   0.6s
-       Ran 19 tests in 0.007s
+PASS positive control: absent victim passes again -> tests fail     rc=1 want=1   0.2s
+       Ran 19 tests in 0.008s
        FAILED (failures=1)
-PASS positive control: server waiting in MsgReceive counted as stuck -> real hackbench capture fails rc=1 want=1   5.7s
-       Ran 2 tests in 5.398s
+PASS positive control: server waiting in MsgReceive counted as stuck -> real hackbench capture fails rc=1 want=1   5.0s
+       Ran 2 tests in 4.788s
        FAILED (failures=1)
-PASS positive control: chain check ignores message-queue edges -> real mqueue capture fails rc=1 want=1   3.4s
-       Ran 2 tests in 2.707s
+PASS positive control: chain check ignores message-queue edges -> real mqueue capture fails rc=1 want=1   3.0s
+       Ran 2 tests in 2.549s
        FAILED (failures=1)
-PASS positive control: intruder below the chain end counted -> tests fail rc=1 want=1   0.5s
+PASS positive control: intruder below the chain end counted -> tests fail rc=1 want=1   0.2s
        Ran 7 tests in 0.004s
        FAILED (failures=1)
-PASS positive control: mqueue check that saw no queue wait passes -> tests fail rc=1 want=1   0.5s
-       Ran 7 tests in 0.017s
+PASS positive control: mqueue check that saw no queue wait passes -> tests fail rc=1 want=1   0.2s
+       Ran 7 tests in 0.003s
        FAILED (failures=1)
-PASS positive control: deadlock check that examined nothing passes -> tests fail rc=1 want=1   0.5s
-       Ran 19 tests in 0.009s
+PASS positive control: deadlock check that examined nothing passes -> tests fail rc=1 want=1   0.2s
+       Ran 19 tests in 0.008s
        FAILED (failures=1)
-PASS positive control: deadlock check ignores mutex owners -> tests fail rc=1 want=1   1.4s
-       Ran 2 tests in 1.036s
+PASS positive control: deadlock check ignores mutex owners -> tests fail rc=1 want=1   1.1s
+       Ran 2 tests in 0.917s
        FAILED (failures=1)
 PASS positive control: an old lock call names the owner of a later wait -> tests fail rc=1 want=1   0.2s
-       Ran 19 tests in 0.007s
+       Ran 19 tests in 0.009s
        FAILED (failures=1)
-PASS positive control: kernel-refused unlocks count as owner-word mismatches -> real ptsematest test fails rc=1 want=1   0.4s
-       Ran 6 tests in 0.244s
+PASS positive control: kernel-refused unlocks count as owner-word mismatches -> real ptsematest test fails rc=1 want=1   0.5s
+       Ran 6 tests in 0.363s
        FAILED (failures=2)
-PASS positive control: a dead thread's teardown counted as a wake-up -> tests fail rc=1 want=1   0.4s
-       Ran 6 tests in 0.215s
+PASS positive control: a dead thread's teardown counted as a wake-up -> tests fail rc=1 want=1   0.5s
+       Ran 6 tests in 0.320s
        FAILED (failures=2)
 PASS positive control: a MsgSend not bound to the server thread it woke -> tests fail rc=1 want=1   0.2s
-       Ran 10 tests in 0.004s
+       Ran 10 tests in 0.005s
        FAILED (failures=3)
-PASS positive control: a deferred reply keeps the old server thread in the chain -> tests fail rc=1 want=1   0.1s
-       Ran 10 tests in 0.002s
+PASS positive control: a deferred reply keeps the old server thread in the chain -> tests fail rc=1 want=1   0.2s
+       Ran 10 tests in 0.005s
        FAILED (failures=1)
-PASS positive control: chain check that followed too few waits passes -> tests fail rc=1 want=1   0.1s
-       Ran 10 tests in 0.003s
+PASS positive control: chain check that followed too few waits passes -> tests fail rc=1 want=1   0.2s
+       Ran 10 tests in 0.004s
        FAILED (failures=1)
-PASS positive control: two processes of one program, first one taken -> real Mosquitto test fails rc=1 want=1   8.1s
-       Ran 4 tests in 6.212s
+PASS positive control: two processes of one program, first one taken -> real Mosquitto test fails rc=1 want=1   9.4s
+       Ran 4 tests in 8.060s
        FAILED (failures=2)
-PASS positive control: dup2() copies read as own channels -> real Mosquitto capture deadlocks rc=1 want=1   9.0s
-       Ran 2 tests in 7.108s
+PASS positive control: dup2() copies read as own channels -> real Mosquitto capture deadlocks rc=1 want=1   7.9s
+       Ran 2 tests in 6.557s
        FAILED (failures=2)
-PASS re-trace results: every broken build caught, no false alarm, README table = bench/RESULTS.md rc=0 want=0   0.1s
+PASS re-trace results: every broken build caught, no false alarm, README table = bench/RESULTS.md rc=0 want=0   0.0s
        | 140 re-traced runs, 7 bug classes, table matches README
-PASS publishable (no SDP files, binaries or secrets)                rc=0 want=0   5.1s
-       publishable: OK (157 files)
+PASS publishable (no SDP files, binaries or secrets)                rc=0 want=0   2.4s
+       publishable: OK (174 files)
 PASS positive control: publish check without `file` refuses to run  rc=1 want=1   0.1s
 PASS container: .dockerignore + Dockerfile keep QNX SDP output out of the image rc=0 want=0   0.0s
        | .dockerignore covers 4 SDP output patterns; Dockerfile guard present

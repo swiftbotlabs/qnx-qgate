@@ -4,9 +4,9 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "915491 us > limit 0 us; 1 deadlock(s) from 1085088.9 us (still deadlocked at end of trace): qfaults[593939]/t1 -REPLY-> qfaults[593941]/t1 -SEND-> qfaults[593939]/t1",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[593939]/t1 -REPLY-> qfaults[593941]/t1 -SEND-> qfaults[593939]/t1",
      "status": "fail",
-     "value": 915491.305
+     "value": null
     }
    },
    "command": "qfaults deadlock --nodes 2 --trip-ms 50 --seconds 1",
@@ -25,9 +25,9 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "821738 us > limit 0 us; 1 deadlock(s) from 1179211.4 us (still deadlocked at end of trace): qfaults[630803]/t1 -REPLY-> qfaults[630805]/t1 -SEND-> qfaults[630803]/t1",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[630803]/t1 -REPLY-> qfaults[630805]/t1 -SEND-> qfaults[630803]/t1",
      "status": "fail",
-     "value": 821737.995
+     "value": null
     }
    },
    "command": "qfaults deadlock --nodes 2 --trip-ms 150 --seconds 1",
@@ -46,9 +46,9 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "918969 us > limit 0 us; 1 deadlock(s) from 1081321.7 us (still deadlocked at end of trace): qfaults[667667]/t1 -REPLY-> qfaults[667669]/t1 -REPLY-> qfaults[667670]/t1 -SEND-> qfaults[667667]/t1",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[667667]/t1 -REPLY-> qfaults[667669]/t1 -REPLY-> qfaults[667670]/t1 -SEND-> qfaults[667667]/t1",
      "status": "fail",
-     "value": 918969.314
+     "value": null
     }
    },
    "command": "qfaults deadlock --nodes 3 --trip-ms 50 --seconds 1",
@@ -67,9 +67,9 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "788929 us > limit 0 us; 1 deadlock(s) from 1209471.2 us (still deadlocked at end of trace): qfaults[708627]/t1 -REPLY-> qfaults[708629]/t1 -REPLY-> qfaults[708630]/t1 -SEND-> qfaults[708627]/t1",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[708627]/t1 -REPLY-> qfaults[708629]/t1 -REPLY-> qfaults[708630]/t1 -SEND-> qfaults[708627]/t1",
      "status": "fail",
-     "value": 788928.633
+     "value": null
     }
    },
    "command": "qfaults deadlock --nodes 3 --trip-ms 150 --seconds 1",
@@ -88,9 +88,9 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "900881 us > limit 0 us; 1 deadlock(s) from 1099586.1 us (still deadlocked at end of trace): qfaults[749587]/t1 -REPLY-> qfaults[749589]/t1 -REPLY-> qfaults[749590]/t1 -REPLY-> qfaults[749591]/t1 -SEND-> qfaults[749587]/t1",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[749587]/t1 -REPLY-> qfaults[749589]/t1 -REPLY-> qfaults[749590]/t1 -REPLY-> qfaults[749591]/t1 -SEND-> qfaults[749587]/t1",
      "status": "fail",
-     "value": 900881.496
+     "value": null
     }
    },
    "command": "qfaults deadlock --nodes 4 --trip-ms 50 --seconds 1",
@@ -109,9 +109,9 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "802939 us > limit 0 us; 1 deadlock(s) from 1197155.0 us (still deadlocked at end of trace): qfaults[794643]/t1 -REPLY-> qfaults[794645]/t1 -REPLY-> qfaults[794646]/t1 -REPLY-> qfaults[794647]/t1 -SEND-> qfaults[794643]/t1",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[794643]/t1 -REPLY-> qfaults[794645]/t1 -REPLY-> qfaults[794646]/t1 -REPLY-> qfaults[794647]/t1 -SEND-> qfaults[794643]/t1",
      "status": "fail",
-     "value": 802938.601
+     "value": null
     }
    },
    "command": "qfaults deadlock --nodes 4 --trip-ms 150 --seconds 1",
@@ -130,9 +130,9 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "905149 us > limit 0 us; 1 deadlock(s) from 1095096.6 us (still deadlocked at end of trace): qfaults[839699]/t1 -REPLY-> qfaults[839701]/t1 -REPLY-> qfaults[839702]/t1 -REPLY-> qfaults[839703]/t1 -REPLY-> qfaults[839704]/t1 -SEND-> qfaults[839699]/t1",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[839699]/t1 -REPLY-> qfaults[839701]/t1 -REPLY-> qfaults[839702]/t1 -REPLY-> qfaults[839703]/t1 -REPLY-> qfaults[839704]/t1 -SEND-> qfaults[839699]/t1",
      "status": "fail",
-     "value": 905148.658
+     "value": null
     }
    },
    "command": "qfaults deadlock --nodes 5 --trip-ms 50 --seconds 1",
@@ -151,9 +151,9 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "807999 us > limit 0 us; 1 deadlock(s) from 1193162.9 us (still deadlocked at end of trace): qfaults[888851]/t1 -REPLY-> qfaults[888853]/t1 -REPLY-> qfaults[888854]/t1 -REPLY-> qfaults[888855]/t1 -REPLY-> qfaults[888856]/t1 -SEND-> qfaults[888851]/t1",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[888851]/t1 -REPLY-> qfaults[888853]/t1 -REPLY-> qfaults[888854]/t1 -REPLY-> qfaults[888855]/t1 -REPLY-> qfaults[888856]/t1 -SEND-> qfaults[888851]/t1",
      "status": "fail",
-     "value": 807998.835
+     "value": null
     }
    },
    "command": "qfaults deadlock --nodes 5 --trip-ms 150 --seconds 1",
@@ -172,9 +172,9 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "908407 us > limit 0 us; 1 deadlock(s) from 1092620.2 us (still deadlocked at end of trace): qfaults[938003]/t1 -REPLY-> qfaults[938005]/t1 -REPLY-> qfaults[938006]/t1 -REPLY-> qfaults[938007]/t1 -REPLY-> qfaults[938008]/t1 -REPLY-> qfaults[938009]/t1 -SEND-> qfaults[938003]/t1",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[938003]/t1 -REPLY-> qfaults[938005]/t1 -REPLY-> qfaults[938006]/t1 -REPLY-> qfaults[938007]/t1 -REPLY-> qfaults[938008]/t1 -REPLY-> qfaults[938009]/t1 -SEND-> qfaults[938003]/t1",
      "status": "fail",
-     "value": 908406.909
+     "value": null
     }
    },
    "command": "qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1",
@@ -193,9 +193,9 @@
   {
    "checks": {
     "no Send/Reply deadlock": {
-     "message": "788778 us > limit 0 us; 1 deadlock(s) from 1211418.5 us (still deadlocked at end of trace): qfaults[991251]/t1 -REPLY-> qfaults[991253]/t1 -REPLY-> qfaults[991254]/t1 -REPLY-> qfaults[991255]/t1 -REPLY-> qfaults[991256]/t1 -REPLY-> qfaults[991257]/t1 -SEND-> qfaults[991251]/t1",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[991251]/t1 -REPLY-> qfaults[991253]/t1 -REPLY-> qfaults[991254]/t1 -REPLY-> qfaults[991255]/t1 -REPLY-> qfaults[991256]/t1 -REPLY-> qfaults[991257]/t1 -SEND-> qfaults[991251]/t1",
      "status": "fail",
-     "value": 788778.444
+     "value": null
     }
    },
    "command": "qfaults deadlock --nodes 6 --trip-ms 150 --seconds 1",
@@ -424,9 +424,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 1778.11 us > limit 500 us (787 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (787 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 1778.105
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (787 interrupt wake-ups, 0 overruns)",
@@ -436,7 +436,7 @@
     "handler missed interrupts": {
      "message": "70 missed > limit 0 missed (787 interrupt wake-ups, 0 overruns, 70 missed while the handler was busy or READY, 151 absent while it waited)",
      "status": "fail",
-     "value": 70.0
+     "value": null
     }
    },
    "command": "qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 1500 --hog-period-us 5000 --seconds 1",
@@ -455,19 +455,19 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 2231.12 us > limit 500 us (626 interrupt wake-ups, 1 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (626 interrupt wake-ups, 1 overruns)",
      "status": "info",
-     "value": 2231.118
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "1 overruns > limit 0 overruns (626 interrupt wake-ups, 1 overruns)",
      "status": "fail",
-     "value": 1.0
+     "value": null
     },
     "handler missed interrupts": {
      "message": "210 missed > limit 0 missed (626 interrupt wake-ups, 1 overruns, 210 missed while the handler was busy or READY, 141 absent while it waited)",
      "status": "fail",
-     "value": 210.0
+     "value": null
     }
    },
    "command": "qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 2000 --hog-period-us 5000 --seconds 1",
@@ -486,9 +486,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 2293.65 us > limit 500 us (729 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (729 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 2293.65
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (729 interrupt wake-ups, 0 overruns)",
@@ -498,7 +498,7 @@
     "handler missed interrupts": {
      "message": "232 missed > limit 0 missed (729 interrupt wake-ups, 0 overruns, 232 missed while the handler was busy or READY, 24 absent while it waited)",
      "status": "fail",
-     "value": 232.0
+     "value": null
     }
    },
    "command": "qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 2500 --hog-period-us 5000 --seconds 1",
@@ -517,9 +517,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 2379.8 us > limit 500 us (402 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (402 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 2379.805
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (402 interrupt wake-ups, 0 overruns)",
@@ -529,7 +529,7 @@
     "handler missed interrupts": {
      "message": "395 missed > limit 0 missed (402 interrupt wake-ups, 0 overruns, 395 missed while the handler was busy or READY, 178 absent while it waited)",
      "status": "fail",
-     "value": 395.0
+     "value": null
     }
    },
    "command": "qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1",
@@ -548,9 +548,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 4499.06 us > limit 500 us (221 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (221 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 4499.065
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (221 interrupt wake-ups, 0 overruns)",
@@ -560,7 +560,7 @@
     "handler missed interrupts": {
      "message": "608 missed > limit 0 missed (221 interrupt wake-ups, 0 overruns, 608 missed while the handler was busy or READY, 136 absent while it waited)",
      "status": "fail",
-     "value": 608.0
+     "value": null
     }
    },
    "command": "qfaults irq --handler-prio 10 --hog-prio 30 --hog-burst-us 4000 --hog-period-us 5000 --seconds 1",
@@ -579,9 +579,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 1095 us > limit 500 us (958 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (958 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 1095.0
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (958 interrupt wake-ups, 0 overruns)",
@@ -591,7 +591,7 @@
     "handler missed interrupts": {
      "message": "7 missed > limit 0 missed (958 interrupt wake-ups, 0 overruns, 7 missed while the handler was busy or READY, 26 absent while it waited)",
      "status": "fail",
-     "value": 7.0
+     "value": null
     }
    },
    "command": "qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 1500 --hog-period-us 5000 --seconds 1",
@@ -610,9 +610,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 2144.22 us > limit 500 us (634 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (634 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 2144.215
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (634 interrupt wake-ups, 0 overruns)",
@@ -622,7 +622,7 @@
     "handler missed interrupts": {
      "message": "202 missed > limit 0 missed (634 interrupt wake-ups, 0 overruns, 202 missed while the handler was busy or READY, 142 absent while it waited)",
      "status": "fail",
-     "value": 202.0
+     "value": null
     }
    },
    "command": "qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 2000 --hog-period-us 5000 --seconds 1",
@@ -641,9 +641,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 2710.25 us > limit 500 us (563 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (563 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 2710.254
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (563 interrupt wake-ups, 0 overruns)",
@@ -653,7 +653,7 @@
     "handler missed interrupts": {
      "message": "238 missed > limit 0 missed (563 interrupt wake-ups, 0 overruns, 238 missed while the handler was busy or READY, 176 absent while it waited)",
      "status": "fail",
-     "value": 238.0
+     "value": null
     }
    },
    "command": "qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 2500 --hog-period-us 5000 --seconds 1",
@@ -672,9 +672,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 3282.17 us > limit 500 us (450 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (450 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 3282.166
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (450 interrupt wake-ups, 0 overruns)",
@@ -684,7 +684,7 @@
     "handler missed interrupts": {
      "message": "398 missed > limit 0 missed (450 interrupt wake-ups, 0 overruns, 398 missed while the handler was busy or READY, 124 absent while it waited)",
      "status": "fail",
-     "value": 398.0
+     "value": null
     }
    },
    "command": "qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1",
@@ -703,9 +703,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 8294.99 us > limit 500 us (273 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (273 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 8294.987
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (273 interrupt wake-ups, 0 overruns)",
@@ -715,7 +715,7 @@
     "handler missed interrupts": {
      "message": "670 missed > limit 0 missed (273 interrupt wake-ups, 0 overruns, 670 missed while the handler was busy or READY, 25 absent while it waited)",
      "status": "fail",
-     "value": 670.0
+     "value": null
     }
    },
    "command": "qfaults irq --handler-prio 25 --hog-prio 30 --hog-burst-us 4000 --hog-period-us 5000 --seconds 1",
@@ -734,9 +734,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 67.782 us (987 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a (987 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 67.782
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (987 interrupt wake-ups, 0 overruns)",
@@ -765,9 +765,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 69.031 us (990 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a (990 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 69.031
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (990 interrupt wake-ups, 0 overruns)",
@@ -796,9 +796,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 69.115 us (995 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a (995 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 69.115
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (995 interrupt wake-ups, 0 overruns)",
@@ -827,9 +827,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 89.779 us (989 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a (989 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 89.779
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (989 interrupt wake-ups, 0 overruns)",
@@ -858,9 +858,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 64.074 us (991 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a (991 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 64.074
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (991 interrupt wake-ups, 0 overruns)",
@@ -889,9 +889,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 58.533 us (968 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a (968 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 58.533
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (968 interrupt wake-ups, 0 overruns)",
@@ -920,9 +920,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 62.116 us (989 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a (989 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 62.116
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (989 interrupt wake-ups, 0 overruns)",
@@ -951,9 +951,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 68.99 us (989 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a (989 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 68.99
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (989 interrupt wake-ups, 0 overruns)",
@@ -982,9 +982,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 62.658 us (984 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a (984 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 62.658
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (984 interrupt wake-ups, 0 overruns)",
@@ -1013,9 +1013,9 @@
   {
    "checks": {
     "handler interrupt latency p99": {
-     "message": "[qemu: reported only] 66.615 us (951 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu: reported only] \u2039t\u203a (951 interrupt wake-ups, 0 overruns)",
      "status": "info",
-     "value": 66.615
+     "value": null
     },
     "handler interrupt overruns": {
      "message": "0 overruns (951 interrupt wake-ups, 0 overruns)",
@@ -1046,17 +1046,17 @@
     "consumer keeps up with its pulses": {
      "message": "22.9 % > limit 5 % (2000 sent, 1542 received, 458 queued at end)",
      "status": "fail",
-     "value": 22.9
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 226289 us > limit 2000 us (2000 sent, 1542 received, 458 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (2000 sent, 1542 received, 458 queued at end)",
      "status": "info",
-     "value": 226288.747
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 458 pulses > limit 8 pulses (2000 sent, 1542 received, 458 queued at end)",
      "status": "info",
-     "value": 458.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 500 --work-us 600 --seconds 1",
@@ -1077,17 +1077,17 @@
     "consumer keeps up with its pulses": {
      "message": "37.634 % > limit 5 % (1953 sent, 1218 received, 735 queued at end)",
      "status": "fail",
-     "value": 37.634
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 363873 us > limit 2000 us (1953 sent, 1218 received, 735 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (1953 sent, 1218 received, 735 queued at end)",
      "status": "info",
-     "value": 363872.973
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 736 pulses > limit 8 pulses (1953 sent, 1218 received, 735 queued at end)",
      "status": "info",
-     "value": 736.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 500 --work-us 750 --seconds 1",
@@ -1108,17 +1108,17 @@
     "consumer keeps up with its pulses": {
      "message": "52.327 % > limit 5 % (1955 sent, 932 received, 1023 queued at end)",
      "status": "fail",
-     "value": 52.327
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 506222 us > limit 2000 us (1955 sent, 932 received, 1023 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (1955 sent, 932 received, 1023 queued at end)",
      "status": "info",
-     "value": 506221.948
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 1024 pulses > limit 8 pulses (1955 sent, 932 received, 1023 queued at end)",
      "status": "info",
-     "value": 1024.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 500 --work-us 1000 --seconds 1",
@@ -1139,17 +1139,17 @@
     "consumer keeps up with its pulses": {
      "message": "69.474 % > limit 5 % (1959 sent, 598 received, 1361 queued at end)",
      "status": "fail",
-     "value": 69.474
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 673388 us > limit 2000 us (1959 sent, 598 received, 1361 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (1959 sent, 598 received, 1361 queued at end)",
      "status": "info",
-     "value": 673388.434
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 1361 pulses > limit 8 pulses (1959 sent, 598 received, 1361 queued at end)",
      "status": "info",
-     "value": 1361.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 500 --work-us 1500 --seconds 1",
@@ -1170,17 +1170,17 @@
     "consumer keeps up with its pulses": {
      "message": "75.638 % > limit 5 % (1958 sent, 477 received, 1481 queued at end)",
      "status": "fail",
-     "value": 75.638
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 734396 us > limit 2000 us (1958 sent, 477 received, 1481 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (1958 sent, 477 received, 1481 queued at end)",
      "status": "info",
-     "value": 734395.894
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 1482 pulses > limit 8 pulses (1958 sent, 477 received, 1481 queued at end)",
      "status": "info",
-     "value": 1482.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 500 --work-us 2000 --seconds 1",
@@ -1201,17 +1201,17 @@
     "consumer keeps up with its pulses": {
      "message": "21.268 % > limit 5 % (978 sent, 770 received, 208 queued at end)",
      "status": "fail",
-     "value": 21.268
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 206454 us > limit 2000 us (978 sent, 770 received, 208 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (978 sent, 770 received, 208 queued at end)",
      "status": "info",
-     "value": 206454.203
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 209 pulses > limit 8 pulses (978 sent, 770 received, 208 queued at end)",
      "status": "info",
-     "value": 209.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 1000 --work-us 1200 --seconds 1",
@@ -1232,17 +1232,17 @@
     "consumer keeps up with its pulses": {
      "message": "35.378 % > limit 5 % (978 sent, 632 received, 346 queued at end)",
      "status": "fail",
-     "value": 35.378
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 343440 us > limit 2000 us (978 sent, 632 received, 346 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (978 sent, 632 received, 346 queued at end)",
      "status": "info",
-     "value": 343439.592
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 347 pulses > limit 8 pulses (978 sent, 632 received, 346 queued at end)",
      "status": "info",
-     "value": 347.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 1000 --work-us 1500 --seconds 1",
@@ -1263,17 +1263,17 @@
     "consumer keeps up with its pulses": {
      "message": "51.125 % > limit 5 % (978 sent, 478 received, 500 queued at end)",
      "status": "fail",
-     "value": 51.125
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 496534 us > limit 2000 us (978 sent, 478 received, 500 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (978 sent, 478 received, 500 queued at end)",
      "status": "info",
-     "value": 496533.803
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 501 pulses > limit 8 pulses (978 sent, 478 received, 500 queued at end)",
      "status": "info",
-     "value": 501.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 1000 --work-us 2000 --seconds 1",
@@ -1294,17 +1294,17 @@
     "consumer keeps up with its pulses": {
      "message": "67.314 % > limit 5 % (979 sent, 320 received, 659 queued at end)",
      "status": "fail",
-     "value": 67.314
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 651453 us > limit 2000 us (979 sent, 320 received, 659 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (979 sent, 320 received, 659 queued at end)",
      "status": "info",
-     "value": 651452.934
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 659 pulses > limit 8 pulses (979 sent, 320 received, 659 queued at end)",
      "status": "info",
-     "value": 659.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 1000 --work-us 3000 --seconds 1",
@@ -1325,17 +1325,17 @@
     "consumer keeps up with its pulses": {
      "message": "75.512 % > limit 5 % (976 sent, 239 received, 737 queued at end)",
      "status": "fail",
-     "value": 75.512
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 731829 us > limit 2000 us (976 sent, 239 received, 737 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (976 sent, 239 received, 737 queued at end)",
      "status": "info",
-     "value": 731829.26
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 738 pulses > limit 8 pulses (976 sent, 239 received, 737 queued at end)",
      "status": "info",
-     "value": 738.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 1000 --work-us 4000 --seconds 1",
@@ -1359,14 +1359,14 @@
      "value": 0.0
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 2591.25 us > limit 2000 us (1955 sent, 1955 received, 0 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (1955 sent, 1955 received, 0 queued at end)",
      "status": "info",
-     "value": 2591.248
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 18 pulses > limit 8 pulses (1955 sent, 1955 received, 0 queued at end)",
      "status": "info",
-     "value": 18.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 500 --work-us 100 --seconds 1",
@@ -1390,14 +1390,14 @@
      "value": 0.0
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 3042.66 us > limit 2000 us (1952 sent, 1952 received, 0 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (1952 sent, 1952 received, 0 queued at end)",
      "status": "info",
-     "value": 3042.66
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 21 pulses > limit 8 pulses (1952 sent, 1952 received, 0 queued at end)",
      "status": "info",
-     "value": 21.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 500 --work-us 150 --seconds 1",
@@ -1421,14 +1421,14 @@
      "value": 0.0
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 7047.76 us > limit 2000 us (1952 sent, 1952 received, 0 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (1952 sent, 1952 received, 0 queued at end)",
      "status": "info",
-     "value": 7047.755
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 24 pulses > limit 8 pulses (1952 sent, 1952 received, 0 queued at end)",
      "status": "info",
-     "value": 24.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 500 --work-us 200 --seconds 1",
@@ -1452,14 +1452,14 @@
      "value": 0.0
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 4168.58 us > limit 2000 us (1958 sent, 1958 received, 0 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (1958 sent, 1958 received, 0 queued at end)",
      "status": "info",
-     "value": 4168.581
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 18 pulses > limit 8 pulses (1958 sent, 1958 received, 0 queued at end)",
      "status": "info",
-     "value": 18.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 500 --work-us 250 --seconds 1",
@@ -1483,14 +1483,14 @@
      "value": 0.0
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 5949.37 us > limit 2000 us (1960 sent, 1960 received, 0 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (1960 sent, 1960 received, 0 queued at end)",
      "status": "info",
-     "value": 5949.366
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 17 pulses > limit 8 pulses (1960 sent, 1960 received, 0 queued at end)",
      "status": "info",
-     "value": 17.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 500 --work-us 300 --seconds 1",
@@ -1514,14 +1514,14 @@
      "value": 0.0
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 1814.28 us (980 sent, 980 received, 0 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a (980 sent, 980 received, 0 queued at end)",
      "status": "info",
-     "value": 1814.282
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 8 pulses (980 sent, 980 received, 0 queued at end)",
      "status": "info",
-     "value": 8.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 1000 --work-us 200 --seconds 1",
@@ -1545,14 +1545,14 @@
      "value": 0.0
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 4626.71 us > limit 2000 us (977 sent, 977 received, 0 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (977 sent, 977 received, 0 queued at end)",
      "status": "info",
-     "value": 4626.71
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 9 pulses > limit 8 pulses (977 sent, 977 received, 0 queued at end)",
      "status": "info",
-     "value": 9.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 1000 --work-us 300 --seconds 1",
@@ -1576,14 +1576,14 @@
      "value": 0.0
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 985.922 us (963 sent, 963 received, 0 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a (963 sent, 963 received, 0 queued at end)",
      "status": "info",
-     "value": 985.922
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 4 pulses (963 sent, 963 received, 0 queued at end)",
      "status": "info",
-     "value": 4.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 1000 --work-us 400 --seconds 1",
@@ -1607,14 +1607,14 @@
      "value": 0.0
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 3593.31 us > limit 2000 us (979 sent, 979 received, 0 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (979 sent, 979 received, 0 queued at end)",
      "status": "info",
-     "value": 3593.314
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 9 pulses > limit 8 pulses (979 sent, 979 received, 0 queued at end)",
      "status": "info",
-     "value": 9.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 1000 --work-us 500 --seconds 1",
@@ -1635,17 +1635,17 @@
     "consumer keeps up with its pulses": {
      "message": "0.307 % (977 sent, 974 received, 3 queued at end)",
      "status": "pass",
-     "value": 0.307
+     "value": null
     },
     "consumer pulse age p99": {
-     "message": "[qemu: reported only] 21742.3 us > limit 2000 us (977 sent, 974 received, 3 queued at end)",
+     "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (977 sent, 974 received, 3 queued at end)",
      "status": "info",
-     "value": 21742.312
+     "value": null
     },
     "consumer pulse backlog (max depth)": {
      "message": "[qemu: reported only] 25 pulses > limit 8 pulses (977 sent, 974 received, 3 queued at end)",
      "status": "info",
-     "value": 25.0
+     "value": null
     }
    },
    "command": "qfaults pulse --period-us 1000 --work-us 600 --seconds 1",
@@ -1974,14 +1974,14 @@
   {
    "checks": {
     "high blocking chain inversion": {
-     "message": "1308.34 us > limit 0 us; 306 window(s), longest 61.134 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "message": "\u2039t\u203a > limit 0 us; 306 window(s), longest \u2039t\u203a: high(3) -MUTEX-> low(1) READY while med(2) ran",
      "status": "fail",
-     "value": 1308.336
+     "value": null
     },
     "high priority inversion": {
-     "message": "1308.34 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 1308.336
+     "value": null
     },
     "no Send/Reply deadlock": {
      "message": "0 us (743 messages paired, 14 clients and 22 connections in the wait-for graph, 306 mutex waits with a known owner)",
@@ -2005,14 +2005,14 @@
   {
    "checks": {
     "high blocking chain inversion": {
-     "message": "2363.3 us > limit 0 us; 610 window(s), longest 66.014 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "message": "\u2039t\u203a > limit 0 us; 610 window(s), longest \u2039t\u203a: high(3) -MUTEX-> low(1) READY while med(2) ran",
      "status": "fail",
-     "value": 2363.305
+     "value": null
     },
     "high priority inversion": {
-     "message": "2363.3 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 2363.305
+     "value": null
     },
     "no Send/Reply deadlock": {
      "message": "0 us (748 messages paired, 12 clients and 22 connections in the wait-for graph, 601 mutex waits with a known owner)",
@@ -2036,14 +2036,14 @@
   {
    "checks": {
     "high blocking chain inversion": {
-     "message": "3328.94 us > limit 0 us; 911 window(s), longest 62.636 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "message": "\u2039t\u203a > limit 0 us; 911 window(s), longest \u2039t\u203a: high(3) -MUTEX-> low(1) READY while med(2) ran",
      "status": "fail",
-     "value": 3328.941
+     "value": null
     },
     "high priority inversion": {
-     "message": "3328.94 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 3328.941
+     "value": null
     },
     "no Send/Reply deadlock": {
      "message": "0 us (767 messages paired, 12 clients and 22 connections in the wait-for graph, 901 mutex waits with a known owner)",
@@ -2067,14 +2067,14 @@
   {
    "checks": {
     "high blocking chain inversion": {
-     "message": "4259.88 us > limit 0 us; 1213 window(s), longest 36.656 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "message": "\u2039t\u203a > limit 0 us; 1213 window(s), longest \u2039t\u203a: high(3) -MUTEX-> low(1) READY while med(2) ran",
      "status": "fail",
-     "value": 4259.877
+     "value": null
     },
     "high priority inversion": {
-     "message": "4259.88 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 4259.877
+     "value": null
     },
     "no Send/Reply deadlock": {
      "message": "0 us (791 messages paired, 12 clients and 22 connections in the wait-for graph, 1201 mutex waits with a known owner)",
@@ -2098,14 +2098,14 @@
   {
    "checks": {
     "high blocking chain inversion": {
-     "message": "5560.99 us > limit 0 us; 1516 window(s), longest 80.775 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "message": "\u2039t\u203a > limit 0 us; 1516 window(s), longest \u2039t\u203a: high(3) -MUTEX-> low(1) READY while med(2) ran",
      "status": "fail",
-     "value": 5560.988
+     "value": null
     },
     "high priority inversion": {
-     "message": "5560.99 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 5560.988
+     "value": null
     },
     "no Send/Reply deadlock": {
      "message": "0 us (881 messages paired, 12 clients and 22 connections in the wait-for graph, 1504 mutex waits with a known owner)",
@@ -2129,14 +2129,14 @@
   {
    "checks": {
     "high blocking chain inversion": {
-     "message": "1065.71 us > limit 0 us; 306 window(s), longest 18.181 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "message": "\u2039t\u203a > limit 0 us; 306 window(s), longest \u2039t\u203a: high(3) -MUTEX-> low(1) READY while med(2) ran",
      "status": "fail",
-     "value": 1065.715
+     "value": null
     },
     "high priority inversion": {
-     "message": "1065.71 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 1065.715
+     "value": null
     },
     "no Send/Reply deadlock": {
      "message": "0 us (953 messages paired, 12 clients and 22 connections in the wait-for graph, 305 mutex waits with a known owner)",
@@ -2160,14 +2160,14 @@
   {
    "checks": {
     "high blocking chain inversion": {
-     "message": "2525.5 us > limit 0 us; 614 window(s), longest 92.41 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "message": "\u2039t\u203a > limit 0 us; 614 window(s), longest \u2039t\u203a: high(3) -MUTEX-> low(1) READY while med(2) ran",
      "status": "fail",
-     "value": 2525.499
+     "value": null
     },
     "high priority inversion": {
-     "message": "2525.5 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 2525.499
+     "value": null
     },
     "no Send/Reply deadlock": {
      "message": "0 us (698 messages paired, 12 clients and 22 connections in the wait-for graph, 601 mutex waits with a known owner)",
@@ -2191,14 +2191,14 @@
   {
    "checks": {
     "high blocking chain inversion": {
-     "message": "3474.01 us > limit 0 us; 916 window(s), longest 99.083 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "message": "\u2039t\u203a > limit 0 us; 916 window(s), longest \u2039t\u203a: high(3) -MUTEX-> low(1) READY while med(2) ran",
      "status": "fail",
-     "value": 3474.013
+     "value": null
     },
     "high priority inversion": {
-     "message": "3474.01 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 3474.013
+     "value": null
     },
     "no Send/Reply deadlock": {
      "message": "0 us (770 messages paired, 12 clients and 22 connections in the wait-for graph, 901 mutex waits with a known owner)",
@@ -2222,14 +2222,14 @@
   {
    "checks": {
     "high blocking chain inversion": {
-     "message": "4442.57 us > limit 0 us; 1213 window(s), longest 66.43 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "message": "\u2039t\u203a > limit 0 us; 1213 window(s), longest \u2039t\u203a: high(3) -MUTEX-> low(1) READY while med(2) ran",
      "status": "fail",
-     "value": 4442.573
+     "value": null
     },
     "high priority inversion": {
-     "message": "4442.57 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 4442.573
+     "value": null
     },
     "no Send/Reply deadlock": {
      "message": "0 us (911 messages paired, 14 clients and 22 connections in the wait-for graph, 1204 mutex waits with a known owner)",
@@ -2253,14 +2253,14 @@
   {
    "checks": {
     "high blocking chain inversion": {
-     "message": "5780.09 us > limit 0 us; 1518 window(s), longest 82.444 us: high(3) -MUTEX-> low(1) READY while med(2) ran",
+     "message": "\u2039t\u203a > limit 0 us; 1518 window(s), longest \u2039t\u203a: high(3) -MUTEX-> low(1) READY while med(2) ran",
      "status": "fail",
-     "value": 5780.088
+     "value": null
     },
     "high priority inversion": {
-     "message": "5780.09 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 5780.088
+     "value": null
     },
     "no Send/Reply deadlock": {
      "message": "0 us (810 messages paired, 11 clients and 22 connections in the wait-for graph, 1502 mutex waits with a known owner)",
@@ -2284,14 +2284,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1.542 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a",
      "status": "pass",
-     "value": 1.5420001542000155
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 7.615 us (1000 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a (1000 interrupt wake-ups, 0 overruns)",
      "status": "pass",
-     "value": 7.615
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m",
@@ -2299,8 +2299,8 @@
    "events": 31336,
    "expected_exit": 0,
    "own": {
-    "cyclictest_avg_us": 20,
-    "cyclictest_max_us": 24,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2311,14 +2311,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1.542 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a",
      "status": "pass",
-     "value": 1.5420001542000155
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 8.015 us (1000 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a (1000 interrupt wake-ups, 0 overruns)",
      "status": "pass",
-     "value": 8.015
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m",
@@ -2326,8 +2326,8 @@
    "events": 31297,
    "expected_exit": 0,
    "own": {
-    "cyclictest_avg_us": 649,
-    "cyclictest_max_us": 653,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2338,14 +2338,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1.542 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a",
      "status": "pass",
-     "value": 1.5420001542000155
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 8.113 us (1000 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a (1000 interrupt wake-ups, 0 overruns)",
      "status": "pass",
-     "value": 8.113
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m",
@@ -2353,8 +2353,8 @@
    "events": 33565,
    "expected_exit": 0,
    "own": {
-    "cyclictest_avg_us": 114,
-    "cyclictest_max_us": 118,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2365,14 +2365,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1.542 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a",
      "status": "pass",
-     "value": 1.5420001542000155
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 8.277 us (1000 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a (1000 interrupt wake-ups, 0 overruns)",
      "status": "pass",
-     "value": 8.277
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m",
@@ -2380,8 +2380,8 @@
    "events": 32333,
    "expected_exit": 0,
    "own": {
-    "cyclictest_avg_us": 80,
-    "cyclictest_max_us": 84,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2392,14 +2392,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1.542 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a",
      "status": "pass",
-     "value": 1.5420001542000155
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 8.416 us (1000 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a (1000 interrupt wake-ups, 0 overruns)",
      "status": "pass",
-     "value": 8.416
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m",
@@ -2407,8 +2407,8 @@
    "events": 30929,
    "expected_exit": 0,
    "own": {
-    "cyclictest_avg_us": 199,
-    "cyclictest_max_us": 203,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2419,14 +2419,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1.542 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a",
      "status": "pass",
-     "value": 1.5420001542000155
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 8.624 us (1987 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a (1987 interrupt wake-ups, 0 overruns)",
      "status": "pass",
-     "value": 8.624
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m",
@@ -2434,8 +2434,8 @@
    "events": 44100,
    "expected_exit": 0,
    "own": {
-    "cyclictest_avg_us": 525,
-    "cyclictest_max_us": 529,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2446,14 +2446,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1.542 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a",
      "status": "pass",
-     "value": 1.5420001542000155
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 9.384 us (1987 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a (1987 interrupt wake-ups, 0 overruns)",
      "status": "pass",
-     "value": 9.384
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m",
@@ -2461,8 +2461,8 @@
    "events": 43474,
    "expected_exit": 0,
    "own": {
-    "cyclictest_avg_us": 609,
-    "cyclictest_max_us": 614,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2473,14 +2473,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1.542 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a",
      "status": "pass",
-     "value": 1.5420001542000155
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 8.004 us (1986 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a (1986 interrupt wake-ups, 0 overruns)",
      "status": "pass",
-     "value": 8.004
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m",
@@ -2488,8 +2488,8 @@
    "events": 41701,
    "expected_exit": 0,
    "own": {
-    "cyclictest_avg_us": 567,
-    "cyclictest_max_us": 571,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2500,14 +2500,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1.542 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a",
      "status": "pass",
-     "value": 1.5420001542000155
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 9.503 us (1982 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a (1982 interrupt wake-ups, 0 overruns)",
      "status": "pass",
-     "value": 9.503
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m",
@@ -2515,8 +2515,8 @@
    "events": 44396,
    "expected_exit": 0,
    "own": {
-    "cyclictest_avg_us": 597,
-    "cyclictest_max_us": 602,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2527,14 +2527,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1.542 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a",
      "status": "pass",
-     "value": 1.5420001542000155
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 8.428 us (1976 interrupt wake-ups, 0 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a (1976 interrupt wake-ups, 0 overruns)",
      "status": "pass",
-     "value": 8.428
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 500 -l 2000 -q -m",
@@ -2542,8 +2542,8 @@
    "events": 43029,
    "expected_exit": 0,
    "own": {
-    "cyclictest_avg_us": 577,
-    "cyclictest_max_us": 581,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2554,14 +2554,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1015.29 us > limit 1000 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a",
      "status": "fail",
-     "value": 1015.2931015293102
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 2893.71 us > limit 1000 us (1000 interrupt wake-ups, 5 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a (1000 interrupt wake-ups, 5 overruns)",
      "status": "fail",
-     "value": 2893.707
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m",
@@ -2569,8 +2569,8 @@
    "events": 30864,
    "expected_exit": 1,
    "own": {
-    "cyclictest_avg_us": 319,
-    "cyclictest_max_us": 2953,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2581,14 +2581,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1515.31 us > limit 1000 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a",
      "status": "fail",
-     "value": 1515.314151531415
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 3399.35 us > limit 1000 us (1000 interrupt wake-ups, 6 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a (1000 interrupt wake-ups, 6 overruns)",
      "status": "fail",
-     "value": 3399.353
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m",
@@ -2596,8 +2596,8 @@
    "events": 33666,
    "expected_exit": 1,
    "own": {
-    "cyclictest_avg_us": 852,
-    "cyclictest_max_us": 3863,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2608,14 +2608,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 2122.68 us > limit 1000 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a",
      "status": "fail",
-     "value": 2122.6762122676214
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 3877.25 us > limit 1000 us (999 interrupt wake-ups, 21 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a (999 interrupt wake-ups, 21 overruns)",
      "status": "fail",
-     "value": 3877.254
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m",
@@ -2623,8 +2623,8 @@
    "events": 30961,
    "expected_exit": 1,
    "own": {
-    "cyclictest_avg_us": 1661,
-    "cyclictest_max_us": 4852,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2635,14 +2635,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 3125.25 us > limit 1000 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a",
      "status": "fail",
-     "value": 3125.2463125246313
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 4860.45 us > limit 1000 us (775 interrupt wake-ups, 35 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a (775 interrupt wake-ups, 35 overruns)",
      "status": "fail",
-     "value": 4860.451
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m",
@@ -2650,8 +2650,8 @@
    "events": 27896,
    "expected_exit": 1,
    "own": {
-    "cyclictest_avg_us": 2084,
-    "cyclictest_max_us": 5742,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2662,14 +2662,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 4126.55 us > limit 1000 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a",
      "status": "fail",
-     "value": 4126.548412654841
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 9896.69 us > limit 1000 us (392 interrupt wake-ups, 43 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a (392 interrupt wake-ups, 43 overruns)",
      "status": "fail",
-     "value": 9896.693
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m",
@@ -2677,8 +2677,8 @@
    "events": 21887,
    "expected_exit": 1,
    "own": {
-    "cyclictest_avg_us": 2506,
-    "cyclictest_max_us": 10832,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2689,14 +2689,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1075.09 us > limit 1000 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a",
      "status": "fail",
-     "value": 1075.0861075086107
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 2789.85 us > limit 1000 us (1586 interrupt wake-ups, 14 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a (1586 interrupt wake-ups, 14 overruns)",
      "status": "fail",
-     "value": 2789.847
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m",
@@ -2704,8 +2704,8 @@
    "events": 36976,
    "expected_exit": 1,
    "own": {
-    "cyclictest_avg_us": 853,
-    "cyclictest_max_us": 3435,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2716,14 +2716,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 1535.72 us > limit 1000 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a",
      "status": "fail",
-     "value": 1535.7241535724154
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 3379.56 us > limit 1000 us (1584 interrupt wake-ups, 17 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a (1584 interrupt wake-ups, 17 overruns)",
      "status": "fail",
-     "value": 3379.561
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 1500 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m",
@@ -2731,8 +2731,8 @@
    "events": 38091,
    "expected_exit": 1,
    "own": {
-    "cyclictest_avg_us": 798,
-    "cyclictest_max_us": 3968,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2743,14 +2743,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 2122.59 us > limit 1000 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a",
      "status": "fail",
-     "value": 2122.594212259421
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 3900.55 us > limit 1000 us (1189 interrupt wake-ups, 22 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a (1189 interrupt wake-ups, 22 overruns)",
      "status": "fail",
-     "value": 3900.555
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 2000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m",
@@ -2758,8 +2758,8 @@
    "events": 34275,
    "expected_exit": 1,
    "own": {
-    "cyclictest_avg_us": 950,
-    "cyclictest_max_us": 5158,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2770,14 +2770,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 3126.16 us > limit 1000 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a",
      "status": "fail",
-     "value": 3126.158312615831
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 4870.15 us > limit 1000 us (790 interrupt wake-ups, 38 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a (790 interrupt wake-ups, 38 overruns)",
      "status": "fail",
-     "value": 4870.149
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 3000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m",
@@ -2785,8 +2785,8 @@
    "events": 27712,
    "expected_exit": 1,
    "own": {
-    "cyclictest_avg_us": 1219,
-    "cyclictest_max_us": 5484,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2797,14 +2797,14 @@
   {
    "checks": {
     "cyclictest wake-up latency p99": {
-     "message": "[qemu-icount: virtual time] 4134.96 us > limit 1000 us",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a",
      "status": "fail",
-     "value": 4134.960413496041
+     "value": null
     },
     "timer interrupt -> cyclictest thread, max": {
-     "message": "[qemu-icount: virtual time] 9887.93 us > limit 1000 us (393 interrupt wake-ups, 45 overruns)",
+     "message": "[qemu-icount: virtual time] \u2039t\u203a > limit \u2039t\u203a (393 interrupt wake-ups, 45 overruns)",
      "status": "fail",
-     "value": 9887.928
+     "value": null
     }
    },
    "command": "@trace=3 qfaults load --prio 30 --burst-us 4000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 500 -l 2000 -q -m",
@@ -2812,8 +2812,8 @@
    "events": 21428,
    "expected_exit": 1,
    "own": {
-    "cyclictest_avg_us": 1308,
-    "cyclictest_max_us": 10393,
+    "cyclictest_avg_us": null,
+    "cyclictest_max_us": null,
     "exit": 0
    },
    "platform": "qemu-icount",
@@ -2824,9 +2824,9 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "57.9471 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 57.94713525982159
+     "value": null
     },
     "ctrl blocking chain inversion": {
      "message": "0 us",
@@ -2834,9 +2834,9 @@
      "value": 0
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 15 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 15.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -2844,9 +2844,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 69.362 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 69.36199504210158
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 10",
@@ -2864,9 +2864,9 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "65.6957 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 65.69568245371403
+     "value": null
     },
     "ctrl blocking chain inversion": {
      "message": "0 us",
@@ -2874,9 +2874,9 @@
      "value": 0
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 5 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 5.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -2884,9 +2884,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 94.6073 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 94.60726170607369
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 20",
@@ -2904,9 +2904,9 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "82.2766 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 82.27657363610267
+     "value": null
     },
     "ctrl blocking chain inversion": {
      "message": "0 us",
@@ -2914,9 +2914,9 @@
      "value": 0
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 3 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 3.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -2924,9 +2924,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 89.4002 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 89.40023799177797
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 40",
@@ -2944,9 +2944,9 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "112.729 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 112.72886401437049
+     "value": null
     },
     "ctrl blocking chain inversion": {
      "message": "0 us",
@@ -2954,9 +2954,9 @@
      "value": 0
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 11 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 11.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -2964,9 +2964,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 141.182 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 141.18152931034348
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 60",
@@ -2984,9 +2984,9 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "126.851 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 126.85121615807766
+     "value": null
     },
     "ctrl blocking chain inversion": {
      "message": "0 us",
@@ -2994,9 +2994,9 @@
      "value": 0
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 2 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 2.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3004,9 +3004,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 73.7772 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 73.77716722380853
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 80",
@@ -3024,9 +3024,9 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "30.1613 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 30.16134492879392
+     "value": null
     },
     "ctrl blocking chain inversion": {
      "message": "0 us",
@@ -3034,9 +3034,9 @@
      "value": 0
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 46 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 46.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3044,9 +3044,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 87.1507 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 87.1506597741963
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 10 --via-server",
@@ -3064,9 +3064,9 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "37.41 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 37.40998585211264
+     "value": null
     },
     "ctrl blocking chain inversion": {
      "message": "0 us",
@@ -3074,9 +3074,9 @@
      "value": 0
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 22 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 22.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3084,9 +3084,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 66.1546 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 66.15459641010068
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 20 --via-server",
@@ -3104,9 +3104,9 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "66.0296 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 66.02961984245727
+     "value": null
     },
     "ctrl blocking chain inversion": {
      "message": "0 us",
@@ -3114,9 +3114,9 @@
      "value": 0
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 21 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 21.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3124,9 +3124,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 78.0684 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 78.06836265041322
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 40 --via-server",
@@ -3144,9 +3144,9 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "79.1102 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 79.11016731828883
+     "value": null
     },
     "ctrl blocking chain inversion": {
      "message": "0 us",
@@ -3154,9 +3154,9 @@
      "value": 0
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 10 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 10.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3164,9 +3164,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 64.03 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 64.02999476016244
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 60 --via-server",
@@ -3184,9 +3184,9 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "109.479 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 109.47947325564141
+     "value": null
     },
     "ctrl blocking chain inversion": {
      "message": "0 us",
@@ -3194,9 +3194,9 @@
      "value": 0
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 20 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 20.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3204,9 +3204,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 91.1909 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 91.19090225297298
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 80 --via-server",
@@ -3224,29 +3224,29 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "58.864 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 58.86396336005377
+     "value": null
     },
     "ctrl blocking chain inversion": {
-     "message": "4274.65 us > limit 0 us; 122 window(s), longest 450.997 us: ctrl(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "message": "\u2039t\u203a > limit 0 us; 122 window(s), longest \u2039t\u203a: ctrl(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
      "status": "fail",
-     "value": 4274.649
+     "value": null
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 29 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 29.0
+     "value": null
     },
     "ctrl priority inversion": {
-     "message": "1299.34 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 1299.337
+     "value": null
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 96.6069 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 96.6068867883685
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 10 --no-pi",
@@ -3264,29 +3264,29 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "67.6123 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 67.61232309509361
+     "value": null
     },
     "ctrl blocking chain inversion": {
-     "message": "12821.3 us > limit 0 us; 62 window(s), longest 3807.94 us: ctrl(50) -MUTEX-> logger(10) READY while io-sock/t18(21) ran",
+     "message": "\u2039t\u203a > limit 0 us; 62 window(s), longest \u2039t\u203a: ctrl(50) -MUTEX-> logger(10) READY while io-sock/t18(21) ran",
      "status": "fail",
-     "value": 12821.312
+     "value": null
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 14 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 14.0
+     "value": null
     },
     "ctrl priority inversion": {
-     "message": "365.724 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 365.724
+     "value": null
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 103.814 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 103.81353558495903
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 20 --no-pi",
@@ -3304,29 +3304,29 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "77.8604 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 77.86040164185457
+     "value": null
     },
     "ctrl blocking chain inversion": {
-     "message": "4297.72 us > limit 0 us; 54 window(s), longest 725.404 us: ctrl(50) -MUTEX-> logger(10) READY while telem(30) ran",
+     "message": "\u2039t\u203a > limit 0 us; 54 window(s), longest \u2039t\u203a: ctrl(50) -MUTEX-> logger(10) READY while telem(30) ran",
      "status": "fail",
-     "value": 4297.723
+     "value": null
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 15 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 15.0
+     "value": null
     },
     "ctrl priority inversion": {
-     "message": "1429.14 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 1429.144
+     "value": null
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 65.6957 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 65.69568245371403
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 40 --no-pi",
@@ -3344,29 +3344,29 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "102.856 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 102.85571517053981
+     "value": null
     },
     "ctrl blocking chain inversion": {
-     "message": "6479.85 us > limit 0 us; 90 window(s), longest 537.189 us: ctrl(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "message": "\u2039t\u203a > limit 0 us; 90 window(s), longest \u2039t\u203a: ctrl(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
      "status": "fail",
-     "value": 6479.854
+     "value": null
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 31 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 31.0
+     "value": null
     },
     "ctrl priority inversion": {
-     "message": "2347.01 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 2347.008
+     "value": null
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 83.6503 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 83.65031606763921
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 60 --no-pi",
@@ -3384,29 +3384,29 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "120.144 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 120.14447363206084
+     "value": null
     },
     "ctrl blocking chain inversion": {
-     "message": "1415.15 us > limit 0 us; 18 window(s), longest 458.246 us: ctrl(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "message": "\u2039t\u203a > limit 0 us; 18 window(s), longest \u2039t\u203a: ctrl(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
      "status": "fail",
-     "value": 1415.146
+     "value": null
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 5 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 5.0
+     "value": null
     },
     "ctrl priority inversion": {
-     "message": "379.261 us > limit 0 us",
+     "message": "\u2039t\u203a > limit 0 us",
      "status": "fail",
-     "value": 379.261
+     "value": null
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 78.1933 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 78.19333921805665
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 80 --no-pi",
@@ -3424,19 +3424,19 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "31.1612 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 31.16115746994133
+     "value": null
     },
     "ctrl blocking chain inversion": {
-     "message": "4102.47 us > limit 0 us; 95 window(s), longest 874.5 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran",
+     "message": "\u2039t\u203a > limit 0 us; 95 window(s), longest \u2039t\u203a: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran",
      "status": "fail",
-     "value": 4102.474
+     "value": null
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 43 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 43.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3444,9 +3444,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 93.3985 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 93.39848834382646
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 10 --via-server --no-pi",
@@ -3464,19 +3464,19 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "43.1589 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 43.15890796371025
+     "value": null
     },
     "ctrl blocking chain inversion": {
-     "message": "1730.63 us > limit 0 us; 23 window(s), longest 420.003 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "message": "\u2039t\u203a > limit 0 us; 23 window(s), longest \u2039t\u203a: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
      "status": "fail",
-     "value": 1730.631
+     "value": null
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 14 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 14.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3484,9 +3484,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 70.4868 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 70.48678415089242
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 20 --via-server --no-pi",
@@ -3504,19 +3504,19 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "64.8218 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 64.82184629275119
+     "value": null
     },
     "ctrl blocking chain inversion": {
-     "message": "1593.49 us > limit 0 us; 34 window(s), longest 394.592 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "message": "\u2039t\u203a > limit 0 us; 34 window(s), longest \u2039t\u203a: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
      "status": "fail",
-     "value": 1593.488
+     "value": null
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 13 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 13.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3524,9 +3524,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 65.8627 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 65.86265114808565
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 40 --via-server --no-pi",
@@ -3544,19 +3544,19 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "83.2764 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 83.27638617725009
+     "value": null
     },
     "ctrl blocking chain inversion": {
-     "message": "2151.51 us > limit 0 us; 27 window(s), longest 404.256 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
+     "message": "\u2039t\u203a > limit 0 us; 27 window(s), longest \u2039t\u203a: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while devb-eide/t15(40) ran",
      "status": "fail",
-     "value": 2151.51
+     "value": null
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 14 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 14.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3564,9 +3564,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 74.735 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 74.73498763822776
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 60 --via-server --no-pi",
@@ -3584,19 +3584,19 @@
   {
    "checks": {
     "client MsgSend round trip p50": {
-     "message": "97.3977 us",
+     "message": "\u2039t\u203a",
      "status": "pass",
-     "value": 97.3977385084161
+     "value": null
     },
     "ctrl blocking chain inversion": {
-     "message": "5180.47 us > limit 0 us; 104 window(s), longest 364.597 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran",
+     "message": "\u2039t\u203a > limit 0 us; 104 window(s), longest \u2039t\u203a: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran",
      "status": "fail",
-     "value": 5180.47
+     "value": null
     },
     "ctrl deadline misses (500 us)": {
-     "message": "[qemu: reported only] 26 misses > limit 0 misses",
+     "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
      "status": "info",
-     "value": 26.0
+     "value": null
     },
     "ctrl priority inversion": {
      "message": "0 us",
@@ -3604,9 +3604,9 @@
      "value": 0
     },
     "ctrl wake-up latency p99": {
-     "message": "[qemu: reported only] 55.3226 us",
+     "message": "[qemu: reported only] \u2039t\u203a",
      "status": "info",
-     "value": 55.32262733930964
+     "value": null
     }
    },
    "command": "rtdemo --seconds 1 --msg-work-us 80 --via-server --no-pi",
@@ -3624,9 +3624,9 @@
   {
    "checks": {
     "no deadlock (mutexes or Send/Reply)": {
-     "message": "1.1152e+06 us > limit 0 us; 1 deadlock(s) from 1119801.4 us (still deadlocked at end of trace): qfaults[589836]/t2 -MUTEX-> qfaults[589836]/t3 -MUTEX-> qfaults[589836]/t2",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[589836]/t2 -MUTEX-> qfaults[589836]/t3 -MUTEX-> qfaults[589836]/t2",
      "status": "fail",
-     "value": 1115200.281
+     "value": null
     }
    },
    "command": "qfaults lockorder --trip-ms 90 --seconds 1",
@@ -3645,9 +3645,9 @@
   {
    "checks": {
     "no deadlock (mutexes or Send/Reply)": {
-     "message": "790858 us > limit 0 us; 1 deadlock(s) from 1209755.7 us (still deadlocked at end of trace): qfaults[618508]/t2 -MUTEX-> qfaults[618508]/t3 -MUTEX-> qfaults[618508]/t2",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[618508]/t2 -MUTEX-> qfaults[618508]/t3 -MUTEX-> qfaults[618508]/t2",
      "status": "fail",
-     "value": 790858.228
+     "value": null
     }
    },
    "command": "qfaults lockorder --trip-ms 180 --seconds 1",
@@ -3666,9 +3666,9 @@
   {
    "checks": {
     "no deadlock (mutexes or Send/Reply)": {
-     "message": "706112 us > limit 0 us; 1 deadlock(s) from 1294705.5 us (still deadlocked at end of trace): qfaults[647180]/t2 -MUTEX-> qfaults[647180]/t3 -MUTEX-> qfaults[647180]/t2",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[647180]/t2 -MUTEX-> qfaults[647180]/t3 -MUTEX-> qfaults[647180]/t2",
      "status": "fail",
-     "value": 706111.659
+     "value": null
     }
    },
    "command": "qfaults lockorder --trip-ms 270 --seconds 1",
@@ -3687,9 +3687,9 @@
   {
    "checks": {
     "no deadlock (mutexes or Send/Reply)": {
-     "message": "613168 us > limit 0 us; 1 deadlock(s) from 1387927.3 us (still deadlocked at end of trace): qfaults[675852]/t2 -MUTEX-> qfaults[675852]/t3 -MUTEX-> qfaults[675852]/t2",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[675852]/t2 -MUTEX-> qfaults[675852]/t3 -MUTEX-> qfaults[675852]/t2",
      "status": "fail",
-     "value": 613168.475
+     "value": null
     }
    },
    "command": "qfaults lockorder --trip-ms 360 --seconds 1",
@@ -3708,9 +3708,9 @@
   {
    "checks": {
     "no deadlock (mutexes or Send/Reply)": {
-     "message": "524126 us > limit 0 us; 1 deadlock(s) from 1476772.5 us (still deadlocked at end of trace): qfaults[704524]/t2 -MUTEX-> qfaults[704524]/t3 -MUTEX-> qfaults[704524]/t2",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[704524]/t2 -MUTEX-> qfaults[704524]/t3 -MUTEX-> qfaults[704524]/t2",
      "status": "fail",
-     "value": 524126.285
+     "value": null
     }
    },
    "command": "qfaults lockorder --trip-ms 450 --seconds 1",
@@ -3729,9 +3729,9 @@
   {
    "checks": {
     "no deadlock (mutexes or Send/Reply)": {
-     "message": "431467 us > limit 0 us; 1 deadlock(s) from 1569745.9 us (still deadlocked at end of trace): qfaults[733196]/t2 -MUTEX-> qfaults[733196]/t3 -MUTEX-> qfaults[733196]/t2",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[733196]/t2 -MUTEX-> qfaults[733196]/t3 -MUTEX-> qfaults[733196]/t2",
      "status": "fail",
-     "value": 431467.169
+     "value": null
     }
    },
    "command": "qfaults lockorder --trip-ms 540 --seconds 1",
@@ -3750,9 +3750,9 @@
   {
    "checks": {
     "no deadlock (mutexes or Send/Reply)": {
-     "message": "349442 us > limit 0 us; 1 deadlock(s) from 1651436.0 us (still deadlocked at end of trace): qfaults[761868]/t2 -MUTEX-> qfaults[761868]/t3 -MUTEX-> qfaults[761868]/t2",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[761868]/t2 -MUTEX-> qfaults[761868]/t3 -MUTEX-> qfaults[761868]/t2",
      "status": "fail",
-     "value": 349442.259
+     "value": null
     }
    },
    "command": "qfaults lockorder --trip-ms 630 --seconds 1",
@@ -3771,9 +3771,9 @@
   {
    "checks": {
     "no deadlock (mutexes or Send/Reply)": {
-     "message": "256523 us > limit 0 us; 1 deadlock(s) from 1745362.0 us (still deadlocked at end of trace): qfaults[790540]/t2 -MUTEX-> qfaults[790540]/t3 -MUTEX-> qfaults[790540]/t2",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[790540]/t2 -MUTEX-> qfaults[790540]/t3 -MUTEX-> qfaults[790540]/t2",
      "status": "fail",
-     "value": 256523.463
+     "value": null
     }
    },
    "command": "qfaults lockorder --trip-ms 720 --seconds 1",
@@ -3792,9 +3792,9 @@
   {
    "checks": {
     "no deadlock (mutexes or Send/Reply)": {
-     "message": "162868 us > limit 0 us; 1 deadlock(s) from 1837518.2 us (still deadlocked at end of trace): qfaults[819212]/t2 -MUTEX-> qfaults[819212]/t3 -MUTEX-> qfaults[819212]/t2",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[819212]/t2 -MUTEX-> qfaults[819212]/t3 -MUTEX-> qfaults[819212]/t2",
      "status": "fail",
-     "value": 162868.44
+     "value": null
     }
    },
    "command": "qfaults lockorder --trip-ms 810 --seconds 1",
@@ -3813,9 +3813,9 @@
   {
    "checks": {
     "no deadlock (mutexes or Send/Reply)": {
-     "message": "71758.3 us > limit 0 us; 1 deadlock(s) from 1928982.8 us (still deadlocked at end of trace): qfaults[847884]/t2 -MUTEX-> qfaults[847884]/t3 -MUTEX-> qfaults[847884]/t2",
+     "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[847884]/t2 -MUTEX-> qfaults[847884]/t3 -MUTEX-> qfaults[847884]/t2",
      "status": "fail",
-     "value": 71758.272
+     "value": null
     }
    },
    "command": "qfaults lockorder --trip-ms 900 --seconds 1",

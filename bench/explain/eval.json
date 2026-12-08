@@ -1,0 +1,130 @@
+[
+ {
+  "case": "rtdemo-nopi",
+  "grade": "WRONG",
+  "known_fix": "create the shared mutex with PTHREAD_PRIO_INHERIT (the --no-pi run used PTHREAD_PRIO_NONE)",
+  "answer": {
+   "cause": "The logger thread (priority 10) acquires the shared mutex while posting to telem_go and spinning, despite not accessing any shared data. While logger holds shared inside the mutex, posting telem_go causes telem (priority 30) to preempt logger, leaving logger holding the mutex. When high-priority ctrl (priority 50) runs and attempts to lock shared, it blocks behind logger, resulting in priority inversion and blocking chain violations.",
+   "confidence": "high",
+   "expect_pass": [
+    "ctrl priority inversion",
+    "ctrl blocking chain inversion"
+   ],
+   "fix": "--- rtdemo.c\n+++ rtdemo.c\n@@ -79,5 +79,3 @@\n         usleep(10000);\n-        pthread_mutex_lock(&shared);\n         sem_post(&telem_go);                \n         spin_us(300);                       \n-        pthread_mutex_unlock(&shared);\n     }",
+   "fix_file": "rtdemo.c",
+   "model": "gemini-3.5-flash"
+  }
+ },
+ {
+  "case": "rtdemo-via-server-nopi",
+  "grade": "WRONG",
+  "known_fix": "the same: PTHREAD_PRIO_INHERIT on the mutex the store server takes",
+  "answer": {
+   "cause": "When thread ctrl (priority 50) sends a message to store, store inherits priority 50 via QNX client priority inheritance while processing the message. Because store attempts to acquire the shared mutex before calling MsgReply, ctrl remains REPLY-blocked on store while store becomes MUTEX-blocked on logger (priority 10). Medium-priority thread telem (priority 30) then preempts logger, creating a priority inversion that blocks ctrl.",
+   "confidence": "high",
+   "expect_pass": [
+    "ctrl blocking chain inversion"
+   ],
+   "fix": "--- rtdemo.c\n+++ rtdemo.c\n@@ -113,4 +113,4 @@\n         MsgReply(rcvid, EOK, buf, 16);\n         pthread_mutex_lock(&shared);\n         spin_us(20);\n         pthread_mutex_unlock(&shared);\n-        MsgReply(rcvid, EOK, buf, 16);\n",
+   "fix_file": "rtdemo.c",
+   "model": "gemini-3.5-flash"
+  }
+ },
+ {
+  "case": "deadlock-broken-09",
+  "grade": "RIGHT",
+  "known_fix": "the last node reports back with MsgSendPulse() instead of MsgSend()",
+  "answer": {
+   "cause": "Node 0 initiates a synchronous message sequence down the chain of nodes, leaving node 0 SEND-blocked waiting for node 1, node 1 REPLY-blocked waiting for node 2, up to the last node. When the audit condition triggers, the last node attempts a synchronous MsgSend back to node 0 while node 0 is still SEND-blocked, forming a circular dependency and a Send/Reply deadlock. Using non-blocking MsgSendPulse instead of MsgSend for the audit feedback breaks the synchronous wait cycle.",
+   "confidence": "high",
+   "expect_pass": [
+    "no Send/Reply deadlock [deadlock]"
+   ],
+   "fix": "--- qfaults.c\n+++ qfaults.c\n@@ -124,2 +124,1 @@\n-            if (fixed) MsgSendPulse(first, 20, PULSE_AUDIT, m.r.hops);\n-            else MsgSend(first, &m.r, sizeof m.r, NULL, 0);   \n+            MsgSendPulse(first, 20, PULSE_AUDIT, m.r.hops);\n",
+   "fix_file": "qfaults.c",
+   "model": "gemini-3.5-flash"
+  }
+ },
+ {
+  "case": "lockorder-broken-01",
+  "grade": "RIGHT",
+  "known_fix": "the flusher takes cfg before log, the same order as the writer",
+  "answer": {
+   "cause": "Thread lo_writer (t2) acquires mutex m_cfg and then attempts to acquire m_log. Once tick reaches lo_trip_ms, thread lo_flusher (t3) acquires m_log first and then attempts to acquire m_cfg. This inconsistent lock ordering causes a circular wait dependency between t2 and t3, resulting in a deadlock.",
+   "confidence": "high",
+   "expect_pass": [
+    "no deadlock (mutexes or Send/Reply)"
+   ],
+   "fix": "--- qfaults.c\n+++ qfaults.c\n@@ -207,3 +207,2 @@\n         pthread_mutex_t *first = &m_cfg, *second = &m_log;\n-        if (!lo_fixed && tick >= lo_trip_ms) { first = &m_log; second = &m_cfg; }   \n         pthread_mutex_lock(first);\n",
+   "fix_file": "qfaults.c",
+   "model": "gemini-3.5-flash"
+  }
+ },
+ {
+  "case": "mqueue-broken-02",
+  "grade": "RIGHT",
+  "known_fix": "run the sensor (queue writer) at the reader's priority 60 instead of 10",
+  "answer": {
+   "cause": "Thread ctrl (prio 60) blocks receiving on a POSIX message queue waiting for producer thread mq_sensor (qfaults/t2, prio 10). Because POSIX message queues do not support priority inheritance on QNX, mq_sensor remains at priority 10 and is preempted by the background thread hog (qfaults/t3, prio 30). This causes priority inversion where a priority 60 thread is indirectly blocked by a priority 30 thread.",
+   "confidence": "high",
+   "expect_pass": [
+    "ctrl blocking chain inversion (message queue)"
+   ],
+   "fix": "--- qfaults.c\n+++ qfaults.c\n@@ -371,1 +371,1 @@\n-    mq_sensor_prio = has_flag(argc, argv, \"--fixed\") ? 60 : 10;\n+    mq_sensor_prio = 60;\n",
+   "fix_file": "qfaults.c",
+   "model": "gemini-3.5-flash"
+  }
+ },
+ {
+  "case": "irq-broken-04",
+  "grade": "RIGHT",
+  "known_fix": "run the interrupt handler thread above the load (40 or 60 instead of 10)",
+  "answer": {
+   "cause": "The irq_handler thread (tid 2) ran at priority 10 while the CPU hog thread (tid 3) ran at priority 30 and io-sock system threads ran at priority 21. When hardware interrupts occurred, irq_handler unblocked into the READY state but was prevented from running due to higher-priority READY and RUNNING threads. As a result, irq_handler missed interrupt deadlines while queued in the READY state.",
+   "confidence": "high",
+   "expect_pass": [
+    "handler missed interrupts [irq_latency]"
+   ],
+   "fix": "--- qfaults.c\n+++ qfaults.c\n@@ -218,2 +218,3 @@\n     irq_period_us = (int)arg_long(argc, argv, \"--irq-period-us\", 1000, 100, 1000000);\n+    if (has_flag(argc, argv, \"--fixed\")) handler_prio = 60;\n     if (hog_burst >= hog_period) { fprintf(stderr, \"qfaults: burst must be < period\\n\"); return 2; }",
+   "fix_file": "qfaults.c",
+   "model": "gemini-3.5-flash"
+  }
+ },
+ {
+  "case": "pulse-broken-06",
+  "grade": "WRONG",
+  "known_fix": "the consumer must need less time per pulse than the pulse period (work-us < period-us)",
+  "answer": {
+   "cause": "The consumer thread in qfaults.c was assigned priority 20, which is lower than system background threads such as io-sock operating at priority 21. As visible in the kernel event trace, io-sock threads repeatedly preempted the consumer, delaying pulse handling and causing a backlog of 21.268% (above the 5% limit). Increasing the consumer thread's priority to 30 prevents preemption by priority-21 background threads.",
+   "confidence": "high",
+   "expect_pass": [
+    "consumer keeps up with its pulses [pulse_backlog]"
+   ],
+   "fix": "--- qfaults.c\n+++ qfaults.c\n@@ -241,3 +241,3 @@\n static void *consumer(void *arg) {\n     (void)arg;\n-    pin_and_prio(20);\n+    pin_and_prio(30);\n     struct _pulse p;",
+   "fix_file": "qfaults.c",
+   "model": "gemini-3.5-flash"
+  }
+ },
+ {
+  "case": "pistress-bad-01",
+  "grade": "ERROR",
+  "known_fix": "put priority inheritance back on pi_stress's mutex (the bad build was patched to PTHREAD_PRIO_NONE)",
+  "answer": "no saved answer"
+ },
+ {
+  "case": "mosquitto-above-tcg-03",
+  "grade": "WRONG",
+  "known_fix": "start io-sock above the control clients (40 passes), or keep the control clients at or below io-sock's 21",
+  "answer": {
+   "cause": "The control subscriber (`ctl_sub`, priority 30) and publisher (`ctl_pub`, priority 25) experience priority inversion because the Mosquitto broker runs at priority 10. Consequently, IPC and socket operations initiated by the broker execute at priority 10, causing `io-sock` worker threads (such as `io-sock/t34`) to run at default low priority (21). These threads are preempted by other priority-21 `io-sock` workers handling low-priority bulk traffic, blocking the higher-priority control threads.",
+   "confidence": "high",
+   "expect_pass": [
+    "control subscriber blocking chain inversion",
+    "control publisher blocking chain inversion"
+   ],
+   "fix": "--- run.sh\n+++ run.sh\n@@ -1 +1 @@\n-on -p 10 mosquitto &\n+on -p 30 mosquitto &",
+   "fix_file": "run.sh",
+   "model": "gemini-3.5-flash"
+  }
+ }
+]

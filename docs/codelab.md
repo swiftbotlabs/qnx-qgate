@@ -30,10 +30,9 @@ and this repository: `git clone https://github.com/swiftbotlabs/qnx-qgate && cd 
 **Not in the 30 minutes: getting the SDP.** The step times start once QNX SDP 8.0 is installed. Before that you need a
 myQNX account and the free licence (QNX's own web forms), then the QNX Software Center
 downloads and installs SDP 8.0 plus four packages (`mkqnximage`, the QEMU target, the virtio startup and the
-microkernel tools): about 3.6 GB on disk. On our ARM64 Linux host (a home connection, the Software Center's x86_64
-command line under `qemu-user`) fetching the package lists and installing all of it took about 8 minutes, from the
-install logs; the account and licence came first and are not in that figure. Once the SDP is in, the rest is quick:
-`mkqnximage` builds the image in about 6 s, QNX 8.0 boots in QEMU in about 10 s, and `qcc` builds the demo in under 2 s. If you have no SDP yet, step 1 still works: it needs only Python.
+microkernel tools). On an ARM64 Linux host the Software Center's x86_64 command line runs under `qemu-user`. Once the
+SDP is in, building the image, booting QNX 8.0 in QEMU and building the demo are each one command. If you have no SDP
+yet, step 1 still works: it needs only Python.
 
 ## See the gate work first
 Duration: 2:00
@@ -49,11 +48,11 @@ python3 -m qgate.cli check tests/real/tcg/nopi.txt.gz   -c examples/rtdemo.toml 
 The second one is the bug you are about to plant:
 
 ```
-INFO  ctrl wake-up latency p99: [qemu: reported only] 74.971 us (baseline 79.8733)
-INFO  ctrl deadline misses (500 us): [qemu: reported only] 16 misses > limit 0 misses
-FAIL  ctrl priority inversion: 391.78 us > limit 0 us
-FAIL  ctrl blocking chain inversion: 10727.1 us > limit 0 us; 182 window(s), longest 766.094 us: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran
-PASS  client MsgSend round trip p50: 53.8718 us (baseline 82.9254)
+INFO  ctrl wake-up latency p99: [qemu: reported only] ‹t› (baseline ‹t›)
+INFO  ctrl deadline misses (‹t›): [qemu: reported only] 16 misses > limit 0 misses
+FAIL  ctrl priority inversion: ‹t› > limit 0 us
+FAIL  ctrl blocking chain inversion: ‹t› > limit 0 us; 182 window(s), longest ‹t›: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran
+PASS  client MsgSend round trip p50: ‹t› (baseline ‹t›)
 exit 1
 ```
 
@@ -143,7 +142,7 @@ console; `scripts/capture.sh nopi --no-pi` does the build, boot, trace and copy 
 
 Now read one inversion by hand. These lines are from `tests/real/tcg/nopi.txt.gz` (`zcat` it, or run
 `traceprinter -f nopi.kev` on yours; timestamps, CPU and policy fields trimmed). Thread 2 is ctrl, 3 the logger, 4 telem.
-In this cycle ctrl spent 352 µs waiting for the lock and finished 474 µs after its release time:
+In this cycle ctrl waited for the lock while telem ran, and finished after its deadline:
 
 ```
 THREAD   :THMUTEX    pid:585746 tid:2 priority:50   <- ctrl blocks on the shared mutex
@@ -161,8 +160,8 @@ The kernel recorded the cause directly: ctrl waited in `THMUTEX` while an unrela
 ## Gate it
 Duration: 3:00
 
-Reading traces by hand doesn't scale. Let the gate read it. qgate takes the binary `.kev` directly (it calls the SDP's
-own `traceprinter`, so keep the SDP environment sourced) or `traceprinter` text:
+Reading traces by hand doesn't scale. Let the gate read it. qgate decodes the binary `.kev` itself (no SDP needed on
+the CI runner) or takes `traceprinter` text:
 
 ```
 python3 -m qgate.cli check nopi.kev -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu \
@@ -171,7 +170,7 @@ python3 -m qgate.cli check nopi.kev -c examples/rtdemo.toml -b examples/rtdemo-b
 
 `exit 1`: the build fails. `junit.xml` shows the failed checks in any CI system, and `report.html` (one file, no
 JavaScript) zooms in on the worst failing window: ctrl in red (`MUTEX`) while telem runs and the lock holder waits.
-This one is the committed capture `tests/real/video/nopi.txt.gz`, with a 2.4 ms window:
+This one is the committed capture `tests/real/video/nopi.txt.gz`:
 
 ![qgate report for a no-PI run: ctrl blocked on the mutex while telem runs](img/report-nopi.png)
 
@@ -207,11 +206,11 @@ logger is still not boosted:
 python3 -m qgate.cli check tests/real/tcg/via-server-nopi.txt.gz -c examples/rtdemo.toml -b examples/rtdemo-baseline.json --platform qemu
 ```
 ```
-INFO  ctrl wake-up latency p99: [qemu: reported only] 85.9949 us (baseline 79.8733)
-INFO  ctrl deadline misses (500 us): [qemu: reported only] 43 misses > limit 0 misses
+INFO  ctrl wake-up latency p99: [qemu: reported only] ‹t› (baseline ‹t›)
+INFO  ctrl deadline misses (‹t›): [qemu: reported only] 43 misses > limit 0 misses
 PASS  ctrl priority inversion: 0 us
-FAIL  ctrl blocking chain inversion: 7311.22 us > limit 0 us; 156 window(s), longest 673.247 us: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran
-PASS  client MsgSend round trip p50: 44.227 us (baseline 82.9254)
+FAIL  ctrl blocking chain inversion: ‹t› > limit 0 us; 156 window(s), longest ‹t›: ctrl(50) -REPLY-> store(50) -MUTEX-> logger(10) READY while telem(30) ran
+PASS  client MsgSend round trip p50: ‹t› (baseline ‹t›)
 exit 1
 ```
 
@@ -239,7 +238,7 @@ python3 -m qgate.cli check tests/real/faults/deadlock-broken-09.txt.gz -c exampl
 python3 -m qgate.cli check tests/real/faults/deadlock-fixed-09.txt.gz  -c examples/deadlock.toml --platform qemu; echo "exit $?"
 ```
 ```
-FAIL  no Send/Reply deadlock: 908407 us > limit 0 us; 1 deadlock(s) from 1092620.2 us (still deadlocked at end of trace): qfaults[938003]/t1 -REPLY-> qfaults[938005]/t1 -REPLY-> qfaults[938006]/t1 -REPLY-> qfaults[938007]/t1 -REPLY-> qfaults[938008]/t1 -REPLY-> qfaults[938009]/t1 -SEND-> qfaults[938003]/t1
+FAIL  no Send/Reply deadlock: ‹t› > limit 0 us; 1 deadlock(s) from ‹t› (still deadlocked at end of trace): qfaults[938003]/t1 -REPLY-> qfaults[938005]/t1 -REPLY-> qfaults[938006]/t1 -REPLY-> qfaults[938007]/t1 -REPLY-> qfaults[938008]/t1 -REPLY-> qfaults[938009]/t1 -SEND-> qfaults[938003]/t1
 exit 1
 PASS  no Send/Reply deadlock: 0 us
 exit 0
@@ -265,7 +264,7 @@ emulation speed doesn't change, so they are enforced everywhere.
 
 Want wall-clock checks in QEMU too? Boot with `-icount shift=0,sleep=off,align=off`
 (`QGATE_ICOUNT=shift=0,sleep=off,align=off QGATE_SETTLE=20 scripts/capture.sh ...`). The guest clock then follows the
-instruction count, not the host clock. In five identical runs the `MsgSend` median was 26.924 µs every time and no run missed a deadline, against 57.6 to 84.8 µs and 17 to 67 misses without it (`tests/real/`). Use `--platform qemu-icount` and a baseline captured the same way.
+instruction count, not the host clock. In five identical runs the `MsgSend` median came out identical every time and no run missed a deadline, while plain QEMU varied from run to run (`tests/real/`; `scripts/spread.py` prints the values). Use `--platform qemu-icount` and a baseline captured the same way.
 
 To run the gate in your own pipeline (any CI system: five lines of shell, Python 3.11+, nothing to install), put the
 trace your pipeline captured in `$TRACE` and your config and baseline next to your code:

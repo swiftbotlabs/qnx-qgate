@@ -1,0 +1,82 @@
+{
+ "answer": {
+  "cause": "Thread ctrl (prio 60) blocks receiving on a POSIX message queue waiting for producer thread mq_sensor (qfaults/t2, prio 10). Because POSIX message queues do not support priority inheritance on QNX, mq_sensor remains at priority 10 and is preempted by the background thread hog (qfaults/t3, prio 30). This causes priority inversion where a priority 60 thread is indirectly blocked by a priority 30 thread.",
+  "confidence": "high",
+  "expect_pass": [
+   "ctrl blocking chain inversion (message queue)"
+  ],
+  "fix": "--- qfaults.c\n+++ qfaults.c\n@@ -371,1 +371,1 @@\n-    mq_sensor_prio = has_flag(argc, argv, \"--fixed\") ? 60 : 10;\n+    mq_sensor_prio = 60;\n",
+  "fix_file": "qfaults.c",
+  "model": "gemini-3.5-flash"
+ },
+ "checks": [
+  {
+   "baseline": null,
+   "detail": {
+    "followed_to": {
+     "devb-eide": 6,
+     "devc-ser8250": 9,
+     "mqueue": 5,
+     "procnto-smp-instr": 47,
+     "qfaults": 1996
+    },
+    "longest_chain": "ctrl(60) -MQ-> qfaults/t2(10) READY while qfaults/t3(30) ran",
+    "longest_us": 42147.637,
+    "mq_waits": 1997,
+    "mq_waits_followed": 1996,
+    "mutex_holders_found": 49,
+    "ran_instead_by_process": {
+     "devb-eide": {
+      "us": 48795.2,
+      "windows": 89
+     },
+     "io-sock": {
+      "us": 50148.3,
+      "windows": 154
+     },
+     "io-usb-otg": {
+      "us": 15141.1,
+      "windows": 103
+     },
+     "procnto-smp-instr": {
+      "us": 8997.6,
+      "windows": 68
+     },
+     "qfaults": {
+      "us": 1267264.5,
+      "windows": 376
+     },
+     "random": {
+      "us": 342.6,
+      "windows": 1
+     },
+     "tracelogger": {
+      "us": 22860.6,
+      "windows": 255
+     }
+    },
+    "ran_instead_us": {
+     "devb-eide/t16(40)": 46911.2,
+     "io-sock/t14(21)": 30893.3,
+     "io-usb-otg/t7(21)": 13398.1,
+     "qfaults/t3(30)": 1267264.5,
+     "tracelogger/t3(40)": 14863.6
+    },
+    "reply_edges": 0,
+    "total_us": 1413549.913,
+    "via_server_windows": 0,
+    "victim_blocked_us": 1933048.103,
+    "victim_waits": 2065,
+    "victim_waits_followed": 2063,
+    "windows": 1046
+   },
+   "kind": "blocking_chain",
+   "limit": 0.0,
+   "message": "\u2039t\u203a > limit 0 us; 1046 window(s), longest \u2039t\u203a: ctrl(60) -MQ-> qfaults/t2(10) READY while qfaults/t3(30) ran; 1997 message-queue wait(s), 1996 followed to a thread already using that queue",
+   "name": "ctrl blocking chain inversion (message queue)",
+   "status": "fail",
+   "unit": "us",
+   "value": null
+  }
+ ]
+}

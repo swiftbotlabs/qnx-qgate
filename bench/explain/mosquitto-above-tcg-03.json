@@ -1,0 +1,182 @@
+{
+ "answer": {
+  "cause": "The control subscriber (`ctl_sub`, priority 30) and publisher (`ctl_pub`, priority 25) experience priority inversion because the Mosquitto broker runs at priority 10. Consequently, IPC and socket operations initiated by the broker execute at priority 10, causing `io-sock` worker threads (such as `io-sock/t34`) to run at default low priority (21). These threads are preempted by other priority-21 `io-sock` workers handling low-priority bulk traffic, blocking the higher-priority control threads.",
+  "confidence": "high",
+  "expect_pass": [
+   "control subscriber blocking chain inversion",
+   "control publisher blocking chain inversion"
+  ],
+  "fix": "--- run.sh\n+++ run.sh\n@@ -1 +1 @@\n-on -p 10 mosquitto &\n+on -p 30 mosquitto &",
+  "fix_file": "run.sh",
+  "model": "gemini-3.5-flash"
+ },
+ "checks": [
+  {
+   "baseline": null,
+   "detail": {
+    "deadlocks": 0,
+    "messages": 10453,
+    "mutex_edges_used": true,
+    "mutex_waits": 19,
+    "owner_word_checked": 194,
+    "owner_word_mismatches": 0,
+    "reply_edges": 37,
+    "send_edges_mapped": 110,
+    "total_us": 0
+   },
+   "kind": "deadlock",
+   "limit": 0.0,
+   "message": "0 us (10453 messages paired, 37 clients and 110 connections in the wait-for graph, 19 mutex waits with a known owner)",
+   "name": "no Send/Reply or mutex deadlock",
+   "status": "pass",
+   "unit": "us",
+   "value": 0
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "followed_to": {
+     "devb-eide": 114,
+     "devc-ser8250": 1,
+     "io-sock": 837,
+     "procnto-smp-instr": 78
+    },
+    "longest_chain": "ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t24(21) ran",
+    "longest_us": 1402.324,
+    "mq_waits": 0,
+    "mq_waits_followed": 0,
+    "mutex_holders_found": 194,
+    "ran_instead_by_process": {
+     "ctl_pub": {
+      "us": 931.9,
+      "windows": 9
+     },
+     "devb-eide": {
+      "us": 318.2,
+      "windows": 9
+     },
+     "io-sock": {
+      "us": 38692.0,
+      "windows": 1017
+     },
+     "procnto-smp-instr": {
+      "us": 67.3,
+      "windows": 2
+     }
+    },
+    "ran_instead_us": {
+     "io-sock/t13(21)": 18853.1,
+     "io-sock/t14(21)": 1537.2,
+     "io-sock/t23(21)": 6523.2,
+     "io-sock/t24(21)": 5267.3,
+     "io-sock/t34(21)": 6105.9
+    },
+    "reply_edges": 0,
+    "total_us": 40009.454,
+    "via_server_windows": 1037,
+    "victim_blocked_us": 187287.089,
+    "victim_waits": 1031,
+    "victim_waits_followed": 1030,
+    "windows": 1037
+   },
+   "kind": "blocking_chain",
+   "limit": 0.0,
+   "message": "\u2039t\u203a > limit 0 us; 1030 of 1031 waits followed (io-sock 837, devb-eide 114, procnto-smp-instr 78, devc-ser8250 1); 1037 window(s), longest \u2039t\u203a: ctl_sub(30) -REPLY-> io-sock/t34(21) READY while io-sock/t24(21) ran",
+   "name": "control subscriber blocking chain inversion",
+   "status": "fail",
+   "unit": "us",
+   "value": null
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "followed_to": {
+     "devb-eide": 13,
+     "devc-ser8250": 1,
+     "io-sock": 1028,
+     "procnto-smp-instr": 69
+    },
+    "longest_chain": "ctl_pub(25) -REPLY-> io-sock/t34(21) READY while io-sock/t13(21) ran",
+    "longest_us": 504.477,
+    "mq_waits": 0,
+    "mq_waits_followed": 0,
+    "mutex_holders_found": 194,
+    "ran_instead_by_process": {
+     "devb-eide": {
+      "us": 2187.4,
+      "windows": 34
+     },
+     "io-sock": {
+      "us": 47344.3,
+      "windows": 1055
+     },
+     "io-usb-otg": {
+      "us": 861.0,
+      "windows": 12
+     },
+     "procnto-smp-instr": {
+      "us": 959.6,
+      "windows": 17
+     }
+    },
+    "ran_instead_us": {
+     "io-sock/t13(21)": 24519.8,
+     "io-sock/t14(21)": 4791.2,
+     "io-sock/t23(21)": 6761.9,
+     "io-sock/t24(21)": 3419.0,
+     "io-sock/t34(21)": 6977.9
+    },
+    "reply_edges": 0,
+    "total_us": 51352.395,
+    "via_server_windows": 1118,
+    "victim_blocked_us": 152865.841,
+    "victim_waits": 1116,
+    "victim_waits_followed": 1111,
+    "windows": 1118
+   },
+   "kind": "blocking_chain",
+   "limit": 0.0,
+   "message": "\u2039t\u203a > limit 0 us; 1111 of 1116 waits followed (io-sock 1028, procnto-smp-instr 69, devb-eide 13, devc-ser8250 1); 1118 window(s), longest \u2039t\u203a: ctl_pub(25) -REPLY-> io-sock/t34(21) READY while io-sock/t13(21) ran",
+   "name": "control publisher blocking chain inversion",
+   "status": "fail",
+   "unit": "us",
+   "value": null
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "max": 520.829,
+    "mean": 143.215,
+    "min": 3.902,
+    "n": 6,
+    "p50": 51.34,
+    "p99": 520.829
+   },
+   "kind": "sched_latency",
+   "limit": 1000.0,
+   "message": "[qemu: reported only] \u2039t\u203a",
+   "name": "control subscriber wake-up latency p99",
+   "status": "info",
+   "unit": "us",
+   "value": null
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "max": 493.852,
+    "mean": 167.965,
+    "min": 6.433,
+    "n": 6,
+    "p50": 94.171,
+    "p99": 493.852
+   },
+   "kind": "sched_latency",
+   "limit": 1000.0,
+   "message": "[qemu: reported only] \u2039t\u203a",
+   "name": "control publisher wake-up latency p99",
+   "status": "info",
+   "unit": "us",
+   "value": null
+  }
+ ]
+}

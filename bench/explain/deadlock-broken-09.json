@@ -1,0 +1,39 @@
+{
+ "answer": {
+  "cause": "Node 0 initiates a synchronous message sequence down the chain of nodes, leaving node 0 SEND-blocked waiting for node 1, node 1 REPLY-blocked waiting for node 2, up to the last node. When the audit condition triggers, the last node attempts a synchronous MsgSend back to node 0 while node 0 is still SEND-blocked, forming a circular dependency and a Send/Reply deadlock. Using non-blocking MsgSendPulse instead of MsgSend for the audit feedback breaks the synchronous wait cycle.",
+  "confidence": "high",
+  "expect_pass": [
+   "no Send/Reply deadlock [deadlock]"
+  ],
+  "fix": "--- qfaults.c\n+++ qfaults.c\n@@ -124,2 +124,1 @@\n-            if (fixed) MsgSendPulse(first, 20, PULSE_AUDIT, m.r.hops);\n-            else MsgSend(first, &m.r, sizeof m.r, NULL, 0);   \n+            MsgSendPulse(first, 20, PULSE_AUDIT, m.r.hops);\n",
+  "fix_file": "qfaults.c",
+  "model": "gemini-3.5-flash"
+ },
+ "checks": [
+  {
+   "baseline": null,
+   "detail": {
+    "cycle": "qfaults[938003]/t1 -REPLY-> qfaults[938005]/t1 -REPLY-> qfaults[938006]/t1 -REPLY-> qfaults[938007]/t1 -REPLY-> qfaults[938008]/t1 -REPLY-> qfaults[938009]/t1 -SEND-> qfaults[938003]/t1",
+    "deadlocks": 1,
+    "first_at_us": 1092620.2,
+    "longest_us": 908406.909,
+    "messages": 757,
+    "mutex_edges_used": true,
+    "mutex_waits": 3,
+    "owner_word_checked": 28,
+    "owner_word_mismatches": 0,
+    "reply_edges": 20,
+    "send_edges_mapped": 157,
+    "still_deadlocked_at_end": true,
+    "total_us": 908406.909
+   },
+   "kind": "deadlock",
+   "limit": 0.0,
+   "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[938003]/t1 -REPLY-> qfaults[938005]/t1 -REPLY-> qfaults[938006]/t1 -REPLY-> qfaults[938007]/t1 -REPLY-> qfaults[938008]/t1 -REPLY-> qfaults[938009]/t1 -SEND-> qfaults[938003]/t1",
+   "name": "no Send/Reply deadlock",
+   "status": "fail",
+   "unit": "us",
+   "value": null
+  }
+ ]
+}

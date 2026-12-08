@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- `qgate/kev.py`: qgate decodes the binary `.kev` kernel trace itself, so `qgate check trace.kev` needs no SDP and no
+  `traceprinter` (`QGATE_TRACEPRINTER` keeps the old route). `scripts/kev_crosscheck.py` compares it with `traceprinter`
+  on events, every parameter a check reads, and every verdict: no difference on 464 captures
+  (`bench/kev-crosscheck.json`). `tests/test_kev.py` tests it on synthetic `.kev` files (no QNX files in the repo).
+- `qgate explain`: hands a failed gate's chain, the worst window's kernel events, the command line and the source to
+  any OpenAI-compatible model and prints the cause, a fix and the checks it should turn green; the verdict stays
+  qgate's, and the re-trace decides. `scripts/explain_eval.py` grades it on the committed broken captures against the
+  known fixes (`bench/explain/`); `tests/test_explain.py` (offline).
+- `qgate check --no-times` (and `QGATE_OPTS=--no-times sh scripts/judge_check.sh`): verdicts, counts and chains without
+  time values; `--html` too. README, codelab, report images, `bench/RESULTS.md` and the committed `bench/*.json`
+  results now publish verdicts and counts, no latency figures (QNX licence 4.6(i)); your own runs print the full numbers.
 - qgate on a real open-source QNX project, unmodified: Eclipse Mosquitto 2.0.23 (broker + MQTT clients) built from
   the mosquitto.org release with its own Makefiles (`third_party/mosquitto/`: build.sh with sha256, `qrun` launcher,
   broker config, io-sock priority-40 image snippets). 30 re-traced runs in three layouts (`bench/RESULTS.md`): control
@@ -15,7 +26,7 @@
   victim's waits and how many it followed, and where; `min_waits_followed` makes too few an error. The 240 chain
   results on the captures committed before are unchanged.
 - Deadlock check: `ConnectAttach()` with `_NTO_COF_DUP2` (a `dup2()`, e.g. a shell's `2>&1`) copies the source
-  connection's server instead of naming a channel of the process itself (a 380 us false deadlock on one Mosquitto
+  connection's server instead of naming a channel of the process itself (a false deadlock on one Mosquitto
   run). The deadlock results on the captures committed before are unchanged.
 - `scripts/retrace.py`: an argument `/data/opt/<file>` is packaged from `--bin` (configs, programs started through a
   wrapper); background programs' output is fetched too.
@@ -28,7 +39,7 @@
   passed all 5 broken ones), two captures in `tests/real/faults/`, `tests/test_mqueue.py`, three CI positive controls,
   and the one-command check now runs 10 captures. Queues shared between processes: counted, not followed.
 - `blocking_chain`: an intruder must not be below the chain end's priority. A thread below the end running while the
-  end is READY is dispatch latency (seen for 2.5 and 24.5 us in 2 of 5 fixed mqueue runs), not a design fault. The
+  end is READY is dispatch latency (seen in 2 of 5 fixed mqueue runs), not a design fault. The
   140-run bench gives the same verdicts as before.
 - `blocking_chain`: `min_mq_waits` makes a trace with too few queue waits an error (exit 2), never a pass.
 - Action pinned: `uses: swiftbotlabs/qnx-qgate@v1` (release v1.0.0). `gate.yml` also runs on pull requests and gates

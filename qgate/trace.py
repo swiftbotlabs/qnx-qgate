@@ -159,17 +159,21 @@ def sniff(path: str) -> str:
 
 
 def parse_file(path: str, cycles_per_sec: int | None = None, max_bytes: int = MAX_TEXT_BYTES) -> Trace:
-    """Parse traceprinter text (plain, .gz or .xz), or a binary .kev trace through the SDP's own `traceprinter`.
+    """Parse a binary .kev trace, or traceprinter text (plain, .gz or .xz).
 
-    A .kev file is never decoded by qgate itself: it is handed to QNX's `traceprinter` (found on PATH after
-    sourcing qnxsdp-env.sh, or set QGATE_TRACEPRINTER), and its text output is parsed.
+    A .kev file is decoded by qgate's own decoder (qgate/kev.py), so no SDP is needed. Set QGATE_TRACEPRINTER to
+    the SDP's `traceprinter` (or QGATE_TRACEPRINTER=path to use the one on PATH) to decode through QNX's tool
+    instead; scripts/kev_crosscheck.py shows both give the same events and the same verdicts.
     """
     kind = sniff(path)
     if kind == "kev":
-        tp = os.environ.get("QGATE_TRACEPRINTER") or shutil.which("traceprinter")
+        want = os.environ.get("QGATE_TRACEPRINTER")
+        if not want:
+            from .kev import parse_kev
+            return parse_kev(path, cycles_per_sec)
+        tp = shutil.which("traceprinter") if want == "path" else want
         if not tp:
-            raise ValueError(f"{path} is a binary QNX trace: source qnxsdp-env.sh so `traceprinter` is on PATH "
-                             "(or pass traceprinter text)")
+            raise ValueError("QGATE_TRACEPRINTER=path but `traceprinter` is not on PATH (source qnxsdp-env.sh)")
         proc = subprocess.Popen([tp, "-f", os.path.abspath(path)], stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
         err: Exception | None = None

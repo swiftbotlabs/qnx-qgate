@@ -4,18 +4,31 @@
   qgate baseline TRACE.txt -c qgate.toml -o baseline.json
   qgate summary TRACE.txt
 
-TRACE is a binary .kev from `tracelogger -w` (decoded with the SDP's own traceprinter, which must be on PATH),
+TRACE is a binary .kev from `tracelogger -w` (decoded by qgate itself: no SDP needed),
 or its `traceprinter` text output, plain or .gz/.xz. The kind is detected from the content.
 Exit code: 0 pass, 1 a check failed, 2 a check could not be evaluated or bad input.
 """
 from __future__ import annotations
 
 import argparse
+import re
 import collections
 import sys
 
 from . import gate, report
 from .trace import parse_file
+
+
+_TIME_RE = re.compile(r"-?\d[\d,]*(?:\.\d+)?(?:e[+-]?\d+)?\s?(?:us|µs|ms)\b")
+_BASE_RE = re.compile(r"\(baseline -?\d[\d.,]*(?:e[+-]?\d+)?\)")
+
+
+def redact_times(msg: str) -> str:
+    """Drop time values from a check message; keep verdicts, counts, limits' units and the chain text."""
+    def one(m: re.Match) -> str:  # a zero (no inversion, a limit of 0) is a verdict, not a measurement
+        return m.group(0) if re.fullmatch(r"-?0(?:\.0+)?\s?(?:us|µs|ms)", m.group(0)) else "‹t›"
+    msg = _BASE_RE.sub("(baseline ‹t›)", _TIME_RE.sub(one, msg))
+    return re.sub(r"\b[1-9][\d,]* misses\b", "‹n› misses", msg)  # a deadline-miss count is a timing result too
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,8 +47,22 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--junit")
             p.add_argument("--html")
             p.add_argument("--json")
+            p.add_argument("--no-times", action="store_true",
+                           help="print verdicts, counts and blocking chains but no time values (for text you publish: "
+                                "the QNX licence, 4.6(i), bars publishing performance results without BlackBerry's approval)")
         else:
             p.add_argument("-o", "--out", required=True)
+    p = sub.add_parser("explain", help="ask a language model why the gate failed and how to fix it (verdict unchanged)")
+    p.add_argument("trace")
+    p.add_argument("-c", "--config", required=True)
+    p.add_argument("-b", "--baseline")
+    p.add_argument("--platform", default="hardware", choices=["hardware", "qemu", "qemu-icount"])
+    p.add_argument("--cycles-per-sec", type=int)
+    p.add_argument("--source", action="append", default=[], help="source file to show the model (repeatable)")
+    p.add_argument("--context", action="append", default=[], help="how the system was run, e.g. the command line (repeatable)")
+    p.add_argument("--no-comments", action="store_true", help="strip comments from --source files")
+    p.add_argument("--prompt-only", action="store_true", help="print the prompt, send nothing")
+    p.add_argument("--json", help="write the model's answer here")
     p = sub.add_parser("summary")
     p.add_argument("trace")
     p.add_argument("--cycles-per-sec", type=int)
@@ -81,15 +108,47 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = gate.load_config(a.config)
     base = None
-    if a.cmd == "check" and a.baseline:
+    if a.cmd in ("check", "explain") and a.baseline:
         import json
         with open(a.baseline) as fh:
             base = json.load(fh)
     checks, spans = gate.run_checks(tr, cfg, base, a.platform)
 
+    if a.cmd == "explain":
+        from . import explain
+        labels = {}
+        for sel in gate._threads(cfg).values():
+            pt = sel.resolve(tr)
+            if pt:
+                labels[pt] = sel.label
+        for c in checks:
+            print(f"{c.status.upper():5s} {c.name}: {redact_times(c.message)}")
+        if not any(c.status in ("fail", "error") for c in checks):
+            print("qgate explain: the gate passed; nothing to explain")
+            return 0
+        prompt = explain.build_prompt(tr, checks, spans, labels, a.source, redact_times, a.context, a.no_comments)
+        if a.prompt_only:
+            print("\n" + prompt)
+            return 1
+        try:
+            ans = explain.ask(prompt)
+        except (OSError, ValueError, KeyError) as ex:
+            print(f"qgate explain: {ex}", file=sys.stderr)
+            return 2
+        print(f"\nmodel {ans.get('model')} (advice only; the verdict above is qgate's, from the trace)")
+        print(f"cause: {ans.get('cause')}")
+        print(f"fix ({ans.get('fix_file')}):\n{ans.get('fix')}")
+        print(f"should turn PASS: {', '.join(ans.get('expect_pass') or [])}  confidence: {ans.get('confidence')}")
+        print("confirm: apply the fix, rebuild, re-trace, then run `qgate check` on the new trace")
+        if a.json:
+            shown = [dict(c.__dict__, message=redact_times(c.message),  # no measured times in a file you may share
+                          value=c.value if not c.value else None, baseline=None) for c in checks]
+            gate.save_json(a.json, {"checks": shown, "answer": ans})
+        return 1
+
     title = cfg.get("title", "QNX timing gate")
     for c in checks:
-        print(f"{c.status.upper():5s} {c.name}: {c.message}")
+        print(f"{c.status.upper():5s} {c.name}: {redact_times(c.message) if a.no_times else c.message}")
     if a.junit:
         with open(a.junit, "w") as fh:
             fh.write(report.junit(checks))
@@ -100,7 +159,8 @@ def main(argv: list[str] | None = None) -> int:
                 pt = sel.resolve(tr)
                 if pt:
                     labels[pt] = sel.label
-            fh.write(report.html_report(tr, checks, spans, title, labels=labels))
+            fh.write(report.html_report(tr, checks, spans, title, labels=labels,
+                                        redact=redact_times if a.no_times else None))
     if a.json:
         gate.save_json(a.json, {"checks": [c.__dict__ for c in checks]})
     if any(c.status == "error" for c in checks):

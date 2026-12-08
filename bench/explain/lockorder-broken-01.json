@@ -1,0 +1,39 @@
+{
+ "answer": {
+  "cause": "Thread lo_writer (t2) acquires mutex m_cfg and then attempts to acquire m_log. Once tick reaches lo_trip_ms, thread lo_flusher (t3) acquires m_log first and then attempts to acquire m_cfg. This inconsistent lock ordering causes a circular wait dependency between t2 and t3, resulting in a deadlock.",
+  "confidence": "high",
+  "expect_pass": [
+   "no deadlock (mutexes or Send/Reply)"
+  ],
+  "fix": "--- qfaults.c\n+++ qfaults.c\n@@ -207,3 +207,2 @@\n         pthread_mutex_t *first = &m_cfg, *second = &m_log;\n-        if (!lo_fixed && tick >= lo_trip_ms) { first = &m_log; second = &m_cfg; }   \n         pthread_mutex_lock(first);\n",
+  "fix_file": "qfaults.c",
+  "model": "gemini-3.5-flash"
+ },
+ "checks": [
+  {
+   "baseline": null,
+   "detail": {
+    "cycle": "qfaults[589836]/t2 -MUTEX-> qfaults[589836]/t3 -MUTEX-> qfaults[589836]/t2",
+    "deadlocks": 1,
+    "first_at_us": 1119801.4,
+    "longest_us": 1115200.281,
+    "messages": 290,
+    "mutex_edges_used": true,
+    "mutex_waits": 63,
+    "owner_word_checked": 90,
+    "owner_word_mismatches": 0,
+    "reply_edges": 15,
+    "send_edges_mapped": 22,
+    "still_deadlocked_at_end": true,
+    "total_us": 1115200.281
+   },
+   "kind": "deadlock",
+   "limit": 0.0,
+   "message": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): qfaults[589836]/t2 -MUTEX-> qfaults[589836]/t3 -MUTEX-> qfaults[589836]/t2",
+   "name": "no deadlock (mutexes or Send/Reply)",
+   "status": "fail",
+   "unit": "us",
+   "value": null
+  }
+ ]
+}

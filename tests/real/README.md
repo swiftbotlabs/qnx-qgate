@@ -12,24 +12,24 @@ host (SDP host tools under `qemu-user`), one after another.
 
 | file | QEMU | command on the target | capture wall time | rtdemo's own summary line |
 |---|---|---|---|---|
-| `tcg/good-1.txt.gz` | TCG | `rtdemo --seconds 2` | 40 s | `rtdemo: mutex=PRIO_INHERIT cycles=2003 deadline_misses(>500us)=55` |
-| `tcg/good-2.txt.gz` | TCG | `rtdemo --seconds 2` | 40 s | `rtdemo: mutex=PRIO_INHERIT cycles=2004 deadline_misses(>500us)=70` |
-| `tcg/good-3.txt.gz` | TCG | `rtdemo --seconds 2` | 39 s | `rtdemo: mutex=PRIO_INHERIT cycles=2002 deadline_misses(>500us)=39` |
-| `tcg/good-4.txt.gz` | TCG | `rtdemo --seconds 2` | 40 s | `rtdemo: mutex=PRIO_INHERIT cycles=2002 deadline_misses(>500us)=21` |
-| `tcg/good-5.txt.gz` | TCG | `rtdemo --seconds 2` | 40 s | `rtdemo: mutex=PRIO_INHERIT cycles=2002 deadline_misses(>500us)=43` |
-| `tcg/nopi.txt.gz` | TCG | `rtdemo --seconds 2 --no-pi` | 39 s | `rtdemo: mutex=PRIO_NONE cycles=2002 deadline_misses(>500us)=16` |
-| `tcg/slow.txt.gz` | TCG | `rtdemo --seconds 2 --msg-work-us 150` | 39 s | `rtdemo: mutex=PRIO_INHERIT cycles=2003 deadline_misses(>500us)=19` |
-| `tcg/via-server.txt.gz` | TCG | `rtdemo --seconds 2 --via-server` | 41 s | `rtdemo: mutex=PRIO_INHERIT via-server cycles=2002 deadline_misses(>500us)=76` |
-| `tcg/via-server-nopi.txt.gz` | TCG | `rtdemo --seconds 2 --via-server --no-pi` | 42 s | `rtdemo: mutex=PRIO_NONE via-server cycles=2002 deadline_misses(>500us)=46` |
-| `icount/good-1.txt.gz` | -icount | `rtdemo --seconds 2` | 28 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=0` |
-| `icount/good-2.txt.gz` | -icount | `rtdemo --seconds 2` | 29 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=0` |
-| `icount/good-3.txt.gz` | -icount | `rtdemo --seconds 2` | 28 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=0` |
-| `icount/good-4.txt.gz` | -icount | `rtdemo --seconds 2` | 29 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=0` |
-| `icount/good-5.txt.gz` | -icount | `rtdemo --seconds 2` | 29 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=0` |
-| `icount/nopi.txt.gz` | -icount | `rtdemo --seconds 2 --no-pi` | 28 s | `rtdemo: mutex=PRIO_NONE cycles=2001 deadline_misses(>500us)=0` |
-| `icount/slow.txt.gz` | -icount | `rtdemo --seconds 2 --msg-work-us 150` | 29 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=0` |
-| `icount/via-server.txt.gz` | -icount | `rtdemo --seconds 2 --via-server` | 30 s | `rtdemo: mutex=PRIO_INHERIT via-server cycles=2002 deadline_misses(>500us)=0` |
-| `icount/via-server-nopi.txt.gz` | -icount | `rtdemo --seconds 2 --via-server --no-pi` | 30 s | `rtdemo: mutex=PRIO_NONE via-server cycles=2001 deadline_misses(>500us)=0` |
+| `tcg/good-1.txt.gz` | TCG | `rtdemo --seconds 2` | 40 s | `rtdemo: mutex=PRIO_INHERIT cycles=2003 deadline_misses(>500us)=…` |
+| `tcg/good-2.txt.gz` | TCG | `rtdemo --seconds 2` | 40 s | `rtdemo: mutex=PRIO_INHERIT cycles=2004 deadline_misses(>500us)=…` |
+| `tcg/good-3.txt.gz` | TCG | `rtdemo --seconds 2` | 39 s | `rtdemo: mutex=PRIO_INHERIT cycles=2002 deadline_misses(>500us)=…` |
+| `tcg/good-4.txt.gz` | TCG | `rtdemo --seconds 2` | 40 s | `rtdemo: mutex=PRIO_INHERIT cycles=2002 deadline_misses(>500us)=…` |
+| `tcg/good-5.txt.gz` | TCG | `rtdemo --seconds 2` | 40 s | `rtdemo: mutex=PRIO_INHERIT cycles=2002 deadline_misses(>500us)=…` |
+| `tcg/nopi.txt.gz` | TCG | `rtdemo --seconds 2 --no-pi` | 39 s | `rtdemo: mutex=PRIO_NONE cycles=2002 deadline_misses(>500us)=…` |
+| `tcg/slow.txt.gz` | TCG | `rtdemo --seconds 2 --msg-work-us 150` | 39 s | `rtdemo: mutex=PRIO_INHERIT cycles=2003 deadline_misses(>500us)=…` |
+| `tcg/via-server.txt.gz` | TCG | `rtdemo --seconds 2 --via-server` | 41 s | `rtdemo: mutex=PRIO_INHERIT via-server cycles=2002 deadline_misses(>500us)=…` |
+| `tcg/via-server-nopi.txt.gz` | TCG | `rtdemo --seconds 2 --via-server --no-pi` | 42 s | `rtdemo: mutex=PRIO_NONE via-server cycles=2002 deadline_misses(>500us)=…` |
+| `icount/good-1.txt.gz` | -icount | `rtdemo --seconds 2` | 28 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=…` |
+| `icount/good-2.txt.gz` | -icount | `rtdemo --seconds 2` | 29 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=…` |
+| `icount/good-3.txt.gz` | -icount | `rtdemo --seconds 2` | 28 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=…` |
+| `icount/good-4.txt.gz` | -icount | `rtdemo --seconds 2` | 29 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=…` |
+| `icount/good-5.txt.gz` | -icount | `rtdemo --seconds 2` | 29 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=…` |
+| `icount/nopi.txt.gz` | -icount | `rtdemo --seconds 2 --no-pi` | 28 s | `rtdemo: mutex=PRIO_NONE cycles=2001 deadline_misses(>500us)=…` |
+| `icount/slow.txt.gz` | -icount | `rtdemo --seconds 2 --msg-work-us 150` | 29 s | `rtdemo: mutex=PRIO_INHERIT cycles=2001 deadline_misses(>500us)=…` |
+| `icount/via-server.txt.gz` | -icount | `rtdemo --seconds 2 --via-server` | 30 s | `rtdemo: mutex=PRIO_INHERIT via-server cycles=2002 deadline_misses(>500us)=…` |
+| `icount/via-server-nopi.txt.gz` | -icount | `rtdemo --seconds 2 --via-server --no-pi` | 30 s | `rtdemo: mutex=PRIO_NONE via-server cycles=2001 deadline_misses(>500us)=…` |
 | `video/good.txt.gz` | TCG | `rtdemo --seconds 2` (2026-11-28 build, before `--via-server`) | - | - |
 | `video/nopi.txt.gz` | TCG | `rtdemo --seconds 2 --no-pi` (2026-11-28 build) | - | - |
 
@@ -59,8 +59,8 @@ gives each file's config, `--platform` and expected exit code; `tests/test_real_
 | `faults/pulse-fixed-06.txt.gz` | `qfaults pulse --period-us 1000 --work-us 200 --seconds 1` | `qfaults: pulse period_us=1000 work_us=200 sent=1000 failed=0 handled=999` |
 | `thirdparty/pistress-bad-01.txt.gz` | `pi_stress --inversions=300 --groups=1` | `Total inversion performed: 301` |
 | `thirdparty/pistress-good-01.txt.gz` | `pi_stress --inversions=300 --groups=1` | `Total inversion performed: 301` |
-| `thirdparty/cyclictest-bad-01.txt.gz` | `qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m` | `T: 0 (    2) P:20 I:1000 C:   1000 Min:     63 Act: 1068 Avg:  319 Max:    2953` |
-| `thirdparty/cyclictest-good-01.txt.gz` | `qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m` | `T: 0 (    2) P:80 I:1000 C:   1000 Min:     20 Act:   21 Avg:   20 Max:      24` |
+| `thirdparty/cyclictest-bad-01.txt.gz` | `qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 20 -i 1000 -l 1000 -q -m` | `T: 0 (    2) P:20 I:1000 C:   1000 Min:     … Act: … Avg:  … Max:    …` |
+| `thirdparty/cyclictest-good-01.txt.gz` | `qfaults load --prio 30 --burst-us 1000 --period-us 5000 --seconds 2 + cyclictest -p 80 -i 1000 -l 1000 -q -m` | `T: 0 (    2) P:80 I:1000 C:   1000 Min:     … Act:   … Avg:   … Max:      …` |
 
 `pi_stress` good and bad are the same command: the bad binary is built with `third_party/rt-tests/pi_stress-no-pi.patch`.
 Both runs exit 0 and report their inversions as performed; only the kernel trace shows the bad one's inversions.
@@ -70,10 +70,10 @@ More unmodified rt-tests 2.11 programs with no planted bug, captured 2026-12-07 
 
 | file | QEMU | command | the program's own last line |
 |---|---|---|---|
-| `thirdparty/ptsematest-tcg-01.txt.gz` | TCG | `ptsematest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q` | `#3 -> #2, Min   -1, Cur    0, Avg -2147483648, Max    0` |
-| `thirdparty/sigwaittest-icount-01.txt.gz` | -icount | `sigwaittest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q` | `#3 -> #2, Min    4, Cur    5, Avg    5, Max    6` |
-| `thirdparty/signaltest-tcg-01.txt.gz` | TCG | `signaltest -p 80 -t 2 -l 2000 -q` | `T: 1 (    3) P:80 C:   2000 Min:     11 Act: 1050 Avg:  745 Max:   22024` |
-| `thirdparty/rt-migrate-test-icount-01.txt.gz` | -icount | `rt-migrate-test -p 60 -l 10 -q 3` | `Task 2 (prio 62) (pid 4): ... Avg: 6 us` |
+| `thirdparty/ptsematest-tcg-01.txt.gz` | TCG | `ptsematest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q` | `#3 -> #2, Min   …, Cur    …, Avg …, Max    …` |
+| `thirdparty/sigwaittest-icount-01.txt.gz` | -icount | `sigwaittest -p 80 -t 2 -i 1000 -d 500 -l 1000 -q` | `#3 -> #2, Min    …, Cur    …, Avg    …, Max    …` |
+| `thirdparty/signaltest-tcg-01.txt.gz` | TCG | `signaltest -p 80 -t 2 -l 2000 -q` | `T: 1 (    3) P:80 C:   2000 Min:     … Act: … Avg:  … Max:   …` |
+| `thirdparty/rt-migrate-test-icount-01.txt.gz` | -icount | `rt-migrate-test -p 60 -l 10 -q 3` | `Task 2 (prio 62) (pid 4): ... Avg: … us` |
 
 ptsematest's empty statistics are its real behaviour on QNX 8.0: its sender unlocks a mutex that main locked, which
 POSIX leaves undefined and the QNX kernel refuses (`SYNC_MUTEX_UNLOCK` returns -1, 2,004 times in this run), so each

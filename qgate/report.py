@@ -47,7 +47,9 @@ def _lanes(trace: Trace, max_lanes: int = 10, first: list | None = None) -> dict
 
 
 def html_report(trace: Trace, checks: list[Check], spans: dict, title: str = "QNX timing report",
-                window_us: tuple[float, float] | None = None, labels: dict | None = None) -> str:
+                window_us: tuple[float, float] | None = None, labels: dict | None = None, redact=None) -> str:
+    """redact: a function that removes time values from a message (`check --no-times`); then the report shows
+    verdicts, chains and thread states but no measured times, values, baselines or time axis."""
     labels = labels or {}
     lanes = _lanes(trace, first=list(labels))
     end = trace.us(trace.events[-1].cycles - trace.t0) if trace.events else 1.0
@@ -75,7 +77,8 @@ def html_report(trace: Trace, checks: list[Check], spans: dict, title: str = "QN
             x0 = left + (max(a, lo) - lo) * scale
             w = max(0.8, (min(b, hi) - max(a, lo)) * scale)
             col = _STATE_COLOR.get(s, "#ced4da")
-            rows.append(f'<rect x="{x0:.1f}" y="{y + 3}" width="{w:.1f}" height="{lane_h - 6}" fill="{col}"><title>{s} {a:.1f}-{b:.1f} us</title></rect>')
+            tip = s if redact else f"{s} {a:.1f}-{b:.1f} us"
+            rows.append(f'<rect x="{x0:.1f}" y="{y + 3}" width="{w:.1f}" height="{lane_h - 6}" fill="{col}"><title>{tip}</title></rect>')
     h = 40 + len(lanes) * lane_h
     marks = []
     for c in checks:
@@ -88,7 +91,7 @@ def html_report(trace: Trace, checks: list[Check], spans: dict, title: str = "QN
             w = max(1.5, (min(b, hi) - max(a, lo)) * scale)
             marks.append(f'<rect x="{x0:.1f}" y="20" width="{w:.1f}" height="{h - 20}" fill="#e03131" opacity="0.12"/>')
     svg = (f'<svg viewBox="0 0 {W} {h + 20}" role="img" aria-label="thread state timeline">'
-           f'<text x="{left}" y="14" class="l">{lo:.0f} us</text><text x="{W - 80}" y="14" class="l">{hi:.0f} us</text>'
+           + ("" if redact else f'<text x="{left}" y="14" class="l">{lo:.0f} us</text><text x="{W - 80}" y="14" class="l">{hi:.0f} us</text>')
            + "".join(marks) + "".join(rows) + "</svg>")
     trs = []
     for c in checks:
@@ -96,13 +99,19 @@ def html_report(trace: Trace, checks: list[Check], spans: dict, title: str = "QN
         base = "" if c.baseline is None else f"{c.baseline:g}"
         lim = "" if c.limit is None else f"{c.limit:g}"
         val = "" if c.value is None else f"{c.value:g}"
+        msg = c.message
+        if redact:
+            base = "" if not base else "‹t›"
+            val = "" if not val else (val if c.value == 0 else "‹v›")
+            msg = redact(msg)
         trs.append(f'<tr><td><span class="b {badge}">{c.status.upper()}</span></td><td>{html.escape(c.name)}</td>'
-                   f'<td class="n">{val}</td><td class="n">{base}</td><td class="n">{lim}</td><td>{html.escape(c.message)}</td></tr>')
+                   f'<td class="n">{val}</td><td class="n">{base}</td><td class="n">{lim}</td><td>{html.escape(msg)}</td></tr>')
     verdict = "FAIL" if any(c.status in ("fail", "error") for c in checks) else "PASS"
     legend = " ".join(f'<span><i style="background:{v}"></i>{k}</span>' for k, v in _STATE_COLOR.items())
     hdr = trace.header
     meta = html.escape(f"{hdr.get('TRACE_SYSNAME', 'QNX')} {hdr.get('TRACE_SYS_RELEASE', '')} · {hdr.get('TRACE_MACHINE', '')} · "
-                       f"{hdr.get('TRACE_CPU_NUM', '?')} CPU · {len(trace.events)} events · {end / 1000:.1f} ms")
+                       f"{hdr.get('TRACE_CPU_NUM', '?')} CPU · {len(trace.events)} events"
+                       + ("" if redact else f" · {end / 1000:.1f} ms"))
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><style>
 :root{{--bg:#fff;--fg:#1a1b1e;--mut:#5c5f66;--line:#e9ecef}}
@@ -120,6 +129,6 @@ td,th{{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;verti
 <tbody>{''.join(trs)}</tbody></table>
 <h2 style="font-size:17px">Thread states {'around the worst failing window' if verdict == 'FAIL' else ''}</h2>
 <div class="lg">{legend}</div><div class="wrap">{svg}</div>
-<p class="meta">Shaded red: windows that broke a check. Source: QNX instrumented kernel trace (tracelogger → traceprinter).</p>
+<p class="meta">Shaded red: windows that broke a check. Source: QNX instrumented kernel trace (tracelogger).</p>
 </body></html>
 """

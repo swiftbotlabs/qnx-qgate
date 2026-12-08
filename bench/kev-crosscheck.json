@@ -1,0 +1,4188 @@
+{
+"summary": {
+"captures": 464,
+"events": 32031789,
+"params": 78544942,
+"checks": 1788,
+"mismatched_captures": 0
+},
+"rows": [
+{
+"kev": "traces/nopi.kev",
+"events": 39547,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 94889,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "traces/nopi2.kev",
+"events": 41363,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 101045,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "traces/pi.kev",
+"events": 47429,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 122247,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "traces/pi2.kev",
+"events": 46347,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 118676,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "traces/pi3.kev",
+"events": 48768,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 127631,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "traces/slowipc.kev",
+"events": 48835,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 127122,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/i0.kev",
+"events": 194104,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 451992,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/i1.kev",
+"events": 50969,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 133797,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/i2.kev",
+"events": 50356,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 132361,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/i3.kev",
+"events": 141964,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 341194,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/i4.kev",
+"events": 197942,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 461113,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/t-nopi.kev",
+"events": 39858,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 96244,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/t0.kev",
+"events": 49950,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 131187,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/t1.kev",
+"events": 41709,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 102382,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/t2.kev",
+"events": 41036,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 99970,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/t3.kev",
+"events": 50319,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 131623,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces-b1/t4.kev",
+"events": 49181,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 128187,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/icount-good-1.kev",
+"events": 49296,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 129883,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/icount-good-2.kev",
+"events": 49348,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 129981,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/icount-good-3.kev",
+"events": 49331,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 129962,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/icount-good-4.kev",
+"events": 49438,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 130265,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/icount-good-5.kev",
+"events": 40541,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 97944,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/icount-nopi.kev",
+"events": 49132,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 128995,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/icount-slow.kev",
+"events": 49268,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 129793,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/icount-via-server-nopi.kev",
+"events": 78926,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 198741,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/icount-via-server.kev",
+"events": 79367,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 200372,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/tcg-good-1.kev",
+"events": 48659,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 128062,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/tcg-good-2.kev",
+"events": 48648,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 128038,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/tcg-good-3.kev",
+"events": 48108,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 126003,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/tcg-good-4.kev",
+"events": 39239,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 95197,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/tcg-good-5.kev",
+"events": 43760,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 110830,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/tcg-nopi.kev",
+"events": 41264,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 101976,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/tcg-slow.kev",
+"events": 41718,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 103734,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/tcg-via-server-nopi.kev",
+"events": 70973,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 171547,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "rework/traces/tcg-via-server.kev",
+"events": 74179,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 183410,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-bad-01.kev",
+"events": 30864,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 82515,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-bad-02.kev",
+"events": 33666,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 89673,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-bad-03.kev",
+"events": 30961,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 82432,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-bad-04.kev",
+"events": 27896,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 72911,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-bad-05.kev",
+"events": 21887,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 55604,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-bad-06.kev",
+"events": 36976,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 101109,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-bad-07.kev",
+"events": 38091,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 103686,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-bad-08.kev",
+"events": 34275,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 91658,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-bad-09.kev",
+"events": 27712,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 72522,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-bad-10.kev",
+"events": 21428,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 54263,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-good-01.kev",
+"events": 31336,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 84010,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-good-02.kev",
+"events": 31297,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 83973,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-good-03.kev",
+"events": 33565,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 89566,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-good-04.kev",
+"events": 32333,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 86165,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-good-05.kev",
+"events": 30929,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 82855,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-good-06.kev",
+"events": 44100,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 121404,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-good-07.kev",
+"events": 43474,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 119574,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-good-08.kev",
+"events": 41701,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 115412,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-good-09.kev",
+"events": 44396,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 122145,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/cyclictest/cyclictest-good-10.kev",
+"events": 43029,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 118409,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-broken-01.kev",
+"events": 17310,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 47433,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-broken-02.kev",
+"events": 19789,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 53724,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-broken-03.kev",
+"events": 18982,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 51372,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-broken-04.kev",
+"events": 22047,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 58436,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-broken-05.kev",
+"events": 21735,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 57487,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-broken-06.kev",
+"events": 26699,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 69625,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-broken-07.kev",
+"events": 21141,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 55790,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-broken-08.kev",
+"events": 28087,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 72678,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-broken-09.kev",
+"events": 24920,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 65227,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-broken-10.kev",
+"events": 30715,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 78367,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-fixed-01.kev",
+"events": 38382,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 100213,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-fixed-02.kev",
+"events": 36778,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 96470,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-fixed-03.kev",
+"events": 48751,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 123927,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-fixed-04.kev",
+"events": 55898,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 142118,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-fixed-05.kev",
+"events": 66929,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 167358,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-fixed-06.kev",
+"events": 70762,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 176522,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-fixed-07.kev",
+"events": 82145,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 203188,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-fixed-08.kev",
+"events": 83111,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 205572,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-fixed-09.kev",
+"events": 104859,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 257690,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/deadlock/deadlock-fixed-10.kev",
+"events": 103885,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 254094,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-broken-01.kev",
+"events": 18302,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 47493,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-broken-02.kev",
+"events": 15562,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 40569,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-broken-03.kev",
+"events": 16126,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 42077,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-broken-04.kev",
+"events": 13774,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 35711,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-broken-05.kev",
+"events": 13743,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 34913,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-broken-06.kev",
+"events": 19084,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 50075,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-broken-07.kev",
+"events": 15768,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 41397,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-broken-08.kev",
+"events": 14911,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 38568,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-broken-09.kev",
+"events": 15433,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 39553,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-broken-10.kev",
+"events": 11774,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 29052,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-fixed-01.kev",
+"events": 19623,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 52034,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-fixed-02.kev",
+"events": 18727,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 49839,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-fixed-03.kev",
+"events": 19431,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 51725,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-fixed-04.kev",
+"events": 20211,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 53465,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-fixed-05.kev",
+"events": 18906,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 50268,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-fixed-06.kev",
+"events": 19589,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 51874,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-fixed-07.kev",
+"events": 18765,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 49978,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-fixed-08.kev",
+"events": 19020,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 50618,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-fixed-09.kev",
+"events": 20425,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 54131,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/irq/irq-fixed-10.kev",
+"events": 18468,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 49004,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-bad/pistress-bad-01.kev",
+"events": 37985,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 101488,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-bad/pistress-bad-02.kev",
+"events": 58504,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 161075,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-bad/pistress-bad-03.kev",
+"events": 80431,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 224284,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-bad/pistress-bad-04.kev",
+"events": 102334,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 287424,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-bad/pistress-bad-05.kev",
+"events": 128373,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 360954,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-bad/pistress-bad-06.kev",
+"events": 43520,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 114584,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-bad/pistress-bad-07.kev",
+"events": 57300,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 158783,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-bad/pistress-bad-08.kev",
+"events": 80810,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 225400,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-bad/pistress-bad-09.kev",
+"events": 108469,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 302962,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-bad/pistress-bad-10.kev",
+"events": 124470,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 351357,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-good/pistress-good-01.kev",
+"events": 38884,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 103673,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-good/pistress-good-02.kev",
+"events": 58485,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 160981,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-good/pistress-good-03.kev",
+"events": 80411,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 224195,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-good/pistress-good-04.kev",
+"events": 102202,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 286974,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-good/pistress-good-05.kev",
+"events": 128437,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 361069,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-good/pistress-good-06.kev",
+"events": 43553,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 114712,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-good/pistress-good-07.kev",
+"events": 58714,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 161848,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-good/pistress-good-08.kev",
+"events": 80677,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 225072,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-good/pistress-good-09.kev",
+"events": 102606,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 288314,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pistress-good/pistress-good-10.kev",
+"events": 124471,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 351368,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-broken-01.kev",
+"events": 35534,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 79569,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-broken-02.kev",
+"events": 31909,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 71554,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-broken-03.kev",
+"events": 31292,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 70931,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-broken-04.kev",
+"events": 32098,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 72136,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-broken-05.kev",
+"events": 30180,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 68778,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-broken-06.kev",
+"events": 27214,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 68247,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-broken-07.kev",
+"events": 23776,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 58602,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-broken-08.kev",
+"events": 20167,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 46429,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-broken-09.kev",
+"events": 21709,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 50956,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-broken-10.kev",
+"events": 19290,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 44641,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-fixed-01.kev",
+"events": 38627,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 91474,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-fixed-02.kev",
+"events": 37124,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 87301,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-fixed-03.kev",
+"events": 37023,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 86780,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-fixed-04.kev",
+"events": 40353,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 95358,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-fixed-05.kev",
+"events": 36489,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 84443,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-fixed-06.kev",
+"events": 31206,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 81013,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-fixed-07.kev",
+"events": 24846,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 61379,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-fixed-08.kev",
+"events": 28770,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 75659,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-fixed-09.kev",
+"events": 26595,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 64711,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/pulse/pulse-fixed-10.kev",
+"events": 27549,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 70860,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-bad-01.kev",
+"events": 26852,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 69136,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-bad-02.kev",
+"events": 22954,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 55507,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-bad-03.kev",
+"events": 27676,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 71719,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-bad-04.kev",
+"events": 27979,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 71726,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-bad-05.kev",
+"events": 23810,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 57288,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-bad-06.kev",
+"events": 39985,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 98481,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-bad-07.kev",
+"events": 39930,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 95741,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-bad-08.kev",
+"events": 39581,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 94529,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-bad-09.kev",
+"events": 37527,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 89531,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-bad-10.kev",
+"events": 45240,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 113312,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-good-01.kev",
+"events": 27564,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 71179,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-good-02.kev",
+"events": 22797,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 54933,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-good-03.kev",
+"events": 23420,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 56932,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-good-04.kev",
+"events": 24658,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 59607,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-good-05.kev",
+"events": 24671,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 60796,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-good-06.kev",
+"events": 41153,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 102342,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-good-07.kev",
+"events": 43916,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 109564,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-good-08.kev",
+"events": 40079,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 96592,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-good-09.kev",
+"events": 40260,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 99047,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/rt/rtdemo/rtdemo-good-10.kev",
+"events": 41027,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 98966,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/probe/probe.kev",
+"events": 10484,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 25188,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke/dl-broken-2.kev",
+"events": 19830,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 53684,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke/dl-fixed-2.kev",
+"events": 36391,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 95611,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke/irq-broken.kev",
+"events": 9368,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 23604,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke/irq-fixed.kev",
+"events": 11493,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 28961,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke/pis-nopi.kev",
+"events": 696471,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 2000918,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke/pis-pi.kev",
+"events": 747313,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 2147845,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke/pulse-broken.kev",
+"events": 8237,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 19583,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke/pulse-fixed.kev",
+"events": 24516,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 60162,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke2/irq-broken.kev",
+"events": 11249,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 28123,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke2/irq-fixed.kev",
+"events": 10561,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 26556,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke2/pis-nopi.kev",
+"events": 238134,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 677128,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke2/pis-pi.kev",
+"events": 233291,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 665010,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke2/pulse-broken.kev",
+"events": 20381,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 46541,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke3/ct-bad.kev",
+"events": 20322,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 51318,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke3/ct-good.kev",
+"events": 18365,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 46287,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke3/irq-broken.kev",
+"events": 15680,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 40421,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round2/traces/smoke3/irq-fixed.kev",
+"events": 18673,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 49694,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/icount/pmqhb-01.kev",
+"events": 345875,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 823282,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/icount/pmqhb-02.kev",
+"events": 345552,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 822644,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/icount/pmqhb-03.kev",
+"events": 374222,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 893857,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/icount/pmqhb-04.kev",
+"events": 16031,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 37474,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/icount/pmqhb-05.kev",
+"events": 345277,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 822000,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-broken-01.kev",
+"events": 11476,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 29001,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-broken-02.kev",
+"events": 12686,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 33061,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-broken-03.kev",
+"events": 15075,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 40329,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-broken-04.kev",
+"events": 16314,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 45374,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-broken-05.kev",
+"events": 21314,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 58517,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-broken-06.kev",
+"events": 22385,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 61270,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-broken-07.kev",
+"events": 17552,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 46095,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-broken-08.kev",
+"events": 26606,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 75211,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-broken-09.kev",
+"events": 25985,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 70949,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-broken-10.kev",
+"events": 31237,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 89155,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-fixed-01.kev",
+"events": 32231,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 91481,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-fixed-02.kev",
+"events": 21757,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 58353,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-fixed-03.kev",
+"events": 26804,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 74739,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-fixed-04.kev",
+"events": 25834,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 69886,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-fixed-05.kev",
+"events": 23687,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 64584,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-fixed-06.kev",
+"events": 32101,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 91044,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-fixed-07.kev",
+"events": 25012,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 69012,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-fixed-08.kev",
+"events": 30691,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 87510,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-fixed-09.kev",
+"events": 32551,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 91590,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder-session1/lockorder-fixed-10.kev",
+"events": 30054,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 85473,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder/lockorder-broken-01.kev",
+"events": 10393,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 25435,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder/lockorder-broken-02.kev",
+"events": 12181,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 30822,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder/lockorder-broken-03.kev",
+"events": 19201,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 52728,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder/lockorder-broken-04.kev",
+"events": 18783,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 50214,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder/lockorder-broken-05.kev",
+"events": 21910,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 57997,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder/lockorder-fixed-01.kev",
+"events": 30408,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 85772,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder/lockorder-fixed-02.kev",
+"events": 30777,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 87867,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder/lockorder-fixed-03.kev",
+"events": 30531,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 87049,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder/lockorder-fixed-04.kev",
+"events": 32052,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 90331,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/lockorder/lockorder-fixed-05.kev",
+"events": 30415,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 86570,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-bad-01.kev",
+"events": 30864,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 82515,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-bad-02.kev",
+"events": 33666,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 89673,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-bad-03.kev",
+"events": 30961,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 82432,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-bad-04.kev",
+"events": 27896,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 72911,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-bad-05.kev",
+"events": 21887,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 55604,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-bad-06.kev",
+"events": 36976,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 101109,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-bad-07.kev",
+"events": 38091,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 103686,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-bad-08.kev",
+"events": 34275,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 91658,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-bad-09.kev",
+"events": 27712,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 72522,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-bad-10.kev",
+"events": 21428,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 54263,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-good-01.kev",
+"events": 31336,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 84010,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-good-02.kev",
+"events": 31297,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 83973,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-good-03.kev",
+"events": 33565,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 89566,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-good-04.kev",
+"events": 32333,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 86165,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-good-05.kev",
+"events": 30929,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 82855,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-good-06.kev",
+"events": 44100,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 121404,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-good-07.kev",
+"events": 43474,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 119574,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-good-08.kev",
+"events": 41701,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 115412,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-good-09.kev",
+"events": 44396,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 122145,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/cyclictest/cyclictest-good-10.kev",
+"events": 43029,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 118409,
+"checks_compared": 4,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-broken-01.kev",
+"events": 17310,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 47433,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-broken-02.kev",
+"events": 19789,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 53724,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-broken-03.kev",
+"events": 18982,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 51372,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-broken-04.kev",
+"events": 22047,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 58436,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-broken-05.kev",
+"events": 21735,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 57487,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-broken-06.kev",
+"events": 26699,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 69625,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-broken-07.kev",
+"events": 21141,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 55790,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-broken-08.kev",
+"events": 28087,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 72678,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-broken-09.kev",
+"events": 24920,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 65227,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-broken-10.kev",
+"events": 30715,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 78367,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-fixed-01.kev",
+"events": 38382,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 100213,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-fixed-02.kev",
+"events": 36778,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 96470,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-fixed-03.kev",
+"events": 48751,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 123927,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-fixed-04.kev",
+"events": 55898,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 142118,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-fixed-05.kev",
+"events": 66929,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 167358,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-fixed-06.kev",
+"events": 70762,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 176522,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-fixed-07.kev",
+"events": 82145,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 203188,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-fixed-08.kev",
+"events": 83111,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 205572,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-fixed-09.kev",
+"events": 104859,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 257690,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/deadlock/deadlock-fixed-10.kev",
+"events": 103885,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 254094,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-broken-01.kev",
+"events": 18302,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 47493,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-broken-02.kev",
+"events": 15562,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 40569,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-broken-03.kev",
+"events": 16126,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 42077,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-broken-04.kev",
+"events": 13774,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 35711,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-broken-05.kev",
+"events": 13743,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 34913,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-broken-06.kev",
+"events": 19084,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 50075,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-broken-07.kev",
+"events": 15768,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 41397,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-broken-08.kev",
+"events": 14911,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 38568,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-broken-09.kev",
+"events": 15433,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 39553,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-broken-10.kev",
+"events": 11774,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 29052,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-fixed-01.kev",
+"events": 19623,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 52034,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-fixed-02.kev",
+"events": 18727,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 49839,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-fixed-03.kev",
+"events": 19431,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 51725,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-fixed-04.kev",
+"events": 20211,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 53465,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-fixed-05.kev",
+"events": 18906,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 50268,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-fixed-06.kev",
+"events": 19589,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 51874,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-fixed-07.kev",
+"events": 18765,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 49978,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-fixed-08.kev",
+"events": 19020,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 50618,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-fixed-09.kev",
+"events": 20425,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 54131,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/irq/irq-fixed-10.kev",
+"events": 18468,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 49004,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-broken-01.kev",
+"events": 10571,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 26065,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-broken-02.kev",
+"events": 12091,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 31220,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-broken-03.kev",
+"events": 14119,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 37316,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-broken-04.kev",
+"events": 16486,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 44561,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-broken-05.kev",
+"events": 16120,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 41622,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-broken-06.kev",
+"events": 19287,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 51712,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-broken-07.kev",
+"events": 17874,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 47632,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-broken-08.kev",
+"events": 24614,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 69117,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-broken-09.kev",
+"events": 28711,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 80660,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-broken-10.kev",
+"events": 20016,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 52757,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-fixed-01.kev",
+"events": 27364,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 76120,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-fixed-02.kev",
+"events": 24217,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 66416,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-fixed-03.kev",
+"events": 31049,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 88633,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-fixed-04.kev",
+"events": 24679,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 66079,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-fixed-05.kev",
+"events": 21066,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 56029,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-fixed-06.kev",
+"events": 22158,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 58468,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-fixed-07.kev",
+"events": 20789,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 55225,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-fixed-08.kev",
+"events": 30141,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 86488,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-fixed-09.kev",
+"events": 22823,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 60362,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/lockorder/lockorder-fixed-10.kev",
+"events": 31334,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 89578,
+"checks_compared": 3,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-bad/pistress-bad-01.kev",
+"events": 37985,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 101488,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-bad/pistress-bad-02.kev",
+"events": 58504,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 161075,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-bad/pistress-bad-03.kev",
+"events": 80431,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 224284,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-bad/pistress-bad-04.kev",
+"events": 102334,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 287424,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-bad/pistress-bad-05.kev",
+"events": 128373,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 360954,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-bad/pistress-bad-06.kev",
+"events": 43520,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 114584,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-bad/pistress-bad-07.kev",
+"events": 57300,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 158783,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-bad/pistress-bad-08.kev",
+"events": 80810,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 225400,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-bad/pistress-bad-09.kev",
+"events": 108469,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 302962,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-bad/pistress-bad-10.kev",
+"events": 124470,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 351357,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-good/pistress-good-01.kev",
+"events": 38884,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 103673,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-good/pistress-good-02.kev",
+"events": 58485,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 160981,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-good/pistress-good-03.kev",
+"events": 80411,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 224195,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-good/pistress-good-04.kev",
+"events": 102202,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 286974,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-good/pistress-good-05.kev",
+"events": 128437,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 361069,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-good/pistress-good-06.kev",
+"events": 43553,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 114712,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-good/pistress-good-07.kev",
+"events": 58714,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 161848,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-good/pistress-good-08.kev",
+"events": 80677,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 225072,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-good/pistress-good-09.kev",
+"events": 102606,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 288314,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pistress-good/pistress-good-10.kev",
+"events": 124471,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 351368,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-broken-01.kev",
+"events": 35534,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 79569,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-broken-02.kev",
+"events": 31909,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 71554,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-broken-03.kev",
+"events": 31292,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 70931,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-broken-04.kev",
+"events": 32098,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 72136,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-broken-05.kev",
+"events": 30180,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 68778,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-broken-06.kev",
+"events": 27214,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 68247,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-broken-07.kev",
+"events": 23776,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 58602,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-broken-08.kev",
+"events": 20167,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 46429,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-broken-09.kev",
+"events": 21709,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 50956,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-broken-10.kev",
+"events": 19290,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 44641,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-fixed-01.kev",
+"events": 38627,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 91474,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-fixed-02.kev",
+"events": 37124,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 87301,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-fixed-03.kev",
+"events": 37023,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 86780,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-fixed-04.kev",
+"events": 40353,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 95358,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-fixed-05.kev",
+"events": 36489,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 84443,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-fixed-06.kev",
+"events": 31206,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 81013,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-fixed-07.kev",
+"events": 24846,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 61379,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-fixed-08.kev",
+"events": 28770,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 75659,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-fixed-09.kev",
+"events": 26595,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 64711,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/pulse/pulse-fixed-10.kev",
+"events": 27549,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 70860,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-bad-01.kev",
+"events": 26852,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 69136,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-bad-02.kev",
+"events": 22954,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 55507,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-bad-03.kev",
+"events": 27676,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 71719,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-bad-04.kev",
+"events": 27979,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 71726,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-bad-05.kev",
+"events": 23810,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 57288,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-bad-06.kev",
+"events": 39985,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 98481,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-bad-07.kev",
+"events": 39930,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 95741,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-bad-08.kev",
+"events": 39581,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 94529,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-bad-09.kev",
+"events": 37527,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 89531,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-bad-10.kev",
+"events": 45240,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 113312,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-good-01.kev",
+"events": 27564,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 71179,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-good-02.kev",
+"events": 22797,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 54933,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-good-03.kev",
+"events": 23420,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 56932,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-good-04.kev",
+"events": 24658,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 59607,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-good-05.kev",
+"events": 24671,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 60796,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-good-06.kev",
+"events": 41153,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 102342,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-good-07.kev",
+"events": 43916,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 109564,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-good-08.kev",
+"events": 40079,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 96592,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-good-09.kev",
+"events": 40260,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 99047,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/rt-all/rtdemo/rtdemo-good-10.kev",
+"events": 41027,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 98966,
+"checks_compared": 7,
+"check_mismatch": []
+},
+{
+"kev": "round4/smoke/hb-alone.kev",
+"events": 339013,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 802331,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/smoke/pmq-alone.kev",
+"events": 124694,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 311793,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/smoke/pmq-hb.kev",
+"events": 426538,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 1028816,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/tcg/pmqhb-01.kev",
+"events": 289050,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 689689,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/tcg/pmqhb-02.kev",
+"events": 283231,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 676172,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/tcg/pmqhb-03.kev",
+"events": 291409,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 694973,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/tcg/pmqhb-04.kev",
+"events": 268391,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 640904,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round4/tcg/pmqhb-05.kev",
+"events": 292221,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 697772,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/mg-01.kev",
+"events": 17830,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 41812,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/mg-02.kev",
+"events": 19606,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 46199,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/mg-03.kev",
+"events": 18901,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 44532,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/mg-04.kev",
+"events": 18449,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 43252,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/mg-05.kev",
+"events": 18977,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 44708,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/pt-01.kev",
+"events": 21416,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 46533,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/pt-02.kev",
+"events": 23166,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 50802,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/pt-03.kev",
+"events": 22370,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 48936,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/pt-04.kev",
+"events": 22021,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 47969,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/pt-05.kev",
+"events": 22577,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 49516,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/sg-01.kev",
+"events": 49810,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 112577,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/sg-02.kev",
+"events": 54817,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 125456,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/sg-03.kev",
+"events": 52248,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 118688,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/sg-04.kev",
+"events": 51864,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 117673,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/sg-05.kev",
+"events": 52451,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 119451,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/sw-01.kev",
+"events": 81037,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 193618,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/sw-02.kev",
+"events": 87189,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 208891,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/sw-03.kev",
+"events": 84326,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 202014,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/sw-04.kev",
+"events": 83414,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 199189,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/icount/sw-05.kev",
+"events": 84189,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 201717,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg-session1/mqueue-broken-01.kev",
+"events": 12670,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 30381,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg-session1/mqueue-broken-02.kev",
+"events": 22290,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 53763,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg-session1/mqueue-broken-03.kev",
+"events": 20877,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 49991,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg-session1/mqueue-broken-04.kev",
+"events": 9707,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 24359,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg-session1/mqueue-broken-05.kev",
+"events": 15160,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 35396,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg-session1/mqueue-fixed-01.kev",
+"events": 1934,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 4929,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg-session1/mqueue-fixed-02.kev",
+"events": 23038,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 53896,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg-session1/mqueue-fixed-03.kev",
+"events": 24197,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 58151,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg-session1/mqueue-fixed-04.kev",
+"events": 28091,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 70025,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg-session1/mqueue-fixed-05.kev",
+"events": 26194,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 61360,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg/mqueue-broken-01.kev",
+"events": 74158,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 173836,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg/mqueue-broken-02.kev",
+"events": 48535,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 114922,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg/mqueue-broken-03.kev",
+"events": 52811,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 125085,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg/mqueue-broken-04.kev",
+"events": 47275,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 110407,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg/mqueue-broken-05.kev",
+"events": 51844,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 123510,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg/mqueue-fixed-01.kev",
+"events": 53411,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 130340,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg/mqueue-fixed-02.kev",
+"events": 60065,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 153119,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg/mqueue-fixed-03.kev",
+"events": 54567,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 133171,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg/mqueue-fixed-04.kev",
+"events": 54305,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 134140,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/mq/tcg/mqueue-fixed-05.kev",
+"events": 57580,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 144065,
+"checks_compared": 1,
+"check_mismatch": []
+},
+{
+"kev": "round8/smoke/mg-s.kev",
+"events": 8445,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 20115,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/smoke/pt-s.kev",
+"events": 27446,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 62604,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/smoke/sg-s.kev",
+"events": 10456,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 26043,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/smoke/sw-s.kev",
+"events": 20936,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 46721,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/smoke2/mg-s2.kev",
+"events": 18515,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 45122,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/smoke2/pt-s2.kev",
+"events": 21425,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 47334,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/smoke2/sg-s2.kev",
+"events": 54019,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 124773,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/smoke2/sw-s2.kev",
+"events": 83050,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 198422,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/mg-01.kev",
+"events": 18542,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 44146,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/mg-02.kev",
+"events": 20225,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 48504,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/mg-03.kev",
+"events": 19605,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 47080,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/mg-04.kev",
+"events": 19085,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 45439,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/mg-05.kev",
+"events": 20329,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 48799,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/pt-01.kev",
+"events": 22269,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 49481,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/pt-02.kev",
+"events": 24170,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 54288,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/pt-03.kev",
+"events": 23133,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 51905,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/pt-04.kev",
+"events": 21788,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 48764,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/pt-05.kev",
+"events": 23703,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 53016,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/sg-01.kev",
+"events": 51245,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 117931,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/sg-02.kev",
+"events": 55652,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 128410,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/sg-03.kev",
+"events": 52155,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 120251,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/sg-04.kev",
+"events": 51982,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 119798,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/sg-05.kev",
+"events": 53335,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 123420,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/sw-01.kev",
+"events": 77497,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 184668,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/sw-02.kev",
+"events": 81618,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 195035,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/sw-03.kev",
+"events": 74112,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 176594,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/sw-04.kev",
+"events": 77519,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 184732,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round8/tcg/sw-05.kev",
+"events": 76683,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 181849,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/above/above-01.kev",
+"events": 271202,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 602453,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/above/above-02.kev",
+"events": 270429,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 601146,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/above/above-03.kev",
+"events": 267761,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 594209,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/above/above-04.kev",
+"events": 270705,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 601910,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/above/above-05.kev",
+"events": 269491,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 598969,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/below/below-01.kev",
+"events": 263544,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 575021,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/below/below-02.kev",
+"events": 261609,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 569952,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/below/below-03.kev",
+"events": 262779,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 572470,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/below/below-04.kev",
+"events": 263693,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 575164,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/below/below-05.kev",
+"events": 263892,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 576063,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/iosock40/iosock40-01.kev",
+"events": 264453,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 576180,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/iosock40/iosock40-02.kev",
+"events": 261977,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 569641,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/iosock40/iosock40-03.kev",
+"events": 261002,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 567165,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/iosock40/iosock40-04.kev",
+"events": 263075,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 572770,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/icount/iosock40/iosock40-05.kev",
+"events": 263090,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 573052,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/old-v1-8s/above-01.kev",
+"events": 207631,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 489636,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/old-v1-8s/above-02.kev",
+"events": 164594,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 378519,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/old-v1-8s/above-03.kev",
+"events": 252448,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 565897,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/old-v1-8s/above-04.kev",
+"events": 261012,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 589020,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/old-v1-8s/above-05.kev",
+"events": 176479,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 407962,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/old-v1-8s/below-01.kev",
+"events": 232360,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 515461,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/old-v1-8s/below-02.kev",
+"events": 250946,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 555076,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/old-v1-8s/below-03.kev",
+"events": 2512,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 6104,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/above/above-01.kev",
+"events": 275875,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 620732,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/above/above-02.kev",
+"events": 271430,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 608869,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/above/above-03.kev",
+"events": 273745,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 613671,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/above/above-04.kev",
+"events": 273303,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 613333,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/above/above-05.kev",
+"events": 272401,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 611403,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/below/below-01.kev",
+"events": 362413,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 813312,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/below/below-02.kev",
+"events": 263504,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 590898,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/below/below-03.kev",
+"events": 269391,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 596535,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/below/below-04.kev",
+"events": 265990,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 587152,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/below/below-05.kev",
+"events": 266684,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 590215,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/iosock40/iosock40-01.kev",
+"events": 393202,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 896759,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/iosock40/iosock40-02.kev",
+"events": 262872,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 583282,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/iosock40/iosock40-03.kev",
+"events": 270952,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 606560,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/iosock40/iosock40-04.kev",
+"events": 265357,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 586169,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/rt/tcg/iosock40/iosock40-05.kev",
+"events": 263854,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 580398,
+"checks_compared": 2,
+"check_mismatch": []
+},
+{
+"kev": "round9/smoke/out/sm-01.kev",
+"events": 270616,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 613829,
+"checks_compared": 5,
+"check_mismatch": []
+},
+{
+"kev": "round9/smoke/p40/p40smoke.kev",
+"events": 364665,
+"event_mismatch": 0,
+"param_mismatch": 0,
+"params_compared": 818575,
+"checks_compared": 5,
+"check_mismatch": []
+}
+],
+"note": "qgate's own .kev decoder vs QNX SDP 8.0 traceprinter on every capture we recorded (2026-11-29..12-07, QNX 8.0 in QEMU x86_64). Paths are our capture folders; the .kev files are not published."
+}

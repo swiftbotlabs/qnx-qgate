@@ -98,12 +98,15 @@ class FileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_file(p, max_bytes=1000)
 
-    def test_kev_needs_traceprinter(self):
+    def test_kev_decoder_and_traceprinter_route(self):
         p = self.path("t.kev", b"TRACE_HEADER_BEGIN::TRACE_DATE::x\x00\x01\x02")
         self.assertEqual(sniff(p), "kev")
         old = os.environ.get("PATH"), os.environ.pop("QGATE_TRACEPRINTER", None)
         os.environ["PATH"] = self.d.name  # no traceprinter here
         try:
+            with self.assertRaisesRegex(ValueError, "not a QNX .kev trace"):  # own decoder, fails closed
+                parse_file(p)
+            os.environ["QGATE_TRACEPRINTER"] = "path"
             with self.assertRaisesRegex(ValueError, "traceprinter"):
                 parse_file(p)
             os.environ["QGATE_TRACEPRINTER"] = "/bin/false"

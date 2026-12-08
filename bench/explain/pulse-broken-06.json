@@ -1,0 +1,92 @@
+{
+ "answer": {
+  "cause": "The consumer thread in qfaults.c was assigned priority 20, which is lower than system background threads such as io-sock operating at priority 21. As visible in the kernel event trace, io-sock threads repeatedly preempted the consumer, delaying pulse handling and causing a backlog of 21.268% (above the 5% limit). Increasing the consumer thread's priority to 30 prevents preemption by priority-21 background threads.",
+  "confidence": "high",
+  "expect_pass": [
+   "consumer keeps up with its pulses [pulse_backlog]"
+  ],
+  "fix": "--- qfaults.c\n+++ qfaults.c\n@@ -241,3 +241,3 @@\n static void *consumer(void *arg) {\n     (void)arg;\n-    pin_and_prio(20);\n+    pin_and_prio(30);\n     struct _pulse p;",
+  "fix_file": "qfaults.c",
+  "model": "gemini-3.5-flash"
+ },
+ "checks": [
+  {
+   "baseline": null,
+   "detail": {
+    "age_us": {
+     "max": 207834.886,
+     "mean": 100157.831,
+     "min": 125.066,
+     "n": 770,
+     "p50": 96815.832,
+     "p99": 206454.203
+    },
+    "dropped": 0,
+    "final_depth": 208,
+    "max_depth": 209,
+    "queued_pct": 21.268,
+    "received": 770,
+    "sent": 978
+   },
+   "kind": "pulse_backlog",
+   "limit": 5.0,
+   "message": "21.268 % > limit 5 % (978 sent, 770 received, 208 queued at end)",
+   "name": "consumer keeps up with its pulses",
+   "status": "fail",
+   "unit": "%",
+   "value": null
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "age_us": {
+     "max": 207834.886,
+     "mean": 100157.831,
+     "min": 125.066,
+     "n": 770,
+     "p50": 96815.832,
+     "p99": 206454.203
+    },
+    "dropped": 0,
+    "final_depth": 208,
+    "max_depth": 209,
+    "queued_pct": 21.268,
+    "received": 770,
+    "sent": 978
+   },
+   "kind": "pulse_backlog",
+   "limit": 8.0,
+   "message": "[qemu: reported only] 209 pulses > limit 8 pulses (978 sent, 770 received, 208 queued at end)",
+   "name": "consumer pulse backlog (max depth)",
+   "status": "info",
+   "unit": "pulses",
+   "value": null
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "age_us": {
+     "max": 207834.886,
+     "mean": 100157.831,
+     "min": 125.066,
+     "n": 770,
+     "p50": 96815.832,
+     "p99": 206454.203
+    },
+    "dropped": 0,
+    "final_depth": 208,
+    "max_depth": 209,
+    "queued_pct": 21.268,
+    "received": 770,
+    "sent": 978
+   },
+   "kind": "pulse_backlog",
+   "limit": 2000.0,
+   "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (978 sent, 770 received, 208 queued at end)",
+   "name": "consumer pulse age p99",
+   "status": "info",
+   "unit": "us",
+   "value": null
+  }
+ ]
+}

@@ -1,0 +1,167 @@
+{
+ "answer": {
+  "cause": "The logger thread (priority 10) acquires the shared mutex while posting to telem_go and spinning, despite not accessing any shared data. While logger holds shared inside the mutex, posting telem_go causes telem (priority 30) to preempt logger, leaving logger holding the mutex. When high-priority ctrl (priority 50) runs and attempts to lock shared, it blocks behind logger, resulting in priority inversion and blocking chain violations.",
+  "confidence": "high",
+  "expect_pass": [
+   "ctrl priority inversion",
+   "ctrl blocking chain inversion"
+  ],
+  "fix": "--- rtdemo.c\n+++ rtdemo.c\n@@ -79,5 +79,3 @@\n         usleep(10000);\n-        pthread_mutex_lock(&shared);\n         sem_post(&telem_go);                \n         spin_us(300);                       \n-        pthread_mutex_unlock(&shared);\n     }",
+  "fix_file": "rtdemo.c",
+  "model": "gemini-3.5-flash"
+ },
+ "checks": [
+  {
+   "baseline": null,
+   "detail": {
+    "max": 253.683,
+    "mean": 18.753,
+    "min": 3.67,
+    "n": 1317,
+    "p50": 12.468,
+    "p99": 74.971
+   },
+   "kind": "sched_latency",
+   "limit": null,
+   "message": "[qemu: reported only] \u2039t\u203a (baseline \u2039t\u203a)",
+   "name": "ctrl wake-up latency p99",
+   "status": "info",
+   "unit": "us",
+   "value": null
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "cycles": 1984,
+    "deadline_misses": 16,
+    "jitter_us": {
+     "max": 8786.552,
+     "mean": 669.731,
+     "min": 0.405,
+     "n": 1983,
+     "p50": 838.658,
+     "p99": 1322.09
+    },
+    "response_us": {
+     "max": 9775.711,
+     "mean": 136.998,
+     "min": 121.337,
+     "n": 1984,
+     "p50": 122.504,
+     "p99": 474.341
+    }
+   },
+   "kind": "periodic",
+   "limit": 0.0,
+   "message": "[qemu: reported only] \u2039n\u203a misses > limit 0 misses",
+   "name": "ctrl deadline misses (500 us)",
+   "status": "info",
+   "unit": "misses",
+   "value": null
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "total_us": 391.78,
+    "window_us": {
+     "max": 65.338,
+     "mean": 15.671,
+     "min": 5.795,
+     "n": 25,
+     "p50": 12.509,
+     "p99": 65.338
+    },
+    "windows": 25
+   },
+   "kind": "inversion",
+   "limit": 0.0,
+   "message": "\u2039t\u203a > limit 0 us",
+   "name": "ctrl priority inversion",
+   "status": "fail",
+   "unit": "us",
+   "value": null
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "followed_to": {
+     "rtdemo": 106
+    },
+    "longest_chain": "ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran",
+    "longest_us": 766.094,
+    "mq_waits": 0,
+    "mq_waits_followed": 0,
+    "mutex_holders_found": 143,
+    "ran_instead_by_process": {
+     "client": {
+      "us": 404.8,
+      "windows": 24
+     },
+     "devb-eide": {
+      "us": 50.0,
+      "windows": 1
+     },
+     "io-sock": {
+      "us": 2723.1,
+      "windows": 42
+     },
+     "io-usb-otg": {
+      "us": 4797.0,
+      "windows": 48
+     },
+     "procnto-smp-instr": {
+      "us": 1863.9,
+      "windows": 30
+     },
+     "server": {
+      "us": 496.5,
+      "windows": 12
+     },
+     "telem": {
+      "us": 391.8,
+      "windows": 25
+     }
+    },
+    "ran_instead_us": {
+     "client(20)": 404.8,
+     "io-sock/t28(21)": 2173.8,
+     "io-usb-otg/t7(21)": 4471.5,
+     "procnto-smp-instr/t10(21)": 1863.9,
+     "server(20)": 496.5
+    },
+    "reply_edges": 0,
+    "total_us": 10727.095,
+    "via_server_windows": 0,
+    "victim_blocked_us": 22525.02,
+    "victim_waits": 106,
+    "victim_waits_followed": 106,
+    "windows": 182
+   },
+   "kind": "blocking_chain",
+   "limit": 0.0,
+   "message": "\u2039t\u203a > limit 0 us; 182 window(s), longest \u2039t\u203a: ctrl(50) -MUTEX-> logger(10) READY while io-usb-otg/t7(21) ran",
+   "name": "ctrl blocking chain inversion",
+   "status": "fail",
+   "unit": "us",
+   "value": null
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "max": 191.138,
+    "mean": 65.815,
+    "min": 37.402,
+    "n": 323,
+    "p50": 53.872,
+    "p99": 146.021
+   },
+   "kind": "kernel_call",
+   "limit": null,
+   "message": "\u2039t\u203a (baseline \u2039t\u203a)",
+   "name": "client MsgSend round trip p50",
+   "status": "pass",
+   "unit": "us",
+   "value": null
+  }
+ ]
+}

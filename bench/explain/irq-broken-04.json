@@ -1,0 +1,92 @@
+{
+ "answer": {
+  "cause": "The irq_handler thread (tid 2) ran at priority 10 while the CPU hog thread (tid 3) ran at priority 30 and io-sock system threads ran at priority 21. When hardware interrupts occurred, irq_handler unblocked into the READY state but was prevented from running due to higher-priority READY and RUNNING threads. As a result, irq_handler missed interrupt deadlines while queued in the READY state.",
+  "confidence": "high",
+  "expect_pass": [
+   "handler missed interrupts [irq_latency]"
+  ],
+  "fix": "--- qfaults.c\n+++ qfaults.c\n@@ -218,2 +218,3 @@\n     irq_period_us = (int)arg_long(argc, argv, \"--irq-period-us\", 1000, 100, 1000000);\n+    if (has_flag(argc, argv, \"--fixed\")) handler_prio = 60;\n     if (hog_burst >= hog_period) { fprintf(stderr, \"qfaults: burst must be < period\\n\"); return 2; }",
+  "fix_file": "qfaults.c",
+  "model": "gemini-3.5-flash"
+ },
+ "checks": [
+  {
+   "baseline": null,
+   "detail": {
+    "absent": 178,
+    "intr_ids": {
+     "0x2": 402
+    },
+    "latency_us": {
+     "max": 3673.44,
+     "mean": 129.514,
+     "min": 5.541,
+     "n": 402,
+     "p50": 10.414,
+     "p99": 2379.805
+    },
+    "missed": 395,
+    "overruns": 0,
+    "period_us": 1000.0,
+    "wakeups": 402
+   },
+   "kind": "irq_latency",
+   "limit": 0.0,
+   "message": "395 missed > limit 0 missed (402 interrupt wake-ups, 0 overruns, 395 missed while the handler was busy or READY, 178 absent while it waited)",
+   "name": "handler missed interrupts",
+   "status": "fail",
+   "unit": "missed",
+   "value": null
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "intr_ids": {
+     "0x2": 402
+    },
+    "latency_us": {
+     "max": 3673.44,
+     "mean": 129.514,
+     "min": 5.541,
+     "n": 402,
+     "p50": 10.414,
+     "p99": 2379.805
+    },
+    "overruns": 0,
+    "wakeups": 402
+   },
+   "kind": "irq_latency",
+   "limit": 0.0,
+   "message": "0 overruns (402 interrupt wake-ups, 0 overruns)",
+   "name": "handler interrupt overruns",
+   "status": "pass",
+   "unit": "overruns",
+   "value": 0.0
+  },
+  {
+   "baseline": null,
+   "detail": {
+    "intr_ids": {
+     "0x2": 402
+    },
+    "latency_us": {
+     "max": 3673.44,
+     "mean": 129.514,
+     "min": 5.541,
+     "n": 402,
+     "p50": 10.414,
+     "p99": 2379.805
+    },
+    "overruns": 0,
+    "wakeups": 402
+   },
+   "kind": "irq_latency",
+   "limit": 500.0,
+   "message": "[qemu: reported only] \u2039t\u203a > limit \u2039t\u203a (402 interrupt wake-ups, 0 overruns)",
+   "name": "handler interrupt latency p99",
+   "status": "info",
+   "unit": "us",
+   "value": null
+  }
+ ]
+}

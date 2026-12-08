@@ -11,9 +11,9 @@ run() {  # expected-exit  label  trace  config  [baseline]
   want=$1; label=$2; trace=$3; conf=$4; base=$5
   echo "== $label   (expect exit $want)"
   if [ -n "$base" ]; then
-    "$PY" -m qgate.cli check "$trace" -c "$conf" -b "$base" --platform qemu | grep -E '^(PASS|FAIL|ERROR)'
+    "$PY" -m qgate.cli check "$trace" -c "$conf" -b "$base" --platform qemu ${QGATE_OPTS:-} | grep -E '^(PASS|FAIL|ERROR)'
   else
-    "$PY" -m qgate.cli check "$trace" -c "$conf" --platform qemu | grep -E '^(PASS|FAIL|ERROR)'
+    "$PY" -m qgate.cli check "$trace" -c "$conf" --platform qemu ${QGATE_OPTS:-} | grep -E '^(PASS|FAIL|ERROR)'
   fi
   # exit status of qgate itself, not of grep
   if [ -n "$base" ]; then "$PY" -m qgate.cli check "$trace" -c "$conf" -b "$base" --platform qemu >/dev/null 2>&1
