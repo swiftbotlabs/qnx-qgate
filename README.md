@@ -2,6 +2,14 @@
 
 **Video (2:52):** https://youtu.be/VIDEO_R9 · **Codelab:** https://apps.swiftbotlab.workers.dev/qnx-qgate/codelab
 
+> **Where QNX 8.0 shows**
+> - **Files:** [`scripts/capture.sh`](scripts/capture.sh) builds with `qcc`, makes the image with `mkqnximage`, boots the instrumented `procnto-smp-instr` and records with `tracelogger -w`; [`demo/rtdemo.c`](demo/rtdemo.c) and [`demo/qfaults.c`](demo/qfaults.c) use `ChannelCreate`/`MsgSend`/`MsgReceive`/`MsgReply`, `MsgSendPulse`, `InterruptAttachThread`/`InterruptWait` and PI mutexes; [`tests/real/`](tests/real/) holds the unmodified `traceprinter` captures.
+> - **Functions:** `qgate/trace.py` `parse_file()` reads the QNX kernel event trace; `qgate/analyze.py` `blocking_chain()`, `send_reply_deadlock()`, `irq_latency()` and `pulse_backlog()` work from the QNX kernel's thread states (`MUTEX`, `SEND`, `REPLY`, `RECEIVE`, `READY`) and kernel calls.
+> - **Output:** `sh scripts/judge_check.sh` ends with `ALL 10 MATCH: every broken build fails the gate, every fixed one passes` (10 QNX 8.0 captures).
+> - **Video:** 0:00 pi_stress on QNX 8.0 and the gate failing it; 1:40 one inversion window from the kernel trace; 1:53 a bug behind a `MsgSend()` server; 2:10 QEMU `-icount`.
+>
+> Version, target, toolchain: **QNX SDP 8.0**, target **QEMU x86_64** (`mkqnximage --type=qemu --arch=x86_64`), toolchain **`qcc -Vgcc_ntox86_64`**.
+
 **Built for this challenge:** the first commit is `7440464`, on 2026-11-29 ([full history](https://github.com/swiftbotlabs/qnx-qgate/commits/main)).
 The rt-tests sources compile unmodified (our QNX glue is in [`third_party/rt-tests/`](third_party/rt-tests/README.md)), except
 for the one-line patch that removes priority inheritance for the "bad" build: [`pi_stress-no-pi.patch`](third_party/rt-tests/pi_stress-no-pi.patch).
