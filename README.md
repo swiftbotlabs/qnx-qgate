@@ -1,6 +1,6 @@
 # qgate: catch real-time regressions in QNX 8.0 apps on every commit
 
-**Video (2:52):** https://youtu.be/SYKfPz9HgLc · **Codelab:** https://apps.swiftbotlab.workers.dev/qnx-qgate/codelab
+**Video (2:32):** https://youtu.be/VIDEO_R10 · **Codelab:** https://apps.swiftbotlab.workers.dev/qnx-qgate/codelab
 
 > **Where QNX 8.0 shows**
 > - **Files:** [`scripts/capture.sh`](scripts/capture.sh) builds with `qcc`, makes the image with `mkqnximage`, boots the instrumented `procnto-smp-instr` and records with `tracelogger -w`; [`demo/rtdemo.c`](demo/rtdemo.c) and [`demo/qfaults.c`](demo/qfaults.c) use `ChannelCreate`/`MsgSend`/`MsgReceive`/`MsgReply`, `MsgSendPulse`, `InterruptAttachThread`/`InterruptWait` and PI mutexes; [`tests/real/`](tests/real/) holds the unmodified `traceprinter` captures.
