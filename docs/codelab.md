@@ -21,7 +21,7 @@ telemetry thread. In about 30 minutes you will:
 6. Catch a Send/Reply deadlock in a ring of six server processes (`qfaults deadlock --nodes 6`), with no thread
    names configured.
 
-The video of the same tool (2:32): https://youtu.be/VIDEO_R10
+The video of the same tool (2:32): https://youtu.be/jzEwIuWgzXc
 
 What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
 [QNX Everywhere](https://qnx.software/en/developers/get-started/qnx-everywhere) licence, `qemu-system-x86_64`, Python 3.11+,
