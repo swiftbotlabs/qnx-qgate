@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- QNX 8.0 aarch64le, on QEMU's emulated `virt` machine (GICv3, Cortex-A57, TCG; not a board): `QGATE_ARCH=aarch64le
+  scripts/capture.sh`, `scripts/retrace.py --arch aarch64le` (refuses a program built for the other architecture),
+  `scripts/qnx_serial.py --arch aarch64le`; x86_64 stays the default with the same QEMU command line. 46 runs, gate
+  unchanged: rtdemo `--no-pi` 13/13 broken caught, 0/13 fixed flagged; Send/Reply ring 10/10 and 0/10
+  (`bench/aarch64le-results.json`); 10 captures in `tests/real/aarch64le/`, `tests/test_real_aarch64.py`.
+- `.kev` decoder: `ThreadDestroy()`'s priority was read from the thread-id word (x86_64 captures had both 0; an
+  aarch64le one showed `priority:-1`). Fixed in `qgate/kevtable.py`, tested in `tests/test_kev.py`; 0 of 46 aarch64le
+  captures differ from `traceprinter` (`bench/kev-crosscheck-aarch64le.json`).
 - `qgate/kev.py`: qgate decodes the binary `.kev` kernel trace itself, so `qgate check trace.kev` needs no SDP and no
   `traceprinter` (`QGATE_TRACEPRINTER` keeps the old route). `scripts/kev_crosscheck.py` compares it with `traceprinter`
   on events, every parameter a check reads, and every verdict: no difference on 464 captures

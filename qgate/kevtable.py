@@ -310,7 +310,7 @@ PARAMS = {
     (2, 539): [('s_p', 0, 'hex16')],
     (2, 541): [('pid', 0, 'dec'), ('sigstub_p', 1, 'hex16'), ('signo', 3, 'dec'), ('act->sa_handler_p', 4, 'hex16'), ('act->sa_flags', 0, 'hex8')],
     (2, 558): [('pid', 0, 'dec'), ('func_p', 1, 'hex16'), ('arg_p', 3, 'hex16'), ('flags', 5, 'hex8'), ('pad', 6, 'hex8'), ('stacksize', 7, 'dec'), ('stackaddr_p', 8, 'hex16'), ('exitfunc_p', 10, 'hex16'), ('policy', 6, 'dec'), ('sched_priority', 13, 'dec'), ('sched_curpriority', 6, 'dec'), ('empty', 6, 'dec'), ('guardsize', 25, 'dec')],
-    (2, 559): [('tid', 0, 'dec'), ('priority', 0, 'dec'), ('status_p', 2, 'hex16')],
+    (2, 559): [('tid', 0, 'dec'), ('priority', 1, 'dec'), ('status_p', 2, 'hex16')],   # aarch64le capture: priority is word 1 (x86_64 ones had tid = priority = 0)
     (2, 562): [('tid', 0, 'dec'), ('status_p', 1, 'hex16')],
     (2, 564): [('cmd', 0, 'hex8'), ('data_p', 1, 'hex16')],
     (2, 565): [('pid', 0, 'hex8'), ('tid', 1, 'hex8'), ('cmd', 2, 'hex8'), ('data_p', 3, 'hex16')],

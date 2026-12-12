@@ -1,0 +1,425 @@
+{
+ "summary": {
+  "captures": 46,
+  "events": 1803252,
+  "params": 4539997,
+  "checks": 190,
+  "mismatched_captures": 0
+ },
+ "rows": [
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-bad-01.kev",
+   "events": 22334,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 53802,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-bad-02.kev",
+   "events": 24511,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 60199,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-bad-03.kev",
+   "events": 27607,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 71158,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-bad-04.kev",
+   "events": 26459,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 68325,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-bad-05.kev",
+   "events": 26652,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 67640,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-bad-06.kev",
+   "events": 39320,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 96467,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-bad-07.kev",
+   "events": 36940,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 88225,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-bad-08.kev",
+   "events": 40292,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 99932,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-bad-09.kev",
+   "events": 41145,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 102184,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-bad-10.kev",
+   "events": 38869,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 95350,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-good-01.kev",
+   "events": 26998,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 70180,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-good-02.kev",
+   "events": 26075,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 67122,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-good-03.kev",
+   "events": 27738,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 71335,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-good-04.kev",
+   "events": 28021,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 72600,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-good-05.kev",
+   "events": 23618,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 58238,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-good-06.kev",
+   "events": 38267,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 91574,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-good-07.kev",
+   "events": 37786,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 90288,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-good-08.kev",
+   "events": 39308,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 96541,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-good-09.kev",
+   "events": 37451,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 90406,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/rtdemo/rtdemo-good-10.kev",
+   "events": 38355,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 91743,
+   "checks_compared": 7,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-broken-01.kev",
+   "events": 18630,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 50477,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-broken-02.kev",
+   "events": 19756,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 53546,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-broken-03.kev",
+   "events": 18678,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 50484,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-broken-04.kev",
+   "events": 23925,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 63559,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-broken-05.kev",
+   "events": 20405,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 54649,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-broken-06.kev",
+   "events": 25765,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 67182,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-broken-07.kev",
+   "events": 21393,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 56651,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-broken-08.kev",
+   "events": 28411,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 73649,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-broken-09.kev",
+   "events": 25007,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 65640,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-broken-10.kev",
+   "events": 32534,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 82974,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-fixed-01.kev",
+   "events": 36148,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 94647,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-fixed-02.kev",
+   "events": 36082,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 94457,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-fixed-03.kev",
+   "events": 52885,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 134088,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-fixed-04.kev",
+   "events": 50331,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 127687,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-fixed-05.kev",
+   "events": 66493,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 165710,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-fixed-06.kev",
+   "events": 63925,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 159206,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-fixed-07.kev",
+   "events": 77811,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 191452,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-fixed-08.kev",
+   "events": 79284,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 195692,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-fixed-09.kev",
+   "events": 91734,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 222778,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/deadlock/deadlock-fixed-10.kev",
+   "events": 91448,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 222712,
+   "checks_compared": 1,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/capture/good-1.kev",
+   "events": 47674,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 124827,
+   "checks_compared": 5,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/capture/good-2.kev",
+   "events": 48223,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 126758,
+   "checks_compared": 5,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/capture/good-3.kev",
+   "events": 48225,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 126718,
+   "checks_compared": 5,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/capture/nopi-1.kev",
+   "events": 46822,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 121623,
+   "checks_compared": 5,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/capture/nopi-2.kev",
+   "events": 38893,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 94028,
+   "checks_compared": 5,
+   "check_mismatch": []
+  },
+  {
+   "kev": "aarch64le/capture/nopi-3.kev",
+   "events": 45024,
+   "event_mismatch": 0,
+   "param_mismatch": 0,
+   "params_compared": 115494,
+   "checks_compared": 5,
+   "check_mismatch": []
+  }
+ ]
+}

@@ -136,6 +136,19 @@ class KevDecoder(unittest.TestCase):
         assert tr.events[1].params == {"ret_val": "-1", "errno": "260"}
         assert tr.events[2].params == {"msglen": "8", "priority": "0"}
 
+    def test_thread_destroy_wide_layout(self):
+        """ThreadDestroy(tid, priority, status): tid, priority, then the 64-bit status pointer. Seen on QNX 8.0
+        aarch64le (QEMU virt), where a thread's exit logs `tid:0 priority:-1 status_p:0x0000000000000000`; on
+        x86_64 every capture had tid = priority = 0, so the table first read the priority from the tid's word."""
+        p = write_kev([simple(1, 1, 0, 0, 0), combined(2, 559, 1, [0, 0xFFFFFFFF, 0, 0]),
+                       combined(2, 559, 2, [3, 10, 0x12345678, 0])])
+        try:
+            tr = kev.parse_kev(p)
+        finally:
+            os.unlink(p)
+        assert tr.events[1].params == {"tid": "0", "priority": "-1", "status_p": "0x0000000000000000"}
+        assert tr.events[2].params == {"tid": "3", "priority": "10", "status_p": "0x0000000012345678"}
+
     def test_unknown_codes_stay_visible(self):
         p = write_kev([simple(1, 1, 0, 0, 0), simple(2, 127, 1, 0, 0), simple(4, 63, 2, 0, 0)])
         try:

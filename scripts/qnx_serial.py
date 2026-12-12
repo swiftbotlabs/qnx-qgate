@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Boot a mkqnximage QEMU x86_64 image (no KVM needed) and run shell commands over the serial console.
+"""Boot a mkqnximage QEMU image (x86_64, or aarch64le on the QEMU `virt` machine; no KVM needed) and run shell
+commands over the serial console.
 
-  qnx_serial.py IMAGE_DIR [--cmd "cmd" ...] [--timeout S] [--log file]
+  qnx_serial.py IMAGE_DIR [--arch x86_64|aarch64le] [--cmd "cmd" ...] [--timeout S] [--log file]
 
 Exits after running the commands and powering QEMU off. Prints the console transcript.
 """
@@ -27,13 +28,31 @@ def main():
     ap.add_argument("--fetch", nargs=2, action="append", default=[], metavar=("REMOTE", "LOCAL"),
                     help="copy a target file to the host (gzip+base64 over the serial console)")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--arch", choices=("x86_64", "aarch64le"), default="x86_64",
+                    help="the image's architecture (mkqnximage --arch); aarch64le boots on QEMU's 'virt' machine")
+    ap.add_argument("--machine", default="virt,gic-version=3",
+                    help="aarch64le only: QEMU -machine (default virt,gic-version=3)")
+    ap.add_argument("--cpu", default="cortex-a57", help="aarch64le only: QEMU -cpu (default cortex-a57)")
     a = ap.parse_args()
     out = os.path.join(a.image, "output")
-    qemu = ["qemu-system-x86_64", "-accel", "tcg", "-cpu", "max", "-smp", a.smp, "-m", a.ram, "-nographic",
-            "-drive", f"file={out}/disk-qemu.vmdk,if=ide,id=drv0", "-kernel", f"{out}/ifs.bin",
-            "-netdev", "user,id=net0", "-device", "virtio-net-pci,netdev=net0",
-            "-object", "rng-random,filename=/dev/urandom,id=rng0", "-device", "virtio-rng-pci,rng=rng0",
-            "-serial", "mon:stdio", "-no-reboot"]
+    if a.arch == "x86_64":
+        qemu = ["qemu-system-x86_64", "-accel", "tcg", "-cpu", "max", "-smp", a.smp, "-m", a.ram, "-nographic",
+                "-drive", f"file={out}/disk-qemu.vmdk,if=ide,id=drv0", "-kernel", f"{out}/ifs.bin",
+                "-netdev", "user,id=net0", "-device", "virtio-net-pci,netdev=net0",
+                "-object", "rng-random,filename=/dev/urandom,id=rng0", "-device", "virtio-rng-pci,rng=rng0",
+                "-serial", "mon:stdio", "-no-reboot"]
+    else:
+        # the devices mkqnximage's own QEMU run script uses for aarch64le (virtio-mmio, not PCI), on today's 'virt'
+        # machine: the script's virt-4.2 preset is gone from current QEMU releases
+        if not re.fullmatch(r"[a-z0-9.,=-]{1,64}", a.machine) or not re.fullmatch(r"[a-z0-9.-]{1,32}", a.cpu):
+            sys.exit("qnx_serial: bad --machine or --cpu value")
+        qemu = ["qemu-system-aarch64", "-accel", "tcg", "-machine", a.machine, "-cpu", a.cpu, "-smp", a.smp,
+                "-m", a.ram, "-nographic",
+                "-drive", f"file={out}/disk-qemu.vmdk,if=none,id=drv0", "-device", "virtio-blk-device,drive=drv0",
+                "-kernel", f"{out}/ifs.bin",
+                "-netdev", "user,id=net0", "-device", "virtio-net-device,netdev=net0",
+                "-object", "rng-random,filename=/dev/urandom,id=rng0", "-device", "virtio-rng-device,rng=rng0",
+                "-serial", "mon:stdio", "-no-reboot"]
     if a.icount:
         if not re.fullmatch(r"[a-z0-9=,]{1,64}", a.icount):
             sys.exit("qnx_serial: bad --icount value")

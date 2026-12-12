@@ -11,7 +11,9 @@ packaged from --bin too, e.g. a config file or a program started through a wrapp
 and produces <out>/<name>.kev, <name>.txt (traceprinter) and <name>.out (the program's own output; <name>.bg<i> for
 each background program).
 
-Needs the QNX SDP 8.0 environment (qnxsdp-env.sh: mkqnximage, traceprinter) and qemu-system-x86_64.
+Needs the QNX SDP 8.0 environment (qnxsdp-env.sh: mkqnximage, traceprinter) and qemu-system-x86_64
+(--arch aarch64le: programs built with qcc -Vgcc_ntoaarch64le, a mkqnximage --arch=aarch64le image booted on QEMU's
+'virt' machine with qemu-system-aarch64; emulated, not a board).
 Nothing from the SDP is written into this repository.
 """
 from __future__ import annotations
@@ -27,6 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 ARG_RE = re.compile(r"[A-Za-z0-9_.,=/+-]{1,64}")
 MAX_SCENARIOS = 64
+ELF_MACHINE = {"x86_64": 62, "aarch64le": 183}   # ELF e_machine: EM_X86_64, EM_AARCH64
 
 
 def parse_scenarios(path: str) -> list[tuple[str, str, list[str], int]]:
@@ -60,9 +63,10 @@ def parse_scenarios(path: str) -> list[tuple[str, str, list[str], int]]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("scenarios")
-    ap.add_argument("--bin", required=True, help="directory with the QNX x86_64 programs the scenarios run")
+    ap.add_argument("--bin", required=True, help="directory with the QNX programs (built for --arch) the scenarios run")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--image", default=os.path.join(HERE, "..", ".qnx-image-retrace"))
+    ap.add_argument("--arch", choices=("x86_64", "aarch64le"), default="x86_64")
+    ap.add_argument("--image", help="image directory (default .qnx-image-retrace, or .qnx-image-retrace-aarch64le)")
     ap.add_argument("--icount", help="QEMU -icount spec, e.g. shift=0,sleep=off,align=off")
     ap.add_argument("--settle", type=float, default=0)
     ap.add_argument("--log", help="write the whole serial console session to this file")
@@ -82,14 +86,21 @@ def main() -> int:
         f = os.path.join(a.bin, p)
         if not NAME_RE.fullmatch(p) or not os.path.isfile(f) or os.path.islink(f):
             sys.exit(f"missing program or file {f}")
-    for tool in ("mkqnximage", "traceprinter", "qemu-system-x86_64"):
+        with open(f, "rb") as bf:
+            hdr = bf.read(20)
+        if hdr[:4] == b"\x7fELF" and int.from_bytes(hdr[18:20], "little") != ELF_MACHINE[a.arch]:
+            sys.exit(f"{f} is not an {a.arch} program (ELF e_machine {int.from_bytes(hdr[18:20], 'little')})")
+    if a.image is None:
+        a.image = os.path.join(HERE, "..", ".qnx-image-retrace" + ("" if a.arch == "x86_64" else "-" + a.arch))
+    qemu_bin = "qemu-system-x86_64" if a.arch == "x86_64" else "qemu-system-aarch64"
+    for tool in ("mkqnximage", "traceprinter", qemu_bin):
         if not shutil.which(tool):
             sys.exit(f"{tool} not on PATH (source qnxsdp-env.sh)")
     os.makedirs(a.out, exist_ok=True)
     img = os.path.abspath(a.image)
     os.makedirs(img, exist_ok=True)
     if not os.path.isfile(os.path.join(img, "local", "options")):
-        subprocess.run(["mkqnximage", "--type=qemu", "--arch=x86_64", "--noprompt", "--ssh-ident=none", "--cpu=1",
+        subprocess.run(["mkqnximage", "--type=qemu", f"--arch={a.arch}", "--noprompt", "--ssh-ident=none", "--cpu=1",
                         "--ram=512M", "--graphics=no", "--python=no", "--perl=no"], cwd=img, check=True,
                        stdout=subprocess.DEVNULL)
     custom = os.path.join(img, "local", "snippets", "data_files.custom")
@@ -100,7 +111,7 @@ def main() -> int:
                 perms = "0755" if bf.read(4) == b"\x7fELF" else "0644"   # data files (configs) are not executable
             fh.write(f"[uid=0 gid=0 perms={perms}] opt/{p}={f}\n")
     subprocess.run(["mkqnximage", "--build"], cwd=img, check=True, stdout=subprocess.DEVNULL)
-    cmd = [sys.executable, "-u", os.path.join(HERE, "qnx_serial.py"), img, "--quiet", "--timeout", "600",
+    cmd = [sys.executable, "-u", os.path.join(HERE, "qnx_serial.py"), img, "--arch", a.arch, "--quiet", "--timeout", "600",
            "--settle", str(a.settle), "--cmd", f"waitfor /data/opt/{progs[0]} 60", "--cmd", "sleep 8"]
     if a.icount:
         cmd += ["--icount", a.icount]

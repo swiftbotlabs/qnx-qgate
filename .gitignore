@@ -2,6 +2,7 @@
 .qnx-image*/
 traces/
 demo/rtdemo
+demo/rtdemo-*
 *.kev
 __pycache__/
 report*.html

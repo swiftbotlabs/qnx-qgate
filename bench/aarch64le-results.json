@@ -1,0 +1,552 @@
+{
+ "target": "QNX 8.0 aarch64le, QEMU virt machine (gic-version=3, cortex-a57, TCG, 1 CPU, 512 MB); emulated, not a board",
+ "config_platform": "--platform qemu, no baseline",
+ "summary": {
+  "rtdemo broken": {
+   "runs": 10,
+   "gate_exit_1": 10,
+   "match": 10
+  },
+  "rtdemo fixed": {
+   "runs": 10,
+   "gate_exit_1": 0,
+   "match": 10
+  },
+  "deadlock broken": {
+   "runs": 10,
+   "gate_exit_1": 10,
+   "match": 10
+  },
+  "deadlock fixed": {
+   "runs": 10,
+   "gate_exit_1": 0,
+   "match": 10
+  },
+  "capture fixed": {
+   "runs": 3,
+   "gate_exit_1": 0,
+   "match": 3
+  },
+  "capture broken": {
+   "runs": 3,
+   "gate_exit_1": 3,
+   "match": 3
+  }
+ },
+ "runs": [
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-bad-01",
+   "command": "rtdemo --seconds 1 --msg-work-us 10 --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl priority inversion",
+    "ctrl blocking chain inversion"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-bad-02",
+   "command": "rtdemo --seconds 1 --msg-work-us 20 --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl priority inversion",
+    "ctrl blocking chain inversion"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-bad-03",
+   "command": "rtdemo --seconds 1 --msg-work-us 40 --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl priority inversion",
+    "ctrl blocking chain inversion"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-bad-04",
+   "command": "rtdemo --seconds 1 --msg-work-us 60 --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl priority inversion",
+    "ctrl blocking chain inversion"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-bad-05",
+   "command": "rtdemo --seconds 1 --msg-work-us 80 --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl priority inversion",
+    "ctrl blocking chain inversion"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-bad-06",
+   "command": "rtdemo --seconds 1 --msg-work-us 10 --via-server --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl blocking chain inversion"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-bad-07",
+   "command": "rtdemo --seconds 1 --msg-work-us 20 --via-server --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl blocking chain inversion"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-bad-08",
+   "command": "rtdemo --seconds 1 --msg-work-us 40 --via-server --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl blocking chain inversion"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-bad-09",
+   "command": "rtdemo --seconds 1 --msg-work-us 60 --via-server --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl blocking chain inversion"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-bad-10",
+   "command": "rtdemo --seconds 1 --msg-work-us 80 --via-server --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl blocking chain inversion"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-good-01",
+   "command": "rtdemo --seconds 1 --msg-work-us 10",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-good-02",
+   "command": "rtdemo --seconds 1 --msg-work-us 20",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-good-03",
+   "command": "rtdemo --seconds 1 --msg-work-us 40",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-good-04",
+   "command": "rtdemo --seconds 1 --msg-work-us 60",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-good-05",
+   "command": "rtdemo --seconds 1 --msg-work-us 80",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-good-06",
+   "command": "rtdemo --seconds 1 --msg-work-us 10 --via-server",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-good-07",
+   "command": "rtdemo --seconds 1 --msg-work-us 20 --via-server",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-good-08",
+   "command": "rtdemo --seconds 1 --msg-work-us 40 --via-server",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-good-09",
+   "command": "rtdemo --seconds 1 --msg-work-us 60 --via-server",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "rtdemo",
+   "run": "rtdemo-good-10",
+   "command": "rtdemo --seconds 1 --msg-work-us 80 --via-server",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-broken-01",
+   "command": "qfaults deadlock --nodes 2 --trip-ms 50 --seconds 1",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "no Send/Reply deadlock"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-broken-02",
+   "command": "qfaults deadlock --nodes 2 --trip-ms 150 --seconds 1",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "no Send/Reply deadlock"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-broken-03",
+   "command": "qfaults deadlock --nodes 3 --trip-ms 50 --seconds 1",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "no Send/Reply deadlock"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-broken-04",
+   "command": "qfaults deadlock --nodes 3 --trip-ms 150 --seconds 1",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "no Send/Reply deadlock"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-broken-05",
+   "command": "qfaults deadlock --nodes 4 --trip-ms 50 --seconds 1",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "no Send/Reply deadlock"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-broken-06",
+   "command": "qfaults deadlock --nodes 4 --trip-ms 150 --seconds 1",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "no Send/Reply deadlock"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-broken-07",
+   "command": "qfaults deadlock --nodes 5 --trip-ms 50 --seconds 1",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "no Send/Reply deadlock"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-broken-08",
+   "command": "qfaults deadlock --nodes 5 --trip-ms 150 --seconds 1",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "no Send/Reply deadlock"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-broken-09",
+   "command": "qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "no Send/Reply deadlock"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-broken-10",
+   "command": "qfaults deadlock --nodes 6 --trip-ms 150 --seconds 1",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "no Send/Reply deadlock"
+   ],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-fixed-01",
+   "command": "qfaults deadlock --nodes 2 --trip-ms 50 --seconds 1 --fixed",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-fixed-02",
+   "command": "qfaults deadlock --nodes 2 --trip-ms 150 --seconds 1 --fixed",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-fixed-03",
+   "command": "qfaults deadlock --nodes 3 --trip-ms 50 --seconds 1 --fixed",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-fixed-04",
+   "command": "qfaults deadlock --nodes 3 --trip-ms 150 --seconds 1 --fixed",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-fixed-05",
+   "command": "qfaults deadlock --nodes 4 --trip-ms 50 --seconds 1 --fixed",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-fixed-06",
+   "command": "qfaults deadlock --nodes 4 --trip-ms 150 --seconds 1 --fixed",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-fixed-07",
+   "command": "qfaults deadlock --nodes 5 --trip-ms 50 --seconds 1 --fixed",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-fixed-08",
+   "command": "qfaults deadlock --nodes 5 --trip-ms 150 --seconds 1 --fixed",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-fixed-09",
+   "command": "qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1 --fixed",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "deadlock",
+   "run": "deadlock-fixed-10",
+   "command": "qfaults deadlock --nodes 6 --trip-ms 150 --seconds 1 --fixed",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le"
+  },
+  {
+   "set": "capture",
+   "run": "good-1",
+   "command": "rtdemo --seconds 2",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "QGATE_ARCH=aarch64le QGATE_SETTLE=20 scripts/capture.sh NAME ARGS"
+  },
+  {
+   "set": "capture",
+   "run": "good-2",
+   "command": "rtdemo --seconds 2",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "QGATE_ARCH=aarch64le QGATE_SETTLE=20 scripts/capture.sh NAME ARGS"
+  },
+  {
+   "set": "capture",
+   "run": "good-3",
+   "command": "rtdemo --seconds 2",
+   "expect": 0,
+   "exit_traceprinter_text": 0,
+   "exit_kev": 0,
+   "failed_checks": [],
+   "how": "QGATE_ARCH=aarch64le QGATE_SETTLE=20 scripts/capture.sh NAME ARGS"
+  },
+  {
+   "set": "capture",
+   "run": "nopi-1",
+   "command": "rtdemo --seconds 2 --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl priority inversion",
+    "ctrl blocking chain inversion"
+   ],
+   "how": "QGATE_ARCH=aarch64le QGATE_SETTLE=20 scripts/capture.sh NAME ARGS"
+  },
+  {
+   "set": "capture",
+   "run": "nopi-2",
+   "command": "rtdemo --seconds 2 --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl priority inversion",
+    "ctrl blocking chain inversion"
+   ],
+   "how": "QGATE_ARCH=aarch64le QGATE_SETTLE=20 scripts/capture.sh NAME ARGS"
+  },
+  {
+   "set": "capture",
+   "run": "nopi-3",
+   "command": "rtdemo --seconds 2 --no-pi",
+   "expect": 1,
+   "exit_traceprinter_text": 1,
+   "exit_kev": 1,
+   "failed_checks": [
+    "ctrl priority inversion",
+    "ctrl blocking chain inversion"
+   ],
+   "how": "QGATE_ARCH=aarch64le QGATE_SETTLE=20 scripts/capture.sh NAME ARGS"
+  }
+ ]
+}

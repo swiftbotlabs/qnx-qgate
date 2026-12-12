@@ -14,7 +14,7 @@ files=$(git ls-files 2>/dev/null); [ -z "$files" ] && files=$(find . -type f -no
 n=0
 for f in $files; do
   n=$((n + 1))
-  case "$f" in *.kev|traces/*|.qnx-image/*|demo/rtdemo|*.ifs|*.vmdk|*.bin) echo "BLOCKED: $f"; bad=1; continue;; esac
+  case "$f" in *.kev|traces/*|.qnx-image*/*|demo/rtdemo|demo/rtdemo-*|*.ifs|*.vmdk|*.bin) echo "BLOCKED: $f"; bad=1; continue;; esac
   if [ "$(stat -c %s "$f")" -gt 4194304 ]; then echo "BLOCKED (> 4 MB): $f"; bad=1; continue; fi
   if file -b "$f" | grep -q 'ELF'; then echo "BLOCKED (binary): $f"; bad=1; continue; fi
   if head -c 20 "$f" | grep -q 'TRACE_HEADER_BEGIN'; then echo "BLOCKED (binary .kev trace): $f"; bad=1; continue; fi

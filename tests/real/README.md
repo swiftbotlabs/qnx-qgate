@@ -79,3 +79,23 @@ ptsematest's empty statistics are its real behaviour on QNX 8.0: its sender unlo
 POSIX leaves undefined and the QNX kernel refuses (`SYNC_MUTEX_UNLOCK` returns -1, 2,004 times in this run), so each
 receiver stays blocked on main's mutex until exit. That makes it a useful look-alike: a high-priority thread waiting on
 a mutex whose owner sleeps, while another pair runs.
+
+## aarch64le on QEMU's `virt` machine (`aarch64le/`)
+
+The same demo programs built with `qcc -Vgcc_ntoaarch64le`, in a QNX 8.0 aarch64le image (`mkqnximage --type=qemu
+--arch=aarch64le`, `procnto-smp-instr`), booted on QEMU's emulated `virt` machine (`-machine virt,gic-version=3 -cpu
+cortex-a57`, TCG, one CPU, 512 MB) from an ARM64 Linux host. Emulated hardware, not a board: the instruction set of a
+Raspberry Pi 5, none of its timing. The trace header says `TRACE_MACHINE:: QEMU_virt`. Captured 2026-12-12, unmodified,
+gzip'd with `gzip -9n`.
+
+| file | how | command on the target | the program's own last line |
+|---|---|---|---|
+| `aarch64le/good-1..3.txt.gz` | `QGATE_ARCH=aarch64le QGATE_SETTLE=20 scripts/capture.sh` | `rtdemo --seconds 2` | `rtdemo: mutex=PRIO_INHERIT cycles=2004..2007 deadline_misses(>500us)=…` |
+| `aarch64le/nopi-1..3.txt.gz` | same | `rtdemo --seconds 2 --no-pi` | `rtdemo: mutex=PRIO_NONE cycles=2005..2007 deadline_misses(>500us)=…` |
+| `aarch64le/via-server-good-06.txt.gz` | `scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --settle 20` | `rtdemo --seconds 1 --msg-work-us 10 --via-server` | `rtdemo: mutex=PRIO_INHERIT via-server cycles=1006 deadline_misses(>500us)=…` |
+| `aarch64le/via-server-nopi-06.txt.gz` | same | `rtdemo --seconds 1 --msg-work-us 10 --via-server --no-pi` | `rtdemo: mutex=PRIO_NONE via-server cycles=1005 deadline_misses(>500us)=…` |
+| `aarch64le/deadlock-broken-09.txt.gz` | `scripts/retrace.py bench/scenarios/deadlock.txt --arch aarch64le` | `qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1` | `qfaults: deadlock nodes=6 trip_ms=50 variant=broken nodes_alive_at_end=6` |
+| `aarch64le/deadlock-fixed-09.txt.gz` | same | `qfaults deadlock --nodes 6 --trip-ms 50 --seconds 1 --fixed` | `qfaults: deadlock nodes=6 trip_ms=50 variant=fixed nodes_alive_at_end=6` |
+
+All 46 aarch64le runs (the 20 of `rtdemo.txt`, the 20 of `deadlock.txt`, the 6 `capture.sh` runs) and their verdicts:
+`bench/aarch64le-results.json`. `tests/test_real_aarch64.py` checks the files kept here.

@@ -8,7 +8,7 @@
 > - **Output:** `sh scripts/judge_check.sh` ends with `ALL 10 MATCH: every broken build fails the gate, every fixed one passes` (10 QNX 8.0 captures).
 > - **Video:** 0:00 pi_stress on QNX 8.0 and the gate failing it; 1:28 an inversion through a POSIX message queue; 1:40 one inversion window from the kernel trace; 1:53 a bug behind a `MsgSend()` server; 2:10 140 builds re-traced on QNX 8.0.
 >
-> Version, target, toolchain: **QNX SDP 8.0**, target **QEMU x86_64** (`mkqnximage --type=qemu --arch=x86_64`), toolchain **`qcc -Vgcc_ntox86_64`**.
+> Version, target, toolchain: **QNX SDP 8.0**, target **QEMU x86_64** (`mkqnximage --type=qemu --arch=x86_64`), toolchain **`qcc -Vgcc_ntox86_64`**. Also **QNX 8.0 aarch64le on QEMU's emulated `virt` machine** (`qcc -Vgcc_ntoaarch64le`, `mkqnximage --arch=aarch64le`; [below](#aarch64le-qemu-virt); emulated, not a board).
 
 **Built for this challenge:** the first commit is `7440464`, on 2026-11-29 ([full history](https://github.com/swiftbotlabs/qnx-qgate/commits/main)).
 The rt-tests sources compile unmodified (our QNX glue is in [`third_party/rt-tests/`](third_party/rt-tests/README.md)), except
@@ -222,10 +222,11 @@ priority-30 thread ran, that inversion happened, however fast the emulated CPU w
 
 ## Evidence: real QNX 8.0 captures, committed
 
-`tests/real/` holds 43 unmodified `traceprinter` captures on QNX 8.0 (QEMU x86_64, one CPU, `tracelogger -w`), gzip'd:
+`tests/real/` holds 53 unmodified `traceprinter` captures on QNX 8.0 (43 on QEMU x86_64, 10 on QEMU's aarch64 `virt`
+machine in `aarch64le/`, [below](#aarch64le-qemu-virt); one CPU, `tracelogger -w`), gzip'd. Of the x86_64 ones:
 20 of [`demo/rtdemo.c`](demo/rtdemo.c) (below), and in `faults/` and `thirdparty/` one broken and one fixed run for each
 newer check (AB-BA mutex lock order and a message queue included) and for rt-tests, two runs of the unmodified pmqtest + hackbench workload, one each of four more unmodified rt-tests programs, and three runs of Eclipse Mosquitto ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
-`python3 -m unittest discover -s tests` runs 89 tests by default, 29 of them on real captures; a missing capture fails the
+`python3 -m unittest discover -s tests` runs 105 tests by default (`tests/test_real*.py`, `test_mosquitto.py` and `test_clean_workloads.py` read the real captures); a missing capture fails the
 run. The rtdemo captures:
 
 | capture (`tests/real/`) | rtdemo | gate | what failed |
@@ -291,7 +292,10 @@ our QNX 8.0 captures (32,031,789 events, 78,544,942 parameters, 1,788 check verd
 (`bench/kev-crosscheck.json`). Two naming details are allowed by design: a system-log event that `traceprinter` calls
 `SLOG` or `SLOG2` depending on its payload, and free-text log parameters, which no check reads.
 `QGATE_TRACEPRINTER=path` (or a path to the tool) makes qgate decode through the SDP's `traceprinter` instead.
-What we have not tested: aarch64 captures (the format is the same little-endian layout, but all our captures are x86_64).
+On 46 QNX 8.0 aarch64le captures (QEMU `virt`, [below](#aarch64le-qemu-virt)) the first run found one difference: the
+table read `ThreadDestroy()`'s priority from the thread-id word, which every x86_64 capture had left ambiguous (both 0).
+Fixed and tested (`tests/test_kev.py`); after the fix 0 of 46 aarch64le captures differ
+(`bench/kev-crosscheck-aarch64le.json`), and 158 x86_64 ones rechecked still match.
 
 ## `qgate explain`: a model says why, the re-trace proves it
 
@@ -392,8 +396,42 @@ Many builds in one boot: `scripts/retrace.py SCENARIOS.txt --bin DIR --out DIR` 
 a laptop. Files come back over the console (gzip + base64).
 
 Toolchain: QNX SDP 8.0 (`qcc -Vgcc_ntox86_64`), `mkqnximage --type=qemu --arch=x86_64`, `procnto-smp-instr`,
-`tracelogger -w`, `traceprinter`. Target: QEMU x86_64. Tested from an ARM64 Linux host too: the x86_64 SDP host tools run
-there under `qemu-user`.
+`tracelogger -w`, `traceprinter`. Target: QEMU x86_64 (and aarch64le, below). Tested from an ARM64 Linux host too: the
+x86_64 SDP host tools run there under `qemu-user`.
+
+## aarch64le (QEMU virt)
+
+The same capture, gate and decoder on QNX 8.0 for 64-bit Arm. This is QEMU's emulated `virt` machine (GICv3,
+Cortex-A57, TCG, one CPU, 512 MB), the same instruction set as a Raspberry Pi 5 but **not a board**: no real Arm
+hardware was used, and timing under emulation says nothing about a board's timing.
+
+```
+source ~/qnx800/qnxsdp-env.sh
+QGATE_ARCH=aarch64le QGATE_SETTLE=20 scripts/capture.sh nopi --no-pi     # qcc -Vgcc_ntoaarch64le, mkqnximage --arch=aarch64le
+python3 -m qgate.cli check traces/nopi.kev -c examples/rtdemo.toml --platform qemu --no-times; echo "exit $?"
+scripts/retrace.py bench/scenarios/rtdemo.txt --arch aarch64le --bin DIR --out OUT --settle 20   # many builds, one boot
+```
+
+`scripts/qnx_serial.py --arch aarch64le` boots the image with `qemu-system-aarch64 -machine virt,gic-version=3 -cpu
+cortex-a57` and the virtio-mmio disk, network and RNG devices of mkqnximage's own run script (whose `virt-4.2` preset
+current QEMU releases no longer have). `scripts/retrace.py` refuses a program built for the other architecture.
+x86_64 stays the default; its QEMU command line is unchanged.
+
+Results, gate unchanged (same configs, no thresholds touched), every run of each set, captured 2026-12-12
+([`bench/aarch64le-results.json`](bench/aarch64le-results.json)):
+
+| bug planted (aarch64le) | gate check(s) | broken builds caught | fixed builds flagged |
+|---|---|---|---|
+| rtdemo `--no-pi`, direct and behind a server (`bench/scenarios/rtdemo.txt`) | `ctrl priority inversion`, `ctrl blocking chain inversion` | **10/10** | **0/10** |
+| rtdemo `--seconds 2 --no-pi` vs default, `scripts/capture.sh` | same | **3/3** | **0/3** |
+| Send/Reply ring, K = 2..6 processes (`bench/scenarios/deadlock.txt`) | `no Send/Reply deadlock` | **10/10** | **0/10** |
+
+The same verdicts as on x86_64, including the server case: behind `--via-server` the mutex-only check passes all 5
+and the chain check fails all 5. The binary `.kev` decoder and the SDP's `traceprinter` text gave the same exit code on
+all 46. Ten of these captures are in [`tests/real/aarch64le/`](tests/real/aarch64le/) (in `tests/real/MANIFEST`, and
+`tests/test_real_aarch64.py`, with a positive control: the `--no-pi` capture passes once the two inversion checks are
+removed from the config, and fails with them in). Not run on aarch64le: the interrupt check (its test source is the
+x86 PC's HPET), `-icount` timing, rt-tests and Mosquitto.
 
 ## CI
 

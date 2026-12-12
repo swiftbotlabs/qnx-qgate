@@ -34,3 +34,15 @@ tests/real/thirdparty/rt-migrate-test-icount-01.txt.gz examples/rt-migrate-test.
 tests/real/thirdparty/mosquitto-above-tcg-03.txt.gz     examples/mosquitto.toml       qemu        1
 tests/real/thirdparty/mosquitto-iosock40-tcg-02.txt.gz  examples/mosquitto.toml       qemu        0
 tests/real/thirdparty/mosquitto-below-tcg-02.txt.gz     examples/mosquitto-below.toml qemu        0
+# aarch64le: the same programs built with qcc -Vgcc_ntoaarch64le, QNX 8.0 aarch64le image (mkqnximage --arch=aarch64le)
+# on QEMU's emulated 'virt' machine (GICv3, Cortex-A57, TCG, one CPU). Emulated, not a board (tests/real/README.md)
+tests/real/aarch64le/good-1.txt.gz              examples/rtdemo.toml       qemu         0
+tests/real/aarch64le/good-2.txt.gz              examples/rtdemo.toml       qemu         0
+tests/real/aarch64le/good-3.txt.gz              examples/rtdemo.toml       qemu         0
+tests/real/aarch64le/nopi-1.txt.gz              examples/rtdemo.toml       qemu         1
+tests/real/aarch64le/nopi-2.txt.gz              examples/rtdemo.toml       qemu         1
+tests/real/aarch64le/nopi-3.txt.gz              examples/rtdemo.toml       qemu         1
+tests/real/aarch64le/via-server-good-06.txt.gz  examples/rtdemo.toml       qemu         0
+tests/real/aarch64le/via-server-nopi-06.txt.gz  examples/rtdemo.toml       qemu         1
+tests/real/aarch64le/deadlock-broken-09.txt.gz  examples/deadlock.toml     qemu         1
+tests/real/aarch64le/deadlock-fixed-09.txt.gz   examples/deadlock.toml     qemu         0
