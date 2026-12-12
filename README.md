@@ -402,8 +402,8 @@ x86_64 SDP host tools run there under `qemu-user`.
 ## aarch64le (QEMU virt)
 
 The same capture, gate and decoder on QNX 8.0 for 64-bit Arm. This is QEMU's emulated `virt` machine (GICv3,
-Cortex-A57, TCG, one CPU, 512 MB), the same instruction set as a Raspberry Pi 5 but **not a board**: no real Arm
-hardware was used, and timing under emulation says nothing about a board's timing.
+Cortex-A57, TCG, one CPU, 512 MB; captured on an x86_64 Linux host), the same instruction set as a Raspberry Pi 5 but
+**not a board**: no real Arm hardware was used, and timing under emulation says nothing about a board's timing.
 
 ```
 source ~/qnx800/qnxsdp-env.sh

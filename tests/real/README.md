@@ -84,7 +84,7 @@ a mutex whose owner sleeps, while another pair runs.
 
 The same demo programs built with `qcc -Vgcc_ntoaarch64le`, in a QNX 8.0 aarch64le image (`mkqnximage --type=qemu
 --arch=aarch64le`, `procnto-smp-instr`), booted on QEMU's emulated `virt` machine (`-machine virt,gic-version=3 -cpu
-cortex-a57`, TCG, one CPU, 512 MB) from an ARM64 Linux host. Emulated hardware, not a board: the instruction set of a
+cortex-a57`, TCG, one CPU, 512 MB) from an x86_64 Linux host (AMD EPYC), so the guest Arm CPU is fully emulated. Emulated hardware, not a board: the instruction set of a
 Raspberry Pi 5, none of its timing. The trace header says `TRACE_MACHINE:: QEMU_virt`. Captured 2026-12-12, unmodified,
 gzip'd with `gzip -9n`.
 
