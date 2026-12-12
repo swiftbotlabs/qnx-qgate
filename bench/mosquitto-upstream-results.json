@@ -1,0 +1,208 @@
+{
+ "config": "examples/lockorder.toml",
+ "summary": {
+  "before": {
+   "runs": 10,
+   "gate_failed": 10,
+   "program_stalled": 10
+  },
+  "after": {
+   "runs": 10,
+   "gate_failed": 0,
+   "program_stalled": 0
+  }
+ },
+ "problems": [],
+ "runs": [
+  {
+   "run": "upstream-after-01",
+   "libmosquitto": "2.0.21",
+   "gate_exit": 0,
+   "verdict": "0 us (13400 messages paired, 27 clients and 71 connections in the wait-for graph, 8 mutex waits with a known owner)",
+   "program": "cbswap-2.0.21 exit 0 (OK)",
+   "raw_stuck_in_mutex": []
+  },
+  {
+   "run": "upstream-after-02",
+   "libmosquitto": "2.0.21",
+   "gate_exit": 0,
+   "verdict": "0 us (13441 messages paired, 27 clients and 71 connections in the wait-for graph, 12 mutex waits with a known owner)",
+   "program": "cbswap-2.0.21 exit 0 (OK)",
+   "raw_stuck_in_mutex": []
+  },
+  {
+   "run": "upstream-after-03",
+   "libmosquitto": "2.0.21",
+   "gate_exit": 0,
+   "verdict": "0 us (13280 messages paired, 26 clients and 71 connections in the wait-for graph, 9 mutex waits with a known owner)",
+   "program": "cbswap-2.0.21 exit 0 (OK)",
+   "raw_stuck_in_mutex": []
+  },
+  {
+   "run": "upstream-after-04",
+   "libmosquitto": "2.0.21",
+   "gate_exit": 0,
+   "verdict": "0 us (13216 messages paired, 27 clients and 71 connections in the wait-for graph, 12 mutex waits with a known owner)",
+   "program": "cbswap-2.0.21 exit 0 (OK)",
+   "raw_stuck_in_mutex": []
+  },
+  {
+   "run": "upstream-after-05",
+   "libmosquitto": "2.0.21",
+   "gate_exit": 0,
+   "verdict": "0 us (13188 messages paired, 27 clients and 71 connections in the wait-for graph, 13 mutex waits with a known owner)",
+   "program": "cbswap-2.0.21 exit 0 (OK)",
+   "raw_stuck_in_mutex": []
+  },
+  {
+   "run": "upstream-after-06",
+   "libmosquitto": "2.0.21",
+   "gate_exit": 0,
+   "verdict": "0 us (13329 messages paired, 27 clients and 71 connections in the wait-for graph, 17 mutex waits with a known owner)",
+   "program": "cbswap-2.0.21 exit 0 (OK)",
+   "raw_stuck_in_mutex": []
+  },
+  {
+   "run": "upstream-after-07",
+   "libmosquitto": "2.0.21",
+   "gate_exit": 0,
+   "verdict": "0 us (13245 messages paired, 27 clients and 71 connections in the wait-for graph, 8 mutex waits with a known owner)",
+   "program": "cbswap-2.0.21 exit 0 (OK)",
+   "raw_stuck_in_mutex": []
+  },
+  {
+   "run": "upstream-after-08",
+   "libmosquitto": "2.0.21",
+   "gate_exit": 0,
+   "verdict": "0 us (13232 messages paired, 27 clients and 71 connections in the wait-for graph, 11 mutex waits with a known owner)",
+   "program": "cbswap-2.0.21 exit 0 (OK)",
+   "raw_stuck_in_mutex": []
+  },
+  {
+   "run": "upstream-after-09",
+   "libmosquitto": "2.0.21",
+   "gate_exit": 0,
+   "verdict": "0 us (13236 messages paired, 26 clients and 71 connections in the wait-for graph, 18 mutex waits with a known owner)",
+   "program": "cbswap-2.0.21 exit 0 (OK)",
+   "raw_stuck_in_mutex": []
+  },
+  {
+   "run": "upstream-after-10",
+   "libmosquitto": "2.0.21",
+   "gate_exit": 0,
+   "verdict": "0 us (13186 messages paired, 26 clients and 71 connections in the wait-for graph, 14 mutex waits with a known owner)",
+   "program": "cbswap-2.0.21 exit 0 (OK)",
+   "raw_stuck_in_mutex": []
+  },
+  {
+   "run": "upstream-before-01",
+   "libmosquitto": "2.0.20",
+   "gate_exit": 1,
+   "verdict": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a: cbswap-2.0.20[606231]/t1 -MUTEX-> cbswap-2.0.20[606231]/t3 -MUTEX-> cbswap-2.0.20[606231]/t1",
+   "program": "cbswap-2.0.20 exit 3 (STALLED)",
+   "raw_stuck_in_mutex": [
+    "cbswap-2.0.20[606231]/t1",
+    "cbswap-2.0.20[606231]/t3"
+   ]
+  },
+  {
+   "run": "upstream-before-02",
+   "libmosquitto": "2.0.20",
+   "gate_exit": 1,
+   "verdict": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a: cbswap-2.0.20[745494]/t1 -MUTEX-> cbswap-2.0.20[745494]/t3 -MUTEX-> cbswap-2.0.20[745494]/t1",
+   "program": "cbswap-2.0.20 exit 3 (STALLED)",
+   "raw_stuck_in_mutex": [
+    "cbswap-2.0.20[745494]/t1",
+    "cbswap-2.0.20[745494]/t3"
+   ]
+  },
+  {
+   "run": "upstream-before-03",
+   "libmosquitto": "2.0.20",
+   "gate_exit": 1,
+   "verdict": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a: cbswap-2.0.20[884759]/t1 -MUTEX-> cbswap-2.0.20[884759]/t3 -MUTEX-> cbswap-2.0.20[884759]/t1",
+   "program": "cbswap-2.0.20 exit 3 (STALLED)",
+   "raw_stuck_in_mutex": [
+    "cbswap-2.0.20[884759]/t1",
+    "cbswap-2.0.20[884759]/t3"
+   ]
+  },
+  {
+   "run": "upstream-before-04",
+   "libmosquitto": "2.0.20",
+   "gate_exit": 1,
+   "verdict": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a: cbswap-2.0.20[1024023]/t1 -MUTEX-> cbswap-2.0.20[1024023]/t3 -MUTEX-> cbswap-2.0.20[1024023]/t1",
+   "program": "cbswap-2.0.20 exit 3 (STALLED)",
+   "raw_stuck_in_mutex": [
+    "cbswap-2.0.20[1024023]/t1",
+    "cbswap-2.0.20[1024023]/t3"
+   ]
+  },
+  {
+   "run": "upstream-before-05",
+   "libmosquitto": "2.0.20",
+   "gate_exit": 1,
+   "verdict": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a: cbswap-2.0.20[1163287]/t1 -MUTEX-> cbswap-2.0.20[1163287]/t3 -MUTEX-> cbswap-2.0.20[1163287]/t1",
+   "program": "cbswap-2.0.20 exit 3 (STALLED)",
+   "raw_stuck_in_mutex": [
+    "cbswap-2.0.20[1163287]/t1",
+    "cbswap-2.0.20[1163287]/t3"
+   ]
+  },
+  {
+   "run": "upstream-before-06",
+   "libmosquitto": "2.0.20",
+   "gate_exit": 1,
+   "verdict": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a: cbswap-2.0.20[1302551]/t1 -MUTEX-> cbswap-2.0.20[1302551]/t3 -MUTEX-> cbswap-2.0.20[1302551]/t1",
+   "program": "cbswap-2.0.20 exit 3 (STALLED)",
+   "raw_stuck_in_mutex": [
+    "cbswap-2.0.20[1302551]/t1",
+    "cbswap-2.0.20[1302551]/t3"
+   ]
+  },
+  {
+   "run": "upstream-before-07",
+   "libmosquitto": "2.0.20",
+   "gate_exit": 1,
+   "verdict": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a: cbswap-2.0.20[1441815]/t1 -MUTEX-> cbswap-2.0.20[1441815]/t3 -MUTEX-> cbswap-2.0.20[1441815]/t1",
+   "program": "cbswap-2.0.20 exit 3 (STALLED)",
+   "raw_stuck_in_mutex": [
+    "cbswap-2.0.20[1441815]/t1",
+    "cbswap-2.0.20[1441815]/t3"
+   ]
+  },
+  {
+   "run": "upstream-before-08",
+   "libmosquitto": "2.0.20",
+   "gate_exit": 1,
+   "verdict": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a: cbswap-2.0.20[1581079]/t1 -MUTEX-> cbswap-2.0.20[1581079]/t3 -MUTEX-> cbswap-2.0.20[1581079]/t1",
+   "program": "cbswap-2.0.20 exit 3 (STALLED)",
+   "raw_stuck_in_mutex": [
+    "cbswap-2.0.20[1581079]/t1",
+    "cbswap-2.0.20[1581079]/t3"
+   ]
+  },
+  {
+   "run": "upstream-before-09",
+   "libmosquitto": "2.0.20",
+   "gate_exit": 1,
+   "verdict": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a: cbswap-2.0.20[1720343]/t1 -MUTEX-> cbswap-2.0.20[1720343]/t3 -MUTEX-> cbswap-2.0.20[1720343]/t1",
+   "program": "cbswap-2.0.20 exit 3 (STALLED)",
+   "raw_stuck_in_mutex": [
+    "cbswap-2.0.20[1720343]/t1",
+    "cbswap-2.0.20[1720343]/t3"
+   ]
+  },
+  {
+   "run": "upstream-before-10",
+   "libmosquitto": "2.0.20",
+   "gate_exit": 1,
+   "verdict": "\u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a: cbswap-2.0.20[1859607]/t1 -MUTEX-> cbswap-2.0.20[1859607]/t3 -MUTEX-> cbswap-2.0.20[1859607]/t1",
+   "program": "cbswap-2.0.20 exit 3 (STALLED)",
+   "raw_stuck_in_mutex": [
+    "cbswap-2.0.20[1859607]/t1",
+    "cbswap-2.0.20[1859607]/t3"
+   ]
+  }
+ ]
+}

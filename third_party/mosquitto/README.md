@@ -10,6 +10,7 @@ SDP's `qcc`, no source change. Nothing from Mosquitto is stored here.
 | file | what it is | licence |
 |---|---|---|
 | `build.sh` | checks the tarball's sha256, builds broker + clients with Mosquitto's Makefiles (build flags listed in the script) | Apache-2.0 (qgate) |
+| `cbswap.c` | threaded MQTT client for the upstream before/after scenario: one source, linked against libmosquitto 2.0.20 and 2.0.21 (`build.sh`) | Apache-2.0 (qgate) |
 | `qrun.c` | scenario launcher: starts a program at a given priority after a delay, stops it after a time limit (the broker never exits by itself) | Apache-2.0 (qgate) |
 | `mosquitto.conf` | broker config: listener on 127.0.0.1:1883, anonymous, drops root to the image's user `qnxuser` | Apache-2.0 (qgate) |
 | `iosock-prio40/` | mkqnximage snippets for the third layout: restart io-sock with its tunable `qnx.priority="40"` | Apache-2.0 (qgate) |
@@ -36,5 +37,13 @@ python3 bench/mosquitto_count.py --run /tmp/mq-tcg:qemu                  # gate 
 Third layout (io-sock at priority 40): copy `iosock-prio40/*.custom` into `<image>/local/snippets/` of a separate
 image directory (same mkqnximage options) and pass it with `--image`. The serial log then shows
 `io-sock qnx.priority: 40`. Under `-icount` add `--icount shift=0,sleep=off,align=off --settle 30`.
+
+Upstream before/after (libmosquitto 2.0.20 vs 2.0.21, [`../../bench/RESULTS.md`](../../bench/RESULTS.md#eclipse-mosquitto-an-upstream-bug-before-and-after-its-fix-release)):
+
+```sh
+for v in 2.0.23 2.0.21 2.0.20; do third_party/mosquitto/build.sh mosquitto-$v.tar.gz /tmp/mq; done   # same OUT_DIR
+scripts/retrace.py bench/scenarios/mosquitto-upstream.txt --bin /tmp/mq --out /tmp/mq-up --image /tmp/img
+python3 bench/upstream_count.py /tmp/mq-up                              # exit 0: 2.0.20 fails 10/10, 2.0.21 passes 10/10
+```
 
 What qgate reports on it is in [`../../bench/RESULTS.md`](../../bench/RESULTS.md#eclipse-mosquitto-on-qnx-80).

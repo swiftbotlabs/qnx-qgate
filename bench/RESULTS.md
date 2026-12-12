@@ -47,6 +47,28 @@ Not run: svsematest (QNX 8.0 declares SysV semaphores but no SDP library impleme
 Linux-only sched_deadline tests and hwlatdetect. Four -icount QEMU boots came up with a read-only data partition (no
 `/tmp`, so no trace at all); those sessions were rerun and are not runs in the table.
 
+## Eclipse Mosquitto: an upstream bug before and after its fix release
+
+libmosquitto 2.0.20 calls `on_message` (and the connect, publish and disconnect handlers) with its internal
+`callback_mutex` held; 2.0.21 releases it before the call. [`third_party/mosquitto/cbswap.c`](../third_party/mosquitto/cbswap.c)
+is one threaded client source, linked against each unmodified release by `third_party/mosquitto/build.sh`: its
+network thread's `on_message` takes the application's lock; its control thread, one priority lower, switches the
+handler with `mosquitto_message_callback_set()` while holding that lock. Broker and publisher: Mosquitto 2.0.23 (800
+messages, one every 2 ms). 10 runs per release, interleaved, one QEMU session (plain TCG), 12-s trace window
+([`scenarios/mosquitto-upstream.txt`](scenarios/mosquitto-upstream.txt)). Gate:
+[`examples/lockorder.toml`](../examples/lockorder.toml) (deadlock check with mutex owners, no thread configuration).
+Per-run detail: `bench/mosquitto-upstream-results.json` (`python3 bench/upstream_count.py DIR`).
+
+| libmosquitto | runs | gate exit 0 / 1 / 2 | ring qgate names | cbswap's own result | raw-event cross-check: cbswap threads in MUTEX for 1 s or more |
+|---|---|---|---|---|---|
+| 2.0.20 (before) | 10 | 0 / **10** / 0 | `cbswap/t1 -MUTEX-> cbswap/t3 -MUTEX-> cbswap/t1` in all 10 | STALLED (exit 3) in all 10 | t1 and t3, in all 10 |
+| 2.0.21 (after) | 10 | **10** / 0 / 0 | none | OK (exit 0) in all 10 | none, in all 10 |
+
+In the 2.0.21 runs the two threads still contend for the application's lock (8 to 18 mutex waits with a known owner
+per run, 13,186 to 13,441 messages paired per run); every wait ends. The changelog entry of 2.0.21 for this change is
+#3175, a signal handler in `mosquitto_sub -W` re-locking a mutex its own thread holds: a single-thread re-lock that
+never reaches the kernel, so it is not claimed here (README).
+
 ## Eclipse Mosquitto on QNX 8.0
 
 A real open-source project QNX users run, unmodified: the [Eclipse Mosquitto](https://mosquitto.org/) 2.0.23 MQTT

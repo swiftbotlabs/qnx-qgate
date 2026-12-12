@@ -108,6 +108,32 @@ layouts, 5 under plain QEMU and 5 under `-icount` each), every program exited 0 
   `_NTO_COF_DUP2`, read as the process's own channel); and its chain edges did not follow a call into a server that
   defers replies, as io-sock does. Committed captures: `tests/real/thirdparty/mosquitto-*`.
 
+**An upstream bug, before and after its fix release: libmosquitto 2.0.20 vs 2.0.21.** libmosquitto 2.0.20 runs your
+`on_message`, `on_connect`, `on_publish` and `on_disconnect` handlers with its internal `callback_mutex` held; 2.0.21
+copies the handler pointer under that mutex and releases it before calling the handler (compare `lib/handle_publish.c`,
+`lib/handle_connack.c`, `lib/handle_pubackcomp.c` and `do_client_disconnect()` in `lib/connect.c` between the two
+release tarballs). So a threaded client deadlocks on 2.0.20 when its `on_message` takes the application's own lock
+while a control thread holding that lock switches the handler with `mosquitto_message_callback_set()` (every callback
+setter takes `callback_mutex`). [`third_party/mosquitto/cbswap.c`](third_party/mosquitto/cbswap.c) is that client, one
+source linked against each unmodified release; the broker and a publisher are 2.0.23
+([`bench/scenarios/mosquitto-upstream.txt`](bench/scenarios/mosquitto-upstream.txt), plain QEMU, gate
+[`examples/lockorder.toml`](examples/lockorder.toml), no configuration of thread names):
+- **2.0.20: qgate fails 10 of 10 runs** and names the ring from the kernel's mutex-owner records:
+  `cbswap-2.0.20/t1 -MUTEX-> cbswap-2.0.20/t3 -MUTEX-> cbswap-2.0.20/t1` (the control thread and the network thread).
+  The client's own watchdog reports a stall in all 10; the gate says which two threads hold what.
+- **2.0.21: 0 of 10 flagged.** The same two threads still wait on the app lock (8 to 18 owner-known mutex waits per
+  run); every wait ends, and every run exits 0.
+- A raw-event cross-check, without qgate's wait-for graph, finds the same two threads stuck in the `MUTEX` state for
+  a second or more in all 10 2.0.20 runs and in none of the 2.0.21 runs
+  ([`bench/upstream_count.py`](bench/upstream_count.py), `bench/mosquitto-upstream-results.json`).
+
+What 2.0.21's changelog names as the fix, #3175 ("potential deadlock in mosquitto_sub if `-W` is used"), is a signal
+handler re-locking a mutex its own thread already holds. That re-lock never reaches the QNX kernel (on QNX 8.0 the
+default mutex type is error-checking, `PTHREAD_MUTEX_DEFAULT` in `<pthread.h>`, and a single-thread re-lock involves
+no other thread), so no kernel trace can show it and qgate does not claim it. The two-thread form above is the one a
+kernel trace can see. Captures: `tests/real/thirdparty/mosquitto-upstream-{before-09,after-04}.txt.gz`,
+tests: `tests/test_mosquitto_upstream.py`.
+
 In the rtdemo set, 5 of the 10 broken builds route the mutex through a server: the mutex-only check passes all
 5, and the chain check fails all 5.
 
@@ -184,7 +210,7 @@ ALL 10 MATCH: every broken build fails the gate, every fixed one passes
 ```
 
 In the third case the mutex-only check passes; only the chain check sees the inversion. The script exits 0 only
-if all 8 match. `ci/run.sh` runs it on every push, with a positive control that blinds the chain check and requires the
+if all 10 match. `ci/run.sh` runs it on every push, with a positive control that blinds the chain check and requires the
 script to fail. One capture, with an HTML report:
 
 ```
@@ -222,11 +248,11 @@ priority-30 thread ran, that inversion happened, however fast the emulated CPU w
 
 ## Evidence: real QNX 8.0 captures, committed
 
-`tests/real/` holds 53 unmodified `traceprinter` captures on QNX 8.0 (43 on QEMU x86_64, 10 on QEMU's aarch64 `virt`
+`tests/real/` holds 55 unmodified `traceprinter` captures on QNX 8.0 (45 on QEMU x86_64, 10 on QEMU's aarch64 `virt`
 machine in `aarch64le/`, [below](#aarch64le-qemu-virt); one CPU, `tracelogger -w`), gzip'd. Of the x86_64 ones:
 20 of [`demo/rtdemo.c`](demo/rtdemo.c) (below), and in `faults/` and `thirdparty/` one broken and one fixed run for each
-newer check (AB-BA mutex lock order and a message queue included) and for rt-tests, two runs of the unmodified pmqtest + hackbench workload, one each of four more unmodified rt-tests programs, and three runs of Eclipse Mosquitto ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
-`python3 -m unittest discover -s tests` runs 105 tests by default (`tests/test_real*.py`, `test_mosquitto.py` and `test_clean_workloads.py` read the real captures); a missing capture fails the
+newer check (AB-BA mutex lock order and a message queue included) and for rt-tests, two runs of the unmodified pmqtest + hackbench workload, one each of four more unmodified rt-tests programs, and five runs of Eclipse Mosquitto, two of them the upstream before/after pair ([`tests/real/MANIFEST`](tests/real/MANIFEST) gives each one's expected exit code).
+`python3 -m unittest discover -s tests` runs 108 tests by default (`tests/test_real*.py`, `test_mosquitto*.py` and `test_clean_workloads.py` read the real captures); a missing capture fails the
 run. The rtdemo captures:
 
 | capture (`tests/real/`) | rtdemo | gate | what failed |

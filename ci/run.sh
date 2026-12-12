@@ -113,6 +113,9 @@ gate "positive control: deadlock check that examined nothing passes -> tests fai
 gate "positive control: deadlock check ignores mutex owners -> tests fail" 1 \
   mutate qgate/analyze.py "            return {ow} if ow and use_mutex and ow in threads_of.get(ow[0], ()) else set()" \
   "            return set()" tests.test_real_causal.MutexLockOrder
+gate "positive control: deadlock check ignores mutex owners -> real Mosquitto 2.0.20 ring not found" 1 \
+  mutate qgate/analyze.py "            return {ow} if ow and use_mutex and ow in threads_of.get(ow[0], ()) else set()" \
+  "            return set()" tests.test_mosquitto_upstream.Before
 gate "positive control: an old lock call names the owner of a later wait -> tests fail" 1 \
   mutate qgate/analyze.py "                    mutex_wait.pop(pt, None)   # any other call" "                    pass   # any other call" \
   tests.test_causal

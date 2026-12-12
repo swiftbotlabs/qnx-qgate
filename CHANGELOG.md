@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- An upstream bug before and after its fix release: `third_party/mosquitto/cbswap.c`, one threaded MQTT client linked
+  against libmosquitto 2.0.20 (runs handlers with `callback_mutex` held) and 2.0.21 (releases it first), both
+  unmodified; `third_party/mosquitto/build.sh` now takes the 2.0.20, 2.0.21 and 2.0.23 tarballs (sha256 each).
+  20 runs (`bench/scenarios/mosquitto-upstream.txt`, `bench/upstream_count.py`): 2.0.20 gate fails 10/10 with the
+  two-thread MUTEX ring named, 2.0.21 0/10; raw-event cross-check agrees. Two captures, `tests/test_mosquitto_upstream.py`,
+  a CI positive control (mutex owners ignored -> the 2.0.20 ring is not found -> tests fail).
 - QNX 8.0 aarch64le, on QEMU's emulated `virt` machine (GICv3, Cortex-A57, TCG; not a board): `QGATE_ARCH=aarch64le
   scripts/capture.sh`, `scripts/retrace.py --arch aarch64le` (refuses a program built for the other architecture),
   `scripts/qnx_serial.py --arch aarch64le`; x86_64 stays the default with the same QEMU command line. 46 runs, gate
