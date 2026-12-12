@@ -127,8 +127,8 @@ source linked against each unmodified release; the broker and a publisher are 2.
   a second or more in all 10 2.0.20 runs and in none of the 2.0.21 runs
   ([`bench/upstream_count.py`](bench/upstream_count.py), `bench/mosquitto-upstream-results.json`).
 
-What 2.0.21's changelog names as the fix, #3175 ("potential deadlock in mosquitto_sub if `-W` is used"), is a signal
-handler re-locking a mutex its own thread already holds. That re-lock never reaches the QNX kernel (on QNX 8.0 the
+The client-library deadlock fix that 2.0.21's changelog lists, #3175 ("potential deadlock in mosquitto_sub if `-W` is
+used"), is a signal handler re-locking a mutex its own thread already holds. That re-lock never reaches the QNX kernel (on QNX 8.0 the
 default mutex type is error-checking, `PTHREAD_MUTEX_DEFAULT` in `<pthread.h>`, and a single-thread re-lock involves
 no other thread), so no kernel trace can show it and qgate does not claim it. The two-thread form above is the one a
 kernel trace can see. Captures: `tests/real/thirdparty/mosquitto-upstream-{before-09,after-04}.txt.gz`,

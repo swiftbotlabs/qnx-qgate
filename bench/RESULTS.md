@@ -65,7 +65,7 @@ Per-run detail: `bench/mosquitto-upstream-results.json` (`python3 bench/upstream
 | 2.0.21 (after) | 10 | **10** / 0 / 0 | none | OK (exit 0) in all 10 | none, in all 10 |
 
 In the 2.0.21 runs the two threads still contend for the application's lock (8 to 18 mutex waits with a known owner
-per run, 13,186 to 13,441 messages paired per run); every wait ends. The changelog entry of 2.0.21 for this change is
+per run, 13,186 to 13,441 messages paired per run); every wait ends. The client-library deadlock fix 2.0.21's changelog lists is
 #3175, a signal handler in `mosquitto_sub -W` re-locking a mutex its own thread holds: a single-thread re-lock that
 never reaches the kernel, so it is not claimed here (README).
 
