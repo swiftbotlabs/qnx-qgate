@@ -96,6 +96,11 @@ def build_prompt(tr: Trace, checks, spans: dict, labels: dict, sources: list[str
     for c in failing:
         if spans.get(c.name):
             w = max(spans[c.name], key=lambda s: s[1] - s[0])
+            pids = {k[0] for k in labels} | {int(x) for f in failing for x in re.findall(r"\[(\d+)\]", f.message)}
+            graph = wait_for_graph(tr, (w[0] + w[1]) / 2, labels, pids or None)
+            if graph:
+                parts.append(f"\nWait-for graph in the middle of the worst window of '{c.name}' (who waits for whom):")
+                parts += [f"  {x}" for x in graph]
             ev = _window_events(tr, w, labels)
             if ev:
                 parts.append(f"\nKernel events in the worst window of '{c.name}', in order:")
@@ -118,11 +123,15 @@ def build_prompt(tr: Trace, checks, spans: dict, labels: dict, sources: list[str
 
 
 def ask(prompt: str, timeout: float = 300.0) -> dict:
+    return _chat([{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}], timeout)
+
+
+def _chat(messages: list[dict], timeout: float = 300.0) -> dict:
     key = os.environ.get("QGATE_LLM_KEY")
     if not key:
         raise ValueError("set QGATE_LLM_KEY (and optionally QGATE_LLM_URL, QGATE_LLM_MODEL), or use --prompt-only")
     body = {"model": os.environ.get("QGATE_LLM_MODEL", DEFAULT_MODEL), "temperature": 0,
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]}
+            "messages": messages}
     req = urllib.request.Request(os.environ.get("QGATE_LLM_URL", DEFAULT_URL), data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
     for attempt in range(5):                # free API tiers answer 429/503 when busy: back off and retry
@@ -146,3 +155,152 @@ def ask(prompt: str, timeout: float = 300.0) -> dict:
     ans = json.loads(m.group(0), strict=False)  # models put raw newlines inside strings (diffs)
     ans["model"] = body["model"]
     return ans
+
+
+# --- wait-for graph and patch mode -----------------------------------------------------------------------------------
+
+_SYSTEM_PROCS = ("procnto", "tracelogger", "slogger", "pci-server", "devc-", "devb-", "fsevmgr", "ksh", "random",
+                 "pipe", "dumper", "qconn", "sshd", "dhcpcd", "io-usb", "io-sock", "ping", "sleep", "mqueue", "waitfor")
+
+
+def wait_for_graph(tr: Trace, at_us: float, labels: dict, pids: set[int] | None = None) -> list[str]:
+    """Who waits for whom at one moment of the trace, in words: each blocked thread of the program, the object it
+    waits on and that object's owner, plus what is running and ready. Mutexes are named M1, M2, ... in the order
+    they are first contended in the trace (the kernel only sees a mutex when a thread has to wait for it; the owner
+    comes from the owner word the kernel logs with SyncMutexLock, low 16 bits = the owner's tid). No time values."""
+    at = tr.t0 + int(at_us * tr.cycles_per_sec / 1e6)
+    running: dict[int, tuple[int, int]] = {}
+    state: dict[tuple[int, int], str] = {}
+    prio: dict[tuple[int, int], int] = {}
+    mutex_wait: dict[tuple[int, int], tuple[str, int | None]] = {}   # thread -> (mutex id, owner tid or None)
+    send_to: dict[tuple[int, int], int] = {}                          # thread -> server pid of its last MsgSend
+    mids: dict[str, str] = {}
+    waits: dict[str, int] = {}
+    dup = {}
+    for pid, name in tr.proc_names.items():
+        dup.setdefault(name.split("/")[-1], []).append(pid)
+
+    def pname(pid):
+        name = tr.proc_names.get(pid, "").split("/")[-1] or f"pid {pid}"
+        return f"{name}[{pid}]" if len(dup.get(name, ())) > 1 else name
+
+    def keep(pt):
+        if pt in labels:
+            return True
+        if pids:
+            return pt[0] in pids
+        name = tr.proc_names.get(pt[0], "").split("/")[-1]
+        return bool(name) and not name.startswith(_SYSTEM_PROCS)
+
+    def who(pt):
+        if pt in labels:
+            return f"{labels[pt]} (prio {prio.get(pt, '?')})"
+        return f"{pname(pt[0])}/t{pt[1]} (prio {prio.get(pt, '?')})"
+
+    for e in tr.events:
+        if e.cycles > at:
+            break
+        if e.cls == "THREAD" and e.name.startswith("TH"):
+            pt = e.pid_tid()
+            if not pt:
+                continue
+            st = e.name[2:]
+            state[pt] = st
+            try:
+                prio[pt] = int(e.params.get("priority", prio.get(pt, -1)))
+            except ValueError:
+                pass
+            if st == "RUNNING":
+                running[e.cpu] = pt
+            if st == "RUNNING":
+                mutex_wait.pop(pt, None)
+        elif e.cls == "COMM" and e.name == "SND_MESSAGE" and running.get(e.cpu):
+            try:                                              # the sender is on the CPU; pid names the server
+                send_to[running[e.cpu]] = int(e.params.get("pid", "-1").split("(")[0], 0)
+            except ValueError:
+                pass
+        elif e.cls == "KER_CALL":
+            pt = running.get(e.cpu)
+            if not pt:
+                continue
+            nm = e.name.split("/")[0]
+            if nm == "SYNC_MUTEX_LOCK" and "sync_p" in e.params and keep(pt):
+                addr = (pt[0], e.params["sync_p"])
+                mid = mids.setdefault(addr, f"M{len(mids) + 1}")
+                waits[mid] = waits.get(mid, 0) + 1
+                owner = None
+                try:
+                    w = int(e.params.get("owner", "-1"), 0) & 0xFFFFFFFF
+                    if w != 0xFFFFFFFF and w & 0xFFFF:
+                        owner = w & 0xFFFF
+                except ValueError:
+                    pass
+                mutex_wait[pt] = (mid, owner)
+
+    out = []
+    for pt in sorted(state):
+        if not keep(pt):
+            continue
+        st = state[pt]
+        if st == "MUTEX" and pt in mutex_wait:
+            mid, owner = mutex_wait[pt]
+            if owner is not None:
+                opt = (pt[0], owner)
+                out.append(f"{who(pt)} waits for mutex {mid}, held by {who(opt)} which is {state.get(opt, '?')}")
+            else:
+                out.append(f"{who(pt)} waits for mutex {mid} (owner not logged)")
+        elif st in ("REPLY", "SEND") and pt in send_to:
+            srv = send_to[pt]
+            out.append(f"{who(pt)} is {st}-blocked on a message to {pname(srv)}")
+        elif st not in ("RUNNING", "READY", "DEAD"):
+            out.append(f"{who(pt)} is {st}")
+    run_now = [who(p) for p in running.values() if keep(p) and state.get(p) == "RUNNING"]
+    ready = [who(p) for p, s in sorted(state.items()) if s == "READY" and keep(p)]
+    if run_now:
+        out.append("running: " + ", ".join(run_now))
+    if ready:
+        out.append("ready, not running: " + ", ".join(ready))
+    if mids:
+        out.append("contended mutexes in this trace: " + ", ".join(f"{m} ({waits[m]} waits)" for m in mids.values()))
+    return out
+
+
+PATCH_SYSTEM = SYSTEM.split("Answer ONLY")[0] + (
+    "Answer ONLY with a JSON object with keys: cause (2-4 sentences naming the threads and the mechanism), "
+    "edits (a list of {\"file\": name, \"find\": exact text copied from the source, \"replace\": new text}; each "
+    "find must occur exactly once in that file; keep edits minimal; [] if the fix is only in how the program is "
+    "run), run (the full new command line if the fix changes how the program is run, else null; same program), "
+    "keeps (one sentence: why the program still does all of its work after the change), expect_pass (list of the "
+    "failing check names this change should turn to PASS), confidence (low|medium|high). Do not remove the work a "
+    "thread does to make a check pass: the fix must keep the program's behaviour.")
+
+
+def apply_edits(sources: dict[str, str], edits: list[dict]) -> dict[str, str]:
+    """Apply the model's find/replace edits. Fails closed: an unknown file or a `find` that does not occur exactly
+    once raises ValueError (nothing is half-applied)."""
+    out = dict(sources)
+    if not isinstance(edits, list):
+        raise ValueError("edits must be a list")
+    for i, ed in enumerate(edits, 1):
+        f, find, rep = ed.get("file"), ed.get("find"), ed.get("replace")
+        if f not in out:
+            if len(out) == 1 and f is None:
+                f = next(iter(out))
+            else:
+                raise ValueError(f"edit {i}: unknown file {f!r}")
+        if not isinstance(find, str) or not find or not isinstance(rep, str):
+            raise ValueError(f"edit {i}: needs non-empty find and a replace string")
+        n = out[f].count(find)
+        if n != 1:
+            raise ValueError(f"edit {i}: find text occurs {n} times in {f} (must be exactly once)")
+        out[f] = out[f].replace(find, rep, 1)
+    return out
+
+
+def ask_patch(prompt: str, history: list[dict] | None = None, timeout: float = 300.0) -> tuple[dict, list[dict]]:
+    """Like ask(), in patch mode, keeping the conversation so a failed attempt can be fed back."""
+    msgs = list(history or [{"role": "system", "content": PATCH_SYSTEM}])
+    msgs.append({"role": "user", "content": prompt})
+    ans = _chat(msgs, timeout)
+    msgs.append({"role": "assistant", "content": json.dumps({k: v for k, v in ans.items() if k != "model"})})
+    return ans, msgs

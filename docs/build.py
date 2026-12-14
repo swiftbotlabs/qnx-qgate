@@ -72,7 +72,10 @@ def build_codelab():
         dur = m.group(1) if m else ""
         text = re.sub(r"^Duration:.*$", "", text, count=1, flags=re.M)
         steps.append((name, dur, markdown.markdown(text, extensions=["fenced_code", "tables"])))
-    total = sum(int(d.split(":")[0]) * 60 + int(d.split(":")[1]) for _, d, _ in steps if d)
+    def secs_of(d):
+        return int(d.split(":")[0]) * 60 + int(d.split(":")[1])
+    total = sum(secs_of(d) for n, d, _ in steps if d and not n.startswith("Optional"))   # optional steps not counted
+    extra = sum(secs_of(d) for n, d, _ in steps if d and n.startswith("Optional"))
     toc = "".join(f'<li><a href="#s{i}">{html.escape(n)}</a><span class="d">{d}</span></li>' for i, (n, d, _) in enumerate(steps, 1))
     secs = "".join(f'\n<section class="step" id="s{i}">\n<h2>Step {i}. {html.escape(n)}</h2>\n<div class="dur">Time: {d}</div>\n{h}\n</section>\n'
                    for i, (n, d, h) in enumerate(steps, 1))
@@ -81,7 +84,8 @@ def build_codelab():
     secs = re.sub(r'href="\.\./README\.md"', f'href="{REPO}#readme"', secs)
     secs = re.sub(r'href="\.\./([^"]+)"', lambda m: f'href="{REPO}/blob/main/{m.group(1)}"', secs)
     body = (f'<header><div class="kick">Codelab · QNX 8.0 · QEMU</div><h1>{html.escape(title)}</h1>'
-            f'<div class="meta">{len(steps)} steps · about {round(total / 60)} minutes</div></header>'
+            f'<div class="meta">{len(steps)} steps · about {round(total / 60)} minutes'
+            f'{f" + {round(extra / 60)} optional" if extra else ""}</div></header>'
             f'<nav class="toc"><strong>Steps</strong><ol>{toc}</ol></nav>{secs}')
     open(os.path.join(HERE, "codelab.html"), "w").write(page(title, body, meta.get("description", "")))
 

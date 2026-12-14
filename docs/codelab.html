@@ -28,7 +28,7 @@ img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
 a{color:var(--acc)}
 footer{margin-top:60px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
 </style></head>
-<body><div class="wrap"><header><div class="kick">Codelab · QNX 8.0 · QEMU</div><h1>Catch a priority inversion in a QNX 8.0 app with the kernel trace</h1><div class="meta">12 steps · about 30 minutes</div></header><nav class="toc"><strong>Steps</strong><ol><li><a href="#s1">What you&#x27;ll build</a><span class="d">1:00</span></li><li><a href="#s2">See the gate work first</a><span class="d">2:00</span></li><li><a href="#s3">Set up QNX 8.0 in QEMU</a><span class="d">5:00</span></li><li><a href="#s4">Write the program</a><span class="d">4:00</span></li><li><a href="#s5">Plant the regression</a><span class="d">2:00</span></li><li><a href="#s6">Trace it</a><span class="d">4:00</span></li><li><a href="#s7">Gate it</a><span class="d">3:00</span></li><li><a href="#s8">Fix it</a><span class="d">3:00</span></li><li><a href="#s9">Hide it behind a server</a><span class="d">2:00</span></li><li><a href="#s10">Catch a Send/Reply deadlock</a><span class="d">1:00</span></li><li><a href="#s11">Keep it fixed in CI</a><span class="d">2:00</span></li><li><a href="#s12">What you learned</a><span class="d">1:00</span></li></ol></nav>
+<body><div class="wrap"><header><div class="kick">Codelab · QNX 8.0 · QEMU</div><h1>Catch a priority inversion in a QNX 8.0 app with the kernel trace</h1><div class="meta">13 steps · about 30 minutes + 3 optional</div></header><nav class="toc"><strong>Steps</strong><ol><li><a href="#s1">What you&#x27;ll build</a><span class="d">1:00</span></li><li><a href="#s2">See the gate work first</a><span class="d">2:00</span></li><li><a href="#s3">Set up QNX 8.0 in QEMU</a><span class="d">5:00</span></li><li><a href="#s4">Write the program</a><span class="d">4:00</span></li><li><a href="#s5">Plant the regression</a><span class="d">2:00</span></li><li><a href="#s6">Trace it</a><span class="d">4:00</span></li><li><a href="#s7">Gate it</a><span class="d">3:00</span></li><li><a href="#s8">Fix it</a><span class="d">3:00</span></li><li><a href="#s9">Hide it behind a server</a><span class="d">2:00</span></li><li><a href="#s10">Catch a Send/Reply deadlock</a><span class="d">1:00</span></li><li><a href="#s11">Optional: let a model write the fix, let the gate judge it</a><span class="d">3:00</span></li><li><a href="#s12">Keep it fixed in CI</a><span class="d">2:00</span></li><li><a href="#s13">What you learned</a><span class="d">1:00</span></li></ol></nav>
 <section class="step" id="s1">
 <h2>Step 1. What you&#x27;ll build</h2>
 <div class="dur">Time: 1:00</div>
@@ -42,6 +42,7 @@ telemetry thread. In about 30 minutes you will:</p>
 <li>Hide the same bug behind a QNX message-passing server, and catch it there too.</li>
 <li>Catch a Send/Reply deadlock in a ring of six server processes (<code>qfaults deadlock --nodes 6</code>), with no thread
    names configured.</li>
+<li>Optional: let a model propose the fix and have qgate prove or reject it on QNX 8.0.</li>
 </ol>
 <p>The video of the same tool (2:32): https://youtu.be/jzEwIuWgzXc</p>
 <p>What you need: a Linux host (x86_64; ARM64 works too, see the last step), QNX SDP 8.0 installed with a free
@@ -233,7 +234,34 @@ deadlocked only if everything it waits for is itself blocked in the ring.</p>
 </section>
 
 <section class="step" id="s11">
-<h2>Step 11. Keep it fixed in CI</h2>
+<h2>Step 11. Optional: let a model write the fix, let the gate judge it</h2>
+<div class="dur">Time: 3:00</div>
+<p>A failing gate already knows more than "it failed": it knows who waits for whom. Print what qgate would hand a
+language model for the AB-BA lock-order capture (no API key needed, nothing is sent):</p>
+<pre><code>python3 -m qgate.cli explain tests/real/faults/lockorder-broken-01.txt.gz -c examples/lockorder.toml --platform qemu \
+  --patch --prompt-only
+</code></pre>
+<pre><code>Wait-for graph in the middle of the worst window of 'no deadlock (mutexes or Send/Reply)' (who waits for whom):
+  qfaults/t1 (prio 30) is NANOSLEEP
+  qfaults/t2 (prio 21) waits for mutex M2, held by qfaults/t3 (prio 21) which is MUTEX
+  qfaults/t3 (prio 21) waits for mutex M1, held by qfaults/t2 (prio 21) which is MUTEX
+</code></pre>
+<p>That is the deadlock in one look: two threads, two mutexes, each holding what the other wants. The owner of each
+mutex comes from the owner word the kernel logs with <code>SyncMutexLock()</code>. With <code>QGATE_LLM_KEY</code> set (any OpenAI-compatible
+endpoint), add <code>--source demo/qfaults.c --no-comments --apply patched/</code> and the model answers with exact
+find/replace edits, which qgate checks apply before writing <code>patched/qfaults.c</code>.</p>
+<p>A suggestion is not a fix. <code>scripts/fix_loop.py</code> closes the loop with nobody in it: it applies the model's edits,
+rebuilds with <code>qcc</code>, runs the program three times on QNX 8.0 in QEMU, gates every trace, checks the program still does
+its work, and feeds any red result back to the model for another try:</p>
+<pre><code>QGATE_LLM_KEY=... python3 scripts/fix_loop.py --work /tmp/fixloop --only lockorder
+</code></pre>
+<p>Only the re-trace counts, never the model's own claim. On 7 planted faults, gemini-3-flash-preview got 6 green on the
+first patch and 7 within three; one of its patches raised a thread to the disk driver's priority, and the gate caught
+that on QNX 8.0 (<a href="https://github.com/swiftbotlabs/qnx-qgate/blob/main/bench/fixloop/README.md">all runs</a>).</p>
+</section>
+
+<section class="step" id="s12">
+<h2>Step 12. Keep it fixed in CI</h2>
 <div class="dur">Time: 2:00</div>
 <p>Record a few known-good runs, make a baseline (the median per metric), and check every new capture against it:</p>
 <pre><code>python3 -m qgate.cli baseline good1.kev good2.kev good3.kev -c examples/rtdemo.toml -o baseline.json
@@ -261,8 +289,8 @@ python3 -m qgate.cli check &quot;$TRACE&quot; -c qgate.toml -b baseline.json --p
 which is how this codelab was tested.</p>
 </section>
 
-<section class="step" id="s12">
-<h2>Step 12. What you learned</h2>
+<section class="step" id="s13">
+<h2>Step 13. What you learned</h2>
 <div class="dur">Time: 1:00</div>
 <ul>
 <li>How to build and boot a QNX 8.0 image in QEMU with <code>mkqnximage</code>, and get files on and off it.</li>

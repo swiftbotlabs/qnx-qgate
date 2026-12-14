@@ -62,6 +62,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--context", action="append", default=[], help="how the system was run, e.g. the command line (repeatable)")
     p.add_argument("--no-comments", action="store_true", help="strip comments from --source files")
     p.add_argument("--prompt-only", action="store_true", help="print the prompt, send nothing")
+    p.add_argument("--patch", action="store_true",
+                   help="ask for exact find/replace edits (and/or a new command line), check they apply to --source, "
+                        "and with --apply DIR write the patched files there; rebuild, re-trace and `qgate check` decide")
+    p.add_argument("--apply", metavar="DIR", help="with --patch: write the patched --source files into DIR")
     p.add_argument("--json", help="write the model's answer here")
     p = sub.add_parser("summary")
     p.add_argument("trace")
@@ -131,10 +135,39 @@ def main(argv: list[str] | None = None) -> int:
             print("\n" + prompt)
             return 1
         try:
-            ans = explain.ask(prompt)
+            ans = explain.ask_patch(prompt)[0] if a.patch else explain.ask(prompt)
         except (OSError, ValueError, KeyError) as ex:
             print(f"qgate explain: {ex}", file=sys.stderr)
             return 2
+        if a.patch:
+            import os
+            srcs = {}
+            for path in a.source:
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    txt = fh.read()
+                srcs[os.path.basename(path)] = explain.strip_comments(txt) if a.no_comments else txt
+            print(f"\nmodel {ans.get('model')} (advice only; the verdict above is qgate's, from the trace)")
+            print(f"cause: {ans.get('cause')}")
+            for ed in ans.get("edits") or []:
+                print(f"--- {ed.get('file')}: replace\n{ed.get('find')}\n+++ with\n{ed.get('replace')}")
+            if ans.get("run"):
+                print(f"run as: {ans['run']}")
+            print(f"keeps: {ans.get('keeps')}")
+            try:
+                patched = explain.apply_edits(srcs, ans.get("edits") or [])
+            except ValueError as ex:
+                print(f"qgate explain: the edits do not apply: {ex}", file=sys.stderr)
+                patched = None
+            if patched and a.apply:
+                os.makedirs(a.apply, exist_ok=True)
+                for name, txt in patched.items():
+                    with open(os.path.join(a.apply, name), "w") as fh:
+                        fh.write(txt)
+                print(f"patched sources written to {a.apply}/")
+            print("confirm: rebuild, re-trace, then run `qgate check` on the new trace (scripts/fix_loop.py does all of it)")
+            if a.json:
+                gate.save_json(a.json, {"answer": ans, "applies": patched is not None})
+            return 1
         print(f"\nmodel {ans.get('model')} (advice only; the verdict above is qgate's, from the trace)")
         print(f"cause: {ans.get('cause')}")
         print(f"fix ({ans.get('fix_file')}):\n{ans.get('fix')}")

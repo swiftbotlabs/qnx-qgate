@@ -17,7 +17,8 @@ for the one-line patch that removes priority inheritance for the "bad" build: [`
 You choose an RTOS because timing must be deterministic. Most teams still find a timing bug late, on a bench, when a
 control loop starts missing deadlines. **qgate** checks every commit instead. It records the QNX instrumented kernel's
 event trace while your scenario runs (in QEMU or on a board), works out from the kernel events who ran, who waited and
-on what, and fails the build when that behaviour regresses.
+on what, and fails the build when that behaviour regresses. When it fails, a model can propose the patch and qgate
+re-traces it on QNX 8.0 before anyone reviews it: [7 of 7 planted faults fixed within 3 patches](#a-model-proposes-the-fix-the-gate-decides).
 
 ## What it catches
 
@@ -323,27 +324,63 @@ table read `ThreadDestroy()`'s priority from the thread-id word, which every x86
 Fixed and tested (`tests/test_kev.py`); after the fix 0 of 46 aarch64le captures differ
 (`bench/kev-crosscheck-aarch64le.json`), and 158 x86_64 ones rechecked still match.
 
-## `qgate explain`: a model says why, the re-trace proves it
+## A model proposes the fix, the gate decides
 
 ```
 export QGATE_LLM_KEY=...          # any OpenAI-compatible endpoint: QGATE_LLM_URL, QGATE_LLM_MODEL (default gemini-3.5-flash)
-qgate explain trace.kev -c examples/rtdemo.toml --platform qemu --source demo/rtdemo.c --context "rtdemo --seconds 1"
+qgate explain trace.kev -c examples/lockorder.toml --platform qemu --source demo/qfaults.c --no-comments \
+  --patch --apply patched/        # exact find/replace edits, checked to apply, patched source written to patched/
 qgate explain ... --prompt-only   # print exactly what would be sent, send nothing
+QGATE_LLM_KEY=... python3 scripts/fix_loop.py --work /tmp/fixloop   # the closed loop below (needs the SDP + QEMU)
 ```
 
 The verdict never depends on a model: qgate fails the build from the kernel trace first. `explain` then gives the model
-what a reviewer would read: the failing checks with their blocking chains, the kernel events of the worst window (who
-ran, who blocked on what, with priorities, in order, filtered to the gated threads), the command line and the source
-(`--no-comments` strips comments). No time values are sent. The model answers with the cause, a code change and the
-checks it expects to turn green. You apply it, rebuild, re-trace, and only `qgate check` on the new trace counts.
+what a reviewer would read: the failing checks with their blocking chains, the **wait-for graph** at the middle of the
+worst window, the kernel events of that window (who ran, who blocked on what, with priorities, in order), the command
+line and the source (`--no-comments` strips comments). No time values are sent. The wait-for graph names each blocked
+thread, the object it waits on and who holds it; mutexes are numbered in the order they are first contended, and the
+owner comes from the owner word the kernel logs with `SyncMutexLock()` (low 16 bits = the owner's tid, checked against
+every unlock in the trace). For the committed AB-BA capture:
 
-How good is it? `scripts/explain_eval.py` runs it on the 9 committed broken captures whose fix we know (the
-fixed build's capture passes the gate) and grades each answer against that known fix with a pattern written before the
-first run, applied to the model's fix only (our first grader also read the cause text and scored 6 of 9; we
-fixed the grader, not the answers). Every answer is saved whole in `bench/explain/`. With gemini-3.5-flash and every comment stripped from the
-sources: **4 of 9 right (deadlock ring, AB-BA lock order, message queue, interrupt handler)**. Where it was wrong it proposed a change that hides the symptom instead of the known fix: dropping the lock the logger takes (rtdemo), replying before taking the lock (behind a server), raising the consumer's priority when each pulse needs more work than the period allows (no priority fixes that), raising the broker's priority instead of io-sock's (Mosquitto). The interrupt answer names the right change (handler above the load) but puts it behind a new flag. pi_stress got no answer: the free API quota ran out. That is the point of the design: the model's fix is a suggestion, and the re-trace through the same gate decides. Limits: `demo/qfaults.c` and `demo/rtdemo.c` hold the broken and the
-fixed variant side by side behind a flag, so there the model must work out from the trace which variant ran and point
-at the right code; the rt-tests pi_stress and Mosquitto cases give it no source at all, only the command line.
+```
+qfaults/t2 (prio 21) waits for mutex M2, held by qfaults/t3 (prio 21) which is MUTEX
+qfaults/t3 (prio 21) waits for mutex M1, held by qfaults/t2 (prio 21) which is MUTEX
+```
+
+**The closed loop.** [`scripts/fix_loop.py`](scripts/fix_loop.py) takes the person out of the middle, for each of 7
+planted faults whose source we have:
+
+1. it makes the *broken-only* program: the demo source with the fixed variant, the flag that selects it, the strings
+   that name it and every comment removed (exact edits that must each hit once), so the model reads a program with a
+   bug, not a program with a switch;
+2. **control:** it builds that program with `qcc`, runs it on QNX 8.0 and gates the trace: it must FAIL, or the case
+   is void;
+3. it asks the model (`--patch`) for exact find/replace edits and/or a new command line (same program and subcommand,
+   checked);
+4. it applies the edits (fail closed), rebuilds, runs the program 3 times in one QEMU boot, gates every trace and checks
+   the program's own output (exit 0 and its work counters above 0: the fix must not delete the work);
+5. green = all 3 runs pass both. Otherwise the model gets the result back (compiler errors, or the checks still failing
+   with the new wait-for graph) and tries again, at most 3 attempts.
+
+**Positive control for green:** the known fix of each case, fed through the same loop (`--reference`), turns 7 of 7
+green (`bench/fixloop/reference.json`), so a correct patch can pass and the gate is what rejects a wrong one.
+
+| model (temperature 0) | green on the first patch | green within 3 patches | wrong patches the gate rejected |
+|---|---|---|---|
+| gemini-3-flash-preview | 6 of 7 | **7 of 7** | 1 |
+| gemini-3.1-flash-lite, 3 runs | 5 of 7 in each | 6 of 7 in each | 8 |
+
+What a one-shot answer cannot show: gemini-3-flash-preview first raised the queue writer to priority 40, a tie with
+the disk driver `devb-eide`; the gate failed it on QNX 8.0 naming `devb-eide`, and the next patch (60) passed. The lite
+model raised the pulse consumer's priority again and again, but no priority helps a consumer that needs more time per
+pulse than the period, and the gate rejected every one. Its deadlock fix was not the textbook pulse: each node replies
+before it forwards. The gate passes it and the nodes still forward every message (checked by hand).
+
+All runs: [`bench/fixloop/`](bench/fixloop/README.md) (every prompt, answer, patched source and verdict; the 3 lite runs
+gave the same answers except one priority value, as expected at temperature 0).
+
+The earlier one-shot test of `explain` (`scripts/explain_eval.py`, 9 committed captures, no loop, sources that still
+held both variants behind a flag) named the known fix in 4 of 9 (`bench/explain/`); it is kept for comparison.
 
 ## Use
 
@@ -500,7 +537,7 @@ Re-running the captures themselves (not only gating the committed ones) needs yo
 
 `qgate/` analyser (trace parser, metrics, chains, deadlocks, interrupts, pulses, gate, JUnit + HTML report) · `demo/`
 rtdemo and qfaults · `third_party/rt-tests/` QNX glue and build script for rt-tests · `third_party/mosquitto/` the same for Eclipse Mosquitto · `bench/` re-trace scenarios,
-runner and results · `ci/` the local CI and its last log · `scripts/` capture, re-trace, spread and publish checks ·
+runner and results (`bench/fixloop/`: every model patch, prompt and verdict) · `ci/` the local CI and its last log · `scripts/` capture, re-trace, spread, publish checks and the model patch loop (`fix_loop.py`) ·
 `examples/` configs and baselines · `tests/` unit tests (synthetic traces in the `traceprinter` layout) and real-trace
 tests (`tests/real/`) · `docs/` the codelab (`codelab.md`; `codelab.html` is built
 by `python3 docs/build.py`) · [`CHANGELOG.md`](CHANGELOG.md).

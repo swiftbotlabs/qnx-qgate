@@ -32,7 +32,9 @@ gate() {  # gate NAME EXPECTED_RC CMD...   (EXPECTED_RC: 0, or 1 for a gate that
   [ "$rc" -eq "$want" ] || { verdict=FAIL; fails=$((fails + 1)); }
   printf '%-4s %-62s rc=%s want=%s %5.1fs\n' "$verdict" "$name" "$rc" "$want" \
     "$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{print b-a}')" >> "$log"
-  grep -E '^(Ran |OK|FAILED|FAIL |PASS |ERROR|INFO |publishable|BLOCKED|\| |mutation|SyntaxError|ALL |[0-9]+ OF )' "$tmp/out" | sed 's/^/       /' | head -12 >> "$log"
+  grep -E '^(Ran |OK|FAILED|FAIL |PASS |ERROR|INFO |publishable|BLOCKED|\| |mutation|SyntaxError|ALL |[0-9]+ OF )' "$tmp/out" | sed 's/^/       /' | head -12 \
+    | python3 -c 'import sys; from qgate.cli import redact_times; sys.stdout.write("".join(map(redact_times, sys.stdin)))' \
+    >> "$log"   # the log is published: verdicts, chains and counts, no measured times (QNX licence 4.6(i))
 }
 
 # 1. unit + real-capture tests (fail if zero tests ran)
@@ -70,7 +72,7 @@ done < tests/real/MANIFEST
 
 # 4. positive controls: break each check in a copy of the code; its tests must then FAIL
 mutate() {  # mutate PYFILE OLD NEW TESTMODULE
-  rm -rf "$tmp/m" && mkdir "$tmp/m" && cp -r qgate tests examples "$tmp/m/"
+  rm -rf "$tmp/m" && mkdir "$tmp/m" && cp -r qgate tests examples scripts demo "$tmp/m/"
   python3 - "$tmp/m/$1" "$2" "$3" <<'PY' || return 3
 import sys
 p, old, new = sys.argv[1:]
@@ -83,6 +85,10 @@ py_compile.compile(p, doraise=True)   # a mutant that does not even compile woul
 PY
   (cd "$tmp/m" && python3 -m unittest "$4")
 }
+gate "positive control: model edits applied when their text is not unique -> tests fail" 1 \
+  mutate qgate/explain.py "        if n != 1:" "        if n < 1:" tests.test_fixloop
+gate "positive control: wait-for graph drops mutex owners -> tests fail" 1 \
+  mutate qgate/explain.py "                        owner = w & 0xFFFF" "                        owner = None" tests.test_fixloop
 gate "positive control: deadlock fixpoint disabled -> tests fail" 1 \
   mutate qgate/analyze.py "        return frozenset(cand)" "        return frozenset()" tests.test_causal
 gate "positive control: missed-interrupt count disabled -> tests fail" 1 \

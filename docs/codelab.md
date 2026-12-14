@@ -20,6 +20,7 @@ telemetry thread. In about 30 minutes you will:
 5. Hide the same bug behind a QNX message-passing server, and catch it there too.
 6. Catch a Send/Reply deadlock in a ring of six server processes (`qfaults deadlock --nodes 6`), with no thread
    names configured.
+7. Optional: let a model propose the fix and have qgate prove or reject it on QNX 8.0.
 
 The video of the same tool (2:32): https://youtu.be/jzEwIuWgzXc
 
@@ -247,6 +248,40 @@ exit 0
 The ring is printed hop by hop, node 0 to node 5 and back. In the fixed trace the check followed 5,468 messages (every process, the six nodes
 included) and found no ring. A server that defers its reply while it waits in `MsgReceive()` never counts: a thread is
 deadlocked only if everything it waits for is itself blocked in the ring.
+
+## Optional: let a model write the fix, let the gate judge it
+Duration: 3:00
+
+A failing gate already knows more than "it failed": it knows who waits for whom. Print what qgate would hand a
+language model for the AB-BA lock-order capture (no API key needed, nothing is sent):
+
+```
+python3 -m qgate.cli explain tests/real/faults/lockorder-broken-01.txt.gz -c examples/lockorder.toml --platform qemu \
+  --patch --prompt-only
+```
+```
+Wait-for graph in the middle of the worst window of 'no deadlock (mutexes or Send/Reply)' (who waits for whom):
+  qfaults/t1 (prio 30) is NANOSLEEP
+  qfaults/t2 (prio 21) waits for mutex M2, held by qfaults/t3 (prio 21) which is MUTEX
+  qfaults/t3 (prio 21) waits for mutex M1, held by qfaults/t2 (prio 21) which is MUTEX
+```
+
+That is the deadlock in one look: two threads, two mutexes, each holding what the other wants. The owner of each
+mutex comes from the owner word the kernel logs with `SyncMutexLock()`. With `QGATE_LLM_KEY` set (any OpenAI-compatible
+endpoint), add `--source demo/qfaults.c --no-comments --apply patched/` and the model answers with exact
+find/replace edits, which qgate checks apply before writing `patched/qfaults.c`.
+
+A suggestion is not a fix. `scripts/fix_loop.py` closes the loop with nobody in it: it applies the model's edits,
+rebuilds with `qcc`, runs the program three times on QNX 8.0 in QEMU, gates every trace, checks the program still does
+its work, and feeds any red result back to the model for another try:
+
+```
+QGATE_LLM_KEY=... python3 scripts/fix_loop.py --work /tmp/fixloop --only lockorder
+```
+
+Only the re-trace counts, never the model's own claim. On 7 planted faults, gemini-3-flash-preview got 6 green on the
+first patch and 7 within three; one of its patches raised a thread to the disk driver's priority, and the gate caught
+that on QNX 8.0 ([all runs](../bench/fixloop/README.md)).
 
 ## Keep it fixed in CI
 Duration: 2:00
