@@ -279,8 +279,8 @@ its work, and feeds any red result back to the model for another try:
 QGATE_LLM_KEY=... python3 scripts/fix_loop.py --work /tmp/fixloop --only lockorder
 ```
 
-Only the re-trace counts, never the model's own claim. On 7 planted faults, gemini-3-flash-preview got 6 green on the
-first patch and 7 within three; one of its patches raised a thread to the disk driver's priority, and the gate caught
+Only the re-trace counts, never the model's own claim. On 10 bugs (3 written after the first runs), gemini-3-flash-preview got
+9 green on the first patch and 10 within three; one of its patches raised a thread to the disk driver's priority, and the gate caught
 that on QNX 8.0 ([all runs](../bench/fixloop/README.md)).
 
 ## Keep it fixed in CI

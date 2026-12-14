@@ -83,7 +83,16 @@ CASES = [
     ("pulse", "demo/qfaults.c", QF_BROKEN, "tests/real/faults/pulse-broken-06.txt.gz", "examples/pulse.toml", None,
      "qfaults pulse --period-us 1000 --work-us 1200 --seconds 1", ["sent", "handled"],
      "the consumer needs less time per pulse than the pulse period"),
+    # Held out: demo/svcmix.c was written after the 7 cases above had been run; its programs have no committed capture
+    # (the model sees the control run's trace) and no fixed variant anywhere in the repository's C sources.
+    ("svcmix-cache", "demo/svcmix.c", [], None, "examples/lockorder.toml", None, "svcmix cache --seconds 1",
+     ["lookups", "fetches", "served"], "the lookup thread releases the cache lock before it sends to the store server"),
+    ("svcmix-pingpong", "demo/svcmix.c", [], None, "examples/lockorder.toml", None, "svcmix pingpong --seconds 1",
+     ["syncs", "acks"], "server B replies before it sends its acknowledgement (or acknowledges with a pulse)"),
+    ("svcmix-workers", "demo/svcmix.c", [], None, "examples/lockorder.toml", None, "svcmix workers --seconds 1",
+     ["done0", "done1", "done2"], "every worker takes the two table locks in one global order"),
 ]
+HELD_OUT = ("svcmix-cache", "svcmix-pingpong", "svcmix-workers")
 OUT = "bench/fixloop"
 WORD = re.compile(r"[A-Za-z0-9_.,=/+-]{1,64}")
 
@@ -115,6 +124,18 @@ REFERENCE = {
     "mqueue": ([("\n    mq_sensor_prio = 10;", "\n    mq_sensor_prio = 60;")], None),
     "irq": ([], "qfaults irq --handler-prio 40 --hog-prio 30 --hog-burst-us 3000 --hog-period-us 5000 --seconds 1"),
     "pulse": ([], "qfaults pulse --period-us 1000 --work-us 600 --seconds 1"),
+    "svcmix-cache": ([("            if (MsgSend(coid, &f, sizeof f, &value, sizeof value) == 0) cache[slot] = value + 1;",
+                       "            pthread_mutex_unlock(&cache_lock);\n"
+                       "            int ok = MsgSend(coid, &f, sizeof f, &value, sizeof value) == 0;\n"
+                       "            pthread_mutex_lock(&cache_lock);\n"
+                       "            if (ok) cache[slot] = value + 1;")], None),
+    "svcmix-pingpong": ([("        MsgSend(to_a, &ack, sizeof ack, NULL, 0);\n        MsgReply(rcvid, EOK, NULL, 0);",
+                          "        MsgReply(rcvid, EOK, NULL, 0);\n        MsgSend(to_a, &ack, sizeof ack, NULL, 0);")], None),
+    "svcmix-workers": ([("        pthread_mutex_lock(&table[j->src]);\n        long v = cells[j->src];\n        sleep_ms(1);\n"
+                         "        pthread_mutex_lock(&table[j->dst]);",
+                         "        int lo = j->src < j->dst ? j->src : j->dst, hi = j->src < j->dst ? j->dst : j->src;\n"
+                         "        pthread_mutex_lock(&table[lo]);\n        long v = cells[j->src];\n        sleep_ms(1);\n"
+                         "        pthread_mutex_lock(&table[hi]);")], None),
 }
 
 
@@ -128,7 +149,7 @@ def check_run(new: str | None, old: str) -> str:
     words = [w for w in words if not w.startswith("@trace=")]
     if words and "/" in words[0]:
         words[0] = os.path.basename(words[0])
-    n = 2 if ow[0] == "qfaults" else 1
+    n = 2 if ow[0] in ("qfaults", "svcmix") else 1
     if words[:n] != ow[:n]:
         raise ValueError(f"the new command line must start with {' '.join(ow[:n])!r}")
     for w in words:
@@ -207,7 +228,7 @@ def verdict(outdir: str, scen: str, cfg: str, base: str | None, counters: list[s
     res = {"run": scen, "gate": "fail" if failing else "pass",
            "failing": [f"{ch.name}: {redact_times(ch.message)}" for ch in failing], "output_ok": ok, "output": why,
            "program_line": redact_program_line(
-               next((ln for ln in out_text.splitlines() if ln.startswith(("qfaults:", "rtdemo:"))), ""))}
+               next((ln for ln in out_text.splitlines() if ln.startswith(("qfaults:", "rtdemo:", "svcmix:"))), ""))}
     graph = []
     if failing:
         labels = {}
@@ -225,7 +246,12 @@ def verdict(outdir: str, scen: str, cfg: str, base: str | None, counters: list[s
 
 def first_prompt(case) -> str:
     name, src_path, edits, cap, cfg, base, cmd, counters, known = case
-    tr, c, checks, spans = gate_trace(os.path.join(ROOT, cap), cfg, base)
+    if cap:
+        tr, c, checks, spans = gate_trace(os.path.join(ROOT, cap), cfg, base)
+    else:   # held-out case: the model sees the trace of the failing control run, as CI would have it
+        prog = cmd.replace("@trace=4 ", "").split()[0]
+        tr, c, checks, spans = gate_trace(os.path.join(WORKDIR, "control", f"{name}-control.txt"), cfg, base,
+                                          (f"{name}-broken", prog))
     labels = {}
     for sel in gate._threads(c).values():
         pt = sel.resolve(tr)

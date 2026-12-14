@@ -1,0 +1,211 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "cases": 3,
+ "green_first_attempt": 3,
+ "green_within_3": 3,
+ "runs_per_attempt": 3,
+ "no_answer_from_api": [],
+ "results": [
+  {
+   "case": "svcmix-cache",
+   "known_fix": "the lookup thread releases the cache lock before it sends to the store server",
+   "control": {
+    "run": "svcmix-cache-control",
+    "gate": "fail",
+    "failing": [
+     "no deadlock (mutexes or Send/Reply): \u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): svcmix[581634]/t2 -MUTEX-> svcmix[581634]/t3 -REPLY-> svcmix[581634]/t2"
+    ],
+    "output_ok": false,
+    "output": "program output: lookups is 0 (the work must still be done)",
+    "program_line": "svcmix: cache lookups=0 fetches=0 served=0"
+   },
+   "attempts": [
+    {
+     "attempt": 1,
+     "prompt": "Failing checks (from the gate; time values removed):\n- no deadlock (mutexes or Send/Reply) [deadlock]: \u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): svcmix[581634]/t2 -MUTEX-> svcmix[581634]/t3 -REPLY-> svcmix[581634]/t2\n\nWait-for graph in the middle of the worst window of 'no deadlock (mutexes or Send/Reply)' (who waits for whom):\n  svcmix/t1 (prio 30) is NANOSLEEP\n  svcmix/t2 (prio 20) waits for mutex M1, held by svcmix/t3 (prio 20) which is REPLY\n  svcmix/t3 (prio 20) is REPLY-blocked on a message to svcmix\n  contended mutexes in this trace: M1 (1 waits)\n\nKernel events in the worst window of 'no deadlock (mutexes or Send/Reply)', in order:\n  READY      procnto-smp-instr/t3 prio 254\n  READY      devb-eide/t16 prio 10\n  RUNNING    procnto-smp-instr/t3 prio 254\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    devb-eide/t16 prio 10\n    t16 calls MSG_RECEIVEV\n  RECEIVE    devb-eide/t16 prio 10\n  RUNNING    chmod/t1 prio 10\n  READY      devb-eide/t16 prio 10\n  DESTROY    chmod/t1 prio ?\n  READY      tracelogger/t3 prio 40\n  READY      chmod/t1 prio 10\n  RUNNING    tracelogger/t3 prio 40\n  RUNNING    tracelogger/t3 prio 40\n    t3 calls MSG_SEND_PULSE\n  READY      tracelogger/t1 prio 40\n  TRACEBUFFER tracelogger/t3 prio 40\n  RUNNING    tracelogger/t1 prio 40\n    t1 calls MSG_SENDV\n  REPLY      tracelogger/t1 prio 40\n  RUNNING    devb-eide/t15 prio 40\n  READY      devb-eide/t15 prio 40\n  RUNNING    devb-eide/t15 prio 40\n    t15 calls MSG_REPLYV\n  READY      tracelogger/t1 prio 40\n    t15 calls MSG_RECEIVEV\n  RECEIVE    devb-eide/t15 prio 40\n  RUNNING    tracelogger/t1 prio 40\n  RECEIVE    tracelogger/t1 prio 40\n  RUNNING    chmod/t1 prio 10\n    t1 calls MSG_SENDV\n  REPLY      chmod/t1 prio 10\n  RUNNING    procnto-smp-instr/t9 prio 10\n    t9 calls MSG_REPLYV\n  READY      chmod/t1 prio 10\n    t9 calls MSG_RECEIVEV\n  RECEIVE    procnto-smp-instr/t9 prio 10\n  RUNNING    devb-eide/t16 prio 10\n    t16 calls MSG_RECEIVEV\n  RECEIVE    devb-eide/t16 prio 10\n  RUNNING    chmod/t1 prio 10\n    t1 calls MSG_SENDV\n  REPLY      chmod/t1 prio 10\n  RUNNING    io-sock/t34 prio 21\n    t34 calls MSG_REPLYV\n  READY      chmod/t1 prio 10\n    t34 calls MSG_RECEIVEV\n  RECEIVE    io-sock/t34 prio 21\n  RUNNING    chmod/t1 prio 10\n  READY      io-sock/t34 prio 21\n  READY      chmod/t1 prio 10\n  RUNNING    io-sock/t34 prio 21\n    t34 calls MSG_RECEIVEV\n  RECEIVE    io-sock/t34 prio 21\n  RUNNING    chmod/t1 prio 10\n    t1 calls MSG_SENDV\n  REPLY      chmod/t1 prio 10\n  RUNNING    io-sock/t34 prio 21\n    t34 calls MSG_REPLYV\n  READY      chmod/t1 prio 10\n    t34 calls MSG_RECEIVEV\n  RECEIVE    io-sock/t34 prio 21\n  RUNNING    chmod/t1 prio 10\n  READY      io-sock/t34 prio 21\n  READY      chmod/t1 prio 10\n  RUNNING    io-sock/t34 prio 21\n  READY      procnto-smp-instr/t3 prio 254\n  READY      io-sock/t34 prio 21\n  RUNNING    procnto-smp-instr/t3 prio 254\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    io-sock/t34 prio 21\n    t34 calls MSG_RECEIVEV\n  RECEIVE    io-sock/t34 prio 21\n  RUNNING    chmod/t1 prio 10\n    t1 calls MSG_SENDV\n  REPLY      chmod/t1 prio 10\n  RUNNING    slogger2/t1 prio 10\n    t1 calls MSG_REPLYV\n  READY      chmod/t1 prio 10\n    t1 calls MSG_RECEIVEV\n\nHow the system was run: svcmix cache --seconds 1\n\nSource file svcmix.c:\n```c\n\n#include <errno.h>\n#include <pthread.h>\n#include <sched.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n#include <unistd.h>\n#include <sys/neutrino.h>\n\nstatic int seconds = 1;\n\nstatic uint64_t now_ns(void) {\n    struct timespec ts;\n    clock_gettime(CLOCK_MONOTONIC, &ts);\n    return (uint64_t)ts.tv_sec * 1000000000ull + ts.tv_nsec;\n}\n\nstatic void spin_us(unsigned us) {\n    uint64_t end = now_ns() + (uint64_t)us * 1000u;\n    while (now_ns() < end) { }\n}\n\nstatic void pin_and_prio(int prio) {\n    if (ThreadCtl(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)1u) == -1) perror(\"runmask\");\n    struct sched_param sp = { .sched_priority = prio };\n    int rc = pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);\n    if (rc) fprintf(stderr, \"setschedparam(%d): %s\\n\", prio, strerror(rc));\n}\n\nstatic void sleep_ms(long ms) {\n    struct timespec t = { ms / 1000, (ms % 1000) * 1000000L };\n    nanosleep(&t, NULL);\n}\n\nstatic int start(pthread_t *t, void *(*fn)(void *), void *arg) {\n    int rc = pthread_create(t, NULL, fn, arg);\n    if (rc) fprintf(stderr, \"pthread_create: %s\\n\", strerror(rc));\n    return rc;\n}\n\nstruct fetch { uint16_t type; uint16_t key; };\n\nstatic pthread_mutex_t cache_lock = PTHREAD_MUTEX_INITIALIZER;\nstatic int cache[64];\nstatic int store_chid = -1;\nstatic volatile unsigned long lookups = 0, fetches = 0, store_served = 0, store_misses_logged = 0;\n\nstatic void *store_server(void *arg) {\n    (void)arg;\n    pin_and_prio(22);\n    struct fetch f;\n    for (;;) {\n        int rcvid = MsgReceive(store_chid, &f, sizeof f, NULL);\n        if (rcvid <= 0) continue;\n        int value = (f.key * 7919) % 1000;\n        spin_us(30);\n        pthread_mutex_lock(&cache_lock);\n        store_misses_logged++;\n        pthread_mutex_unlock(&cache_lock);\n        store_served++;\n        MsgReply(rcvid, EOK, &value, sizeof value);\n    }\n    return NULL;\n}\n\nstatic void *lookup_thread(void *arg) {\n    (void)arg;\n    pin_and_prio(20);\n    int coid = ConnectAttach(0, 0, store_chid, _NTO_SIDE_CHANNEL, 0);\n    if (coid == -1) { perror(\"ConnectAttach\"); return NULL; }\n    for (unsigned key = 0;; key = (key + 1) % 200) {\n        pthread_mutex_lock(&cache_lock);\n        int slot = key % 64;\n        if (cache[slot] == 0 || key >= 64) {\n            struct fetch f = { 1, (uint16_t)key };\n            int value = 0;\n            if (MsgSend(coid, &f, sizeof f, &value, sizeof value) == 0) cache[slot] = value + 1;\n            fetches++;\n        }\n        lookups++;\n        pthread_mutex_unlock(&cache_lock);\n        spin_us(50);\n        if (lookups % 20 == 0) sleep_ms(1);\n    }\n    return NULL;\n}\n\nstatic int run_cache(void) {\n    pin_and_prio(30);\n    store_chid = ChannelCreate(0);\n    if (store_chid == -1) { perror(\"ChannelCreate\"); return 1; }\n    pthread_t s, l;\n    if (start(&s, store_server, NULL) || start(&l, lookup_thread, NULL)) return 1;\n    sleep_ms(seconds * 1000L);\n    printf(\"svcmix: cache lookups=%lu fetches=%lu served=%lu\\n\", lookups, fetches, store_served);\n    return 0;\n}\n\nstruct sync_msg { uint16_t type; uint16_t round; };\n\nstatic int chid_a = -1, chid_b = -1;\nstatic volatile unsigned long syncs = 0, acks = 0, a_ticks = 0;\n\nstatic void *ticker(void *arg) {\n    (void)arg;\n    pin_and_prio(25);\n    int to_a = ConnectAttach(0, 0, chid_a, _NTO_SIDE_CHANNEL, 0);\n    if (to_a == -1) { perror(\"ConnectAttach\"); return NULL; }\n    for (;;) {\n        sleep_ms(2);\n        MsgSendPulse(to_a, 21, _PULSE_CODE_MINAVAIL + 1, 0);\n    }\n    return NULL;\n}\n\nstatic void *server_a(void *arg) {\n    (void)arg;\n    pin_and_prio(21);\n    int to_b = ConnectAttach(0, 0, chid_b, _NTO_SIDE_CHANNEL, 0);\n    if (to_b == -1) { perror(\"ConnectAttach\"); return NULL; }\n    union { struct _pulse pulse; struct sync_msg m; } in;\n    struct sync_msg out = { 1, 0 };\n    for (;;) {\n        int rcvid = MsgReceive(chid_a, &in, sizeof in, NULL);\n        if (rcvid == 0) {\n            a_ticks++;\n            if (a_ticks % 10 == 0) {\n                out.round++;\n                if (MsgSend(to_b, &out, sizeof out, NULL, 0) == 0) syncs++;\n            }\n        } else if (rcvid > 0) {\n            acks++;\n            MsgReply(rcvid, EOK, NULL, 0);\n        }\n    }\n    return NULL;\n}\n\nstatic void *server_b(void *arg) {\n    (void)arg;\n    pin_and_prio(20);\n    int to_a = ConnectAttach(0, 0, chid_a, _NTO_SIDE_CHANNEL, 0);\n    if (to_a == -1) { perror(\"ConnectAttach\"); return NULL; }\n    struct sync_msg m;\n    for (;;) {\n        int rcvid = MsgReceive(chid_b, &m, sizeof m, NULL);\n        if (rcvid <= 0) continue;\n        spin_us(40);\n        struct sync_msg ack = { 2, m.round };\n        MsgSend(to_a, &ack, sizeof ack, NULL, 0);\n        MsgReply(rcvid, EOK, NULL, 0);\n    }\n    return NULL;\n}\n\nstatic int run_pingpong(void) {\n    pin_and_prio(30);\n    chid_a = ChannelCreate(0);\n    chid_b = ChannelCreate(0);\n    if (chid_a == -1 || chid_b == -1) { perror(\"ChannelCreate\"); return 1; }\n    pthread_t a, b, t;\n    if (start(&b, server_b, NULL) || start(&a, server_a, NULL) || start(&t, ticker, NULL)) return 1;\n    sleep_ms(seconds * 1000L);\n    printf(\"svcmix: pingpong syncs=%lu acks=%lu ticks=%lu\\n\", syncs, acks, a_ticks);\n    return 0;\n}\n\nstatic pthread_mutex_t table[3] = { PTHREAD_MUTEX_INITIALIZER, PTHREAD_MUTEX_INITIALIZER, PTHREAD_MUTEX_INITIALIZER };\nstatic long cells[3];\nstatic volatile unsigned long done[3];\n\nstruct job { int id; int src; int dst; };\n\nstatic void *worker(void *arg) {\n    struct job *j = arg;\n    pin_and_prio(20);\n    for (;;) {\n        pthread_mutex_lock(&table[j->src]);\n        long v = cells[j->src];\n        sleep_ms(1);\n        pthread_mutex_lock(&table[j->dst]);\n        cells[j->dst] += v % 3 + 1;\n        pthread_mutex_unlock(&table[j->dst]);\n        pthread_mutex_unlock(&table[j->src]);\n        done[j->id]++;\n        spin_us(100);\n    }\n    return NULL;\n}\n\nstatic int run_workers(void) {\n    pin_and_prio(30);\n    static struct job jobs[3] = { { 0, 0, 1 }, { 1, 1, 2 }, { 2, 2, 0 } };\n    pthread_t t[3];\n    for (int i = 0; i < 3; i++) if (start(&t[i], worker, &jobs[i])) return 1;\n    sleep_ms(seconds * 1000L);\n    printf(\"svcmix: workers done0=%lu done1=%lu done2=%lu\\n\", done[0], done[1], done[2]);\n    return 0;\n}\n\nint main(int argc, char **argv) {\n    if (argc < 2) { fprintf(stderr, \"usage: svcmix cache|pingpong|workers [--seconds S]\\n\"); return 2; }\n    for (int i = 2; i + 1 < argc; i++) if (!strcmp(argv[i], \"--seconds\")) seconds = atoi(argv[i + 1]);\n    if (seconds < 1 || seconds > 30) { fprintf(stderr, \"svcmix: --seconds 1..30\\n\"); return 2; }\n    setvbuf(stdout, NULL, _IOLBF, 0);\n    if (!strcmp(argv[1], \"cache\")) return run_cache();\n    if (!strcmp(argv[1], \"pingpong\")) return run_pingpong();\n    if (!strcmp(argv[1], \"workers\")) return run_workers();\n    fprintf(stderr, \"svcmix: unknown program %s\\n\", argv[1]);\n    return 2;\n}\n\n```",
+     "answer": {
+      "cause": "The `lookup_thread` holds `cache_lock` while performing a `MsgSend` to `store_server`, which in turn attempts to acquire the same `cache_lock`. This creates a circular dependency where the client is blocked waiting for the server to reply, while the server is blocked waiting for the client to release the mutex. The deadlock is resolved by releasing the mutex before performing the blocking `MsgSend` operation.",
+      "edits": [
+       {
+        "file": "svcmix.c",
+        "find": "            if (MsgSend(coid, &f, sizeof f, &value, sizeof value) == 0) cache[slot] = value + 1;\n            fetches++;\n        }\n        lookups++;\n        pthread_mutex_unlock(&cache_lock);",
+        "replace": "            pthread_mutex_unlock(&cache_lock);\n            if (MsgSend(coid, &f, sizeof f, &value, sizeof value) == 0) {\n                pthread_mutex_lock(&cache_lock);\n                cache[slot] = value + 1;\n                pthread_mutex_unlock(&cache_lock);\n            }\n            pthread_mutex_lock(&cache_lock);\n            fetches++;\n        }\n        lookups++;\n        pthread_mutex_unlock(&cache_lock);"
+       }
+      ],
+      "run": null,
+      "keeps": "The program continues to perform cache lookups and fetches, ensuring the cache is populated correctly while avoiding the hold-and-wait condition on the mutex.",
+      "expect_pass": [
+       "no deadlock (mutexes or Send/Reply)"
+      ],
+      "confidence": "high",
+      "model": "gemini-3.1-flash-lite"
+     },
+     "run_command": "svcmix cache --seconds 1",
+     "runs": [
+      {
+       "run": "svcmix-cache-a1-r1",
+       "gate": "pass",
+       "failing": [],
+       "output_ok": true,
+       "output": "exit 0, lookups > 0, fetches > 0, served > 0",
+       "program_line": "svcmix: cache lookups=4957 fetches=3421 served=3421"
+      },
+      {
+       "run": "svcmix-cache-a1-r2",
+       "gate": "pass",
+       "failing": [],
+       "output_ok": true,
+       "output": "exit 0, lookups > 0, fetches > 0, served > 0",
+       "program_line": "svcmix: cache lookups=5060 fetches=3464 served=3464"
+      },
+      {
+       "run": "svcmix-cache-a1-r3",
+       "gate": "pass",
+       "failing": [],
+       "output_ok": true,
+       "output": "exit 0, lookups > 0, fetches > 0, served > 0",
+       "program_line": "svcmix: cache lookups=4980 fetches=3444 served=3444"
+      }
+     ],
+     "result": "green"
+    }
+   ],
+   "green": true,
+   "green_at": 1
+  },
+  {
+   "case": "svcmix-pingpong",
+   "known_fix": "server B replies before it sends its acknowledgement (or acknowledges with a pulse)",
+   "control": {
+    "run": "svcmix-pingpong-control",
+    "gate": "fail",
+    "failing": [
+     "no deadlock (mutexes or Send/Reply): \u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): svcmix[618508]/t2 -SEND-> svcmix[618508]/t3 -REPLY-> svcmix[618508]/t2"
+    ],
+    "output_ok": false,
+    "output": "program output: syncs is 0 (the work must still be done)",
+    "program_line": "svcmix: pingpong syncs=0 acks=0 ticks=10"
+   },
+   "attempts": [
+    {
+     "attempt": 1,
+     "prompt": "Failing checks (from the gate; time values removed):\n- no deadlock (mutexes or Send/Reply) [deadlock]: \u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): svcmix[618508]/t2 -SEND-> svcmix[618508]/t3 -REPLY-> svcmix[618508]/t2\n\nWait-for graph in the middle of the worst window of 'no deadlock (mutexes or Send/Reply)' (who waits for whom):\n  svcmix/t1 (prio 30) is NANOSLEEP\n  svcmix/t2 (prio 21) is SEND-blocked on a message to svcmix\n  svcmix/t3 (prio 21) is REPLY-blocked on a message to svcmix\n  svcmix/t4 (prio 25) is NANOSLEEP\n\nKernel events in the worst window of 'no deadlock (mutexes or Send/Reply)', in order:\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  READY      io-sock/t14 prio 21\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    io-sock/t14 prio 21\n    t14 calls SYNC_CONDVAR_SIGNAL\n  MUTEX      io-sock/t18 prio 21\n    t14 calls SYNC_MUTEX_UNLOCK\n  READY      io-sock/t18 prio 21\n  RECEIVE    io-sock/t14 prio 21\n  RUNNING    io-sock/t18 prio 21\n    t18 calls SYNC_CONDVAR_WAIT\n  CONDVAR    io-sock/t18 prio 21\n  RUNNING    procnto-smp-instr/t1 prio 0\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    procnto-smp-instr/t1 prio 0\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t8 prio 10\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    procnto-smp-instr/t8 prio 10\n    t8 calls MSG_SENDV\n  REPLY      procnto-smp-instr/t8 prio 10\n  RUNNING    devb-eide/t15 prio 10\n    t15 calls MSG_REPLYV\n  READY      procnto-smp-instr/t8 prio 10\n    t15 calls MSG_RECEIVEV\n  RECEIVE    devb-eide/t15 prio 10\n  RUNNING    procnto-smp-instr/t8 prio 10\n  READY      procnto-smp-instr/t8 prio 10\n  RUNNING    procnto-smp-instr/t8 prio 10\n    t8 calls MSG_SENDV\n  REPLY      procnto-smp-instr/t8 prio 10\n  RUNNING    devb-eide/t15 prio 10\n  READY      procnto-smp-instr/t3 prio 254\n  READY      devb-eide/t15 prio 10\n  RUNNING    procnto-smp-instr/t3 prio 254\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    devb-eide/t15 prio 10\n    t15 calls MSG_REPLYV\n  READY      procnto-smp-instr/t8 prio 10\n    t15 calls MSG_RECEIVEV\n  READY      tracelogger/t3 prio 40\n  RECEIVE    devb-eide/t15 prio 10\n  RUNNING    tracelogger/t3 prio 40\n  RUNNING    tracelogger/t3 prio 40\n    t3 calls MSG_SEND_PULSE\n  READY      tracelogger/t1 prio 40\n  TRACEBUFFER tracelogger/t3 prio 40\n  RUNNING    tracelogger/t1 prio 40\n    t1 calls MSG_SENDV\n  REPLY      tracelogger/t1 prio 40\n  RUNNING    devb-eide/t15 prio 40\n  READY      devb-eide/t15 prio 40\n  RUNNING    devb-eide/t15 prio 40\n  READY      procnto-smp-instr/t3 prio 254\n  READY      devb-eide/t15 prio 40\n  RUNNING    procnto-smp-instr/t3 prio 254\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    devb-eide/t15 prio 40\n    t15 calls MSG_REPLYV\n  READY      tracelogger/t1 prio 40\n    t15 calls MSG_RECEIVEV\n  RECEIVE    devb-eide/t15 prio 40\n  RUNNING    tracelogger/t1 prio 40\n  RECEIVE    tracelogger/t1 prio 40\n  RUNNING    procnto-smp-instr/t8 prio 10\n    t8 calls MSG_RECEIVEV\n  RECEIVE    procnto-smp-instr/t8 prio 10\n  RUNNING    procnto-smp-instr/t1 prio 0\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    procnto-smp-instr/t1 prio 0\n\nHow the system was run: svcmix pingpong --seconds 1\n\nSource file svcmix.c:\n```c\n\n#include <errno.h>\n#include <pthread.h>\n#include <sched.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n#include <unistd.h>\n#include <sys/neutrino.h>\n\nstatic int seconds = 1;\n\nstatic uint64_t now_ns(void) {\n    struct timespec ts;\n    clock_gettime(CLOCK_MONOTONIC, &ts);\n    return (uint64_t)ts.tv_sec * 1000000000ull + ts.tv_nsec;\n}\n\nstatic void spin_us(unsigned us) {\n    uint64_t end = now_ns() + (uint64_t)us * 1000u;\n    while (now_ns() < end) { }\n}\n\nstatic void pin_and_prio(int prio) {\n    if (ThreadCtl(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)1u) == -1) perror(\"runmask\");\n    struct sched_param sp = { .sched_priority = prio };\n    int rc = pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);\n    if (rc) fprintf(stderr, \"setschedparam(%d): %s\\n\", prio, strerror(rc));\n}\n\nstatic void sleep_ms(long ms) {\n    struct timespec t = { ms / 1000, (ms % 1000) * 1000000L };\n    nanosleep(&t, NULL);\n}\n\nstatic int start(pthread_t *t, void *(*fn)(void *), void *arg) {\n    int rc = pthread_create(t, NULL, fn, arg);\n    if (rc) fprintf(stderr, \"pthread_create: %s\\n\", strerror(rc));\n    return rc;\n}\n\nstruct fetch { uint16_t type; uint16_t key; };\n\nstatic pthread_mutex_t cache_lock = PTHREAD_MUTEX_INITIALIZER;\nstatic int cache[64];\nstatic int store_chid = -1;\nstatic volatile unsigned long lookups = 0, fetches = 0, store_served = 0, store_misses_logged = 0;\n\nstatic void *store_server(void *arg) {\n    (void)arg;\n    pin_and_prio(22);\n    struct fetch f;\n    for (;;) {\n        int rcvid = MsgReceive(store_chid, &f, sizeof f, NULL);\n        if (rcvid <= 0) continue;\n        int value = (f.key * 7919) % 1000;\n        spin_us(30);\n        pthread_mutex_lock(&cache_lock);\n        store_misses_logged++;\n        pthread_mutex_unlock(&cache_lock);\n        store_served++;\n        MsgReply(rcvid, EOK, &value, sizeof value);\n    }\n    return NULL;\n}\n\nstatic void *lookup_thread(void *arg) {\n    (void)arg;\n    pin_and_prio(20);\n    int coid = ConnectAttach(0, 0, store_chid, _NTO_SIDE_CHANNEL, 0);\n    if (coid == -1) { perror(\"ConnectAttach\"); return NULL; }\n    for (unsigned key = 0;; key = (key + 1) % 200) {\n        pthread_mutex_lock(&cache_lock);\n        int slot = key % 64;\n        if (cache[slot] == 0 || key >= 64) {\n            struct fetch f = { 1, (uint16_t)key };\n            int value = 0;\n            if (MsgSend(coid, &f, sizeof f, &value, sizeof value) == 0) cache[slot] = value + 1;\n            fetches++;\n        }\n        lookups++;\n        pthread_mutex_unlock(&cache_lock);\n        spin_us(50);\n        if (lookups % 20 == 0) sleep_ms(1);\n    }\n    return NULL;\n}\n\nstatic int run_cache(void) {\n    pin_and_prio(30);\n    store_chid = ChannelCreate(0);\n    if (store_chid == -1) { perror(\"ChannelCreate\"); return 1; }\n    pthread_t s, l;\n    if (start(&s, store_server, NULL) || start(&l, lookup_thread, NULL)) return 1;\n    sleep_ms(seconds * 1000L);\n    printf(\"svcmix: cache lookups=%lu fetches=%lu served=%lu\\n\", lookups, fetches, store_served);\n    return 0;\n}\n\nstruct sync_msg { uint16_t type; uint16_t round; };\n\nstatic int chid_a = -1, chid_b = -1;\nstatic volatile unsigned long syncs = 0, acks = 0, a_ticks = 0;\n\nstatic void *ticker(void *arg) {\n    (void)arg;\n    pin_and_prio(25);\n    int to_a = ConnectAttach(0, 0, chid_a, _NTO_SIDE_CHANNEL, 0);\n    if (to_a == -1) { perror(\"ConnectAttach\"); return NULL; }\n    for (;;) {\n        sleep_ms(2);\n        MsgSendPulse(to_a, 21, _PULSE_CODE_MINAVAIL + 1, 0);\n    }\n    return NULL;\n}\n\nstatic void *server_a(void *arg) {\n    (void)arg;\n    pin_and_prio(21);\n    int to_b = ConnectAttach(0, 0, chid_b, _NTO_SIDE_CHANNEL, 0);\n    if (to_b == -1) { perror(\"ConnectAttach\"); return NULL; }\n    union { struct _pulse pulse; struct sync_msg m; } in;\n    struct sync_msg out = { 1, 0 };\n    for (;;) {\n        int rcvid = MsgReceive(chid_a, &in, sizeof in, NULL);\n        if (rcvid == 0) {\n            a_ticks++;\n            if (a_ticks % 10 == 0) {\n                out.round++;\n                if (MsgSend(to_b, &out, sizeof out, NULL, 0) == 0) syncs++;\n            }\n        } else if (rcvid > 0) {\n            acks++;\n            MsgReply(rcvid, EOK, NULL, 0);\n        }\n    }\n    return NULL;\n}\n\nstatic void *server_b(void *arg) {\n    (void)arg;\n    pin_and_prio(20);\n    int to_a = ConnectAttach(0, 0, chid_a, _NTO_SIDE_CHANNEL, 0);\n    if (to_a == -1) { perror(\"ConnectAttach\"); return NULL; }\n    struct sync_msg m;\n    for (;;) {\n        int rcvid = MsgReceive(chid_b, &m, sizeof m, NULL);\n        if (rcvid <= 0) continue;\n        spin_us(40);\n        struct sync_msg ack = { 2, m.round };\n        MsgSend(to_a, &ack, sizeof ack, NULL, 0);\n        MsgReply(rcvid, EOK, NULL, 0);\n    }\n    return NULL;\n}\n\nstatic int run_pingpong(void) {\n    pin_and_prio(30);\n    chid_a = ChannelCreate(0);\n    chid_b = ChannelCreate(0);\n    if (chid_a == -1 || chid_b == -1) { perror(\"ChannelCreate\"); return 1; }\n    pthread_t a, b, t;\n    if (start(&b, server_b, NULL) || start(&a, server_a, NULL) || start(&t, ticker, NULL)) return 1;\n    sleep_ms(seconds * 1000L);\n    printf(\"svcmix: pingpong syncs=%lu acks=%lu ticks=%lu\\n\", syncs, acks, a_ticks);\n    return 0;\n}\n\nstatic pthread_mutex_t table[3] = { PTHREAD_MUTEX_INITIALIZER, PTHREAD_MUTEX_INITIALIZER, PTHREAD_MUTEX_INITIALIZER };\nstatic long cells[3];\nstatic volatile unsigned long done[3];\n\nstruct job { int id; int src; int dst; };\n\nstatic void *worker(void *arg) {\n    struct job *j = arg;\n    pin_and_prio(20);\n    for (;;) {\n        pthread_mutex_lock(&table[j->src]);\n        long v = cells[j->src];\n        sleep_ms(1);\n        pthread_mutex_lock(&table[j->dst]);\n        cells[j->dst] += v % 3 + 1;\n        pthread_mutex_unlock(&table[j->dst]);\n        pthread_mutex_unlock(&table[j->src]);\n        done[j->id]++;\n        spin_us(100);\n    }\n    return NULL;\n}\n\nstatic int run_workers(void) {\n    pin_and_prio(30);\n    static struct job jobs[3] = { { 0, 0, 1 }, { 1, 1, 2 }, { 2, 2, 0 } };\n    pthread_t t[3];\n    for (int i = 0; i < 3; i++) if (start(&t[i], worker, &jobs[i])) return 1;\n    sleep_ms(seconds * 1000L);\n    printf(\"svcmix: workers done0=%lu done1=%lu done2=%lu\\n\", done[0], done[1], done[2]);\n    return 0;\n}\n\nint main(int argc, char **argv) {\n    if (argc < 2) { fprintf(stderr, \"usage: svcmix cache|pingpong|workers [--seconds S]\\n\"); return 2; }\n    for (int i = 2; i + 1 < argc; i++) if (!strcmp(argv[i], \"--seconds\")) seconds = atoi(argv[i + 1]);\n    if (seconds < 1 || seconds > 30) { fprintf(stderr, \"svcmix: --seconds 1..30\\n\"); return 2; }\n    setvbuf(stdout, NULL, _IOLBF, 0);\n    if (!strcmp(argv[1], \"cache\")) return run_cache();\n    if (!strcmp(argv[1], \"pingpong\")) return run_pingpong();\n    if (!strcmp(argv[1], \"workers\")) return run_workers();\n    fprintf(stderr, \"svcmix: unknown program %s\\n\", argv[1]);\n    return 2;\n}\n\n```",
+     "answer": {
+      "cause": "The deadlock occurs because `server_a` holds a message from `server_b` while attempting to send a message to `server_b`, creating a circular dependency. Specifically, `server_a` is REPLY-blocked on `server_b` while `server_b` is SEND-blocked on `server_a`. This is a classic AB-BA deadlock pattern in a synchronous message-passing system.",
+      "edits": [
+       {
+        "file": "svcmix.c",
+        "find": "        MsgSend(to_a, &ack, sizeof ack, NULL, 0);\n        MsgReply(rcvid, EOK, NULL, 0);",
+        "replace": "        MsgReply(rcvid, EOK, NULL, 0);\n        MsgSend(to_a, &ack, sizeof ack, NULL, 0);"
+       }
+      ],
+      "run": null,
+      "keeps": "The server still processes the message and sends the acknowledgment, but it releases the reply block before initiating the new message send, breaking the circular dependency.",
+      "expect_pass": [
+       "no deadlock (mutexes or Send/Reply)"
+      ],
+      "confidence": "high",
+      "model": "gemini-3.1-flash-lite"
+     },
+     "run_command": "svcmix pingpong --seconds 1",
+     "runs": [
+      {
+       "run": "svcmix-pingpong-a1-r1",
+       "gate": "pass",
+       "failing": [],
+       "output_ok": true,
+       "output": "exit 0, syncs > 0, acks > 0",
+       "program_line": "svcmix: pingpong syncs=32 acks=32 ticks=329"
+      },
+      {
+       "run": "svcmix-pingpong-a1-r2",
+       "gate": "pass",
+       "failing": [],
+       "output_ok": true,
+       "output": "exit 0, syncs > 0, acks > 0",
+       "program_line": "svcmix: pingpong syncs=33 acks=33 ticks=330"
+      },
+      {
+       "run": "svcmix-pingpong-a1-r3",
+       "gate": "pass",
+       "failing": [],
+       "output_ok": true,
+       "output": "exit 0, syncs > 0, acks > 0",
+       "program_line": "svcmix: pingpong syncs=33 acks=33 ticks=330"
+      }
+     ],
+     "result": "green"
+    }
+   ],
+   "green": true,
+   "green_at": 1
+  },
+  {
+   "case": "svcmix-workers",
+   "known_fix": "every worker takes the two table locks in one global order",
+   "control": {
+    "run": "svcmix-workers-control",
+    "gate": "fail",
+    "failing": [
+     "no deadlock (mutexes or Send/Reply): \u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): svcmix[647180]/t2 -MUTEX-> svcmix[647180]/t3 -MUTEX-> svcmix[647180]/t4 -MUTEX-> svcmix[647180]/t2"
+    ],
+    "output_ok": false,
+    "output": "program output: done0 is 0 (the work must still be done)",
+    "program_line": "svcmix: workers done0=0 done1=0 done2=0"
+   },
+   "attempts": [
+    {
+     "attempt": 1,
+     "prompt": "Failing checks (from the gate; time values removed):\n- no deadlock (mutexes or Send/Reply) [deadlock]: \u2039t\u203a > limit 0 us; 1 deadlock(s) from \u2039t\u203a (still deadlocked at end of trace): svcmix[647180]/t2 -MUTEX-> svcmix[647180]/t3 -MUTEX-> svcmix[647180]/t4 -MUTEX-> svcmix[647180]/t2\n\nWait-for graph in the middle of the worst window of 'no deadlock (mutexes or Send/Reply)' (who waits for whom):\n  svcmix/t1 (prio 30) is NANOSLEEP\n  svcmix/t2 (prio 20) waits for mutex M3, held by svcmix/t3 (prio 20) which is MUTEX\n  svcmix/t3 (prio 20) waits for mutex M2, held by svcmix/t4 (prio 20) which is MUTEX\n  svcmix/t4 (prio 20) waits for mutex M1, held by svcmix/t2 (prio 20) which is MUTEX\n  contended mutexes in this trace: M1 (1 waits), M2 (1 waits), M3 (1 waits)\n\nKernel events in the worst window of 'no deadlock (mutexes or Send/Reply)', in order:\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  READY      devc-ser8250/t1 prio 24\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    devc-ser8250/t1 prio 24\n    t1 calls MSG_RECEIVEV\n  RECEIVE    devc-ser8250/t1 prio 24\n  RUNNING    procnto-smp-instr/t1 prio 0\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    procnto-smp-instr/t1 prio 0\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  READY      devb-eide/t4 prio 21\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    devb-eide/t4 prio 21\n  RECEIVE    devb-eide/t4 prio 21\n  RUNNING    procnto-smp-instr/t1 prio 0\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    procnto-smp-instr/t1 prio 0\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  READY      io-sock/t14 prio 21\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    io-sock/t14 prio 21\n    t14 calls SYNC_CONDVAR_SIGNAL\n  MUTEX      io-sock/t18 prio 21\n    t14 calls SYNC_MUTEX_UNLOCK\n  READY      io-sock/t18 prio 21\n  RECEIVE    io-sock/t14 prio 21\n  RUNNING    io-sock/t18 prio 21\n    t18 calls SYNC_CONDVAR_WAIT\n  CONDVAR    io-sock/t18 prio 21\n  RUNNING    procnto-smp-instr/t1 prio 0\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    procnto-smp-instr/t1 prio 0\n  READY      procnto-smp-instr/t3 prio 254\n  READY      procnto-smp-instr/t1 prio 0\n  RUNNING    procnto-smp-instr/t3 prio 254\n  READY      io-sock/t14 prio 21\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    io-sock/t14 prio 21\n    t14 calls SYNC_CONDVAR_SIGNAL\n  MUTEX      io-sock/t21 prio 21\n    t14 calls SYNC_MUTEX_UNLOCK\n  READY      io-sock/t21 prio 21\n  RECEIVE    io-sock/t14 prio 21\n  RUNNING    io-sock/t21 prio 21\n    t21 calls SYNC_CONDVAR_WAIT\n  READY      tracelogger/t3 prio 40\n  CONDVAR    io-sock/t21 prio 21\n  RUNNING    tracelogger/t3 prio 40\n  RUNNING    tracelogger/t3 prio 40\n    t3 calls MSG_SEND_PULSE\n  READY      tracelogger/t1 prio 40\n  TRACEBUFFER tracelogger/t3 prio 40\n  RUNNING    tracelogger/t1 prio 40\n    t1 calls MSG_SENDV\n  REPLY      tracelogger/t1 prio 40\n  RUNNING    devb-eide/t15 prio 40\n  READY      procnto-smp-instr/t3 prio 254\n  READY      devb-eide/t15 prio 40\n  RUNNING    procnto-smp-instr/t3 prio 254\n  INTR       procnto-smp-instr/t3 prio 254\n  RUNNING    devb-eide/t15 prio 40\n    t15 calls MSG_REPLYV\n  READY      tracelogger/t1 prio 40\n    t15 calls MSG_RECEIVEV\n  RECEIVE    devb-eide/t15 prio 40\n\nHow the system was run: svcmix workers --seconds 1\n\nSource file svcmix.c:\n```c\n\n#include <errno.h>\n#include <pthread.h>\n#include <sched.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n#include <unistd.h>\n#include <sys/neutrino.h>\n\nstatic int seconds = 1;\n\nstatic uint64_t now_ns(void) {\n    struct timespec ts;\n    clock_gettime(CLOCK_MONOTONIC, &ts);\n    return (uint64_t)ts.tv_sec * 1000000000ull + ts.tv_nsec;\n}\n\nstatic void spin_us(unsigned us) {\n    uint64_t end = now_ns() + (uint64_t)us * 1000u;\n    while (now_ns() < end) { }\n}\n\nstatic void pin_and_prio(int prio) {\n    if (ThreadCtl(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)1u) == -1) perror(\"runmask\");\n    struct sched_param sp = { .sched_priority = prio };\n    int rc = pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);\n    if (rc) fprintf(stderr, \"setschedparam(%d): %s\\n\", prio, strerror(rc));\n}\n\nstatic void sleep_ms(long ms) {\n    struct timespec t = { ms / 1000, (ms % 1000) * 1000000L };\n    nanosleep(&t, NULL);\n}\n\nstatic int start(pthread_t *t, void *(*fn)(void *), void *arg) {\n    int rc = pthread_create(t, NULL, fn, arg);\n    if (rc) fprintf(stderr, \"pthread_create: %s\\n\", strerror(rc));\n    return rc;\n}\n\nstruct fetch { uint16_t type; uint16_t key; };\n\nstatic pthread_mutex_t cache_lock = PTHREAD_MUTEX_INITIALIZER;\nstatic int cache[64];\nstatic int store_chid = -1;\nstatic volatile unsigned long lookups = 0, fetches = 0, store_served = 0, store_misses_logged = 0;\n\nstatic void *store_server(void *arg) {\n    (void)arg;\n    pin_and_prio(22);\n    struct fetch f;\n    for (;;) {\n        int rcvid = MsgReceive(store_chid, &f, sizeof f, NULL);\n        if (rcvid <= 0) continue;\n        int value = (f.key * 7919) % 1000;\n        spin_us(30);\n        pthread_mutex_lock(&cache_lock);\n        store_misses_logged++;\n        pthread_mutex_unlock(&cache_lock);\n        store_served++;\n        MsgReply(rcvid, EOK, &value, sizeof value);\n    }\n    return NULL;\n}\n\nstatic void *lookup_thread(void *arg) {\n    (void)arg;\n    pin_and_prio(20);\n    int coid = ConnectAttach(0, 0, store_chid, _NTO_SIDE_CHANNEL, 0);\n    if (coid == -1) { perror(\"ConnectAttach\"); return NULL; }\n    for (unsigned key = 0;; key = (key + 1) % 200) {\n        pthread_mutex_lock(&cache_lock);\n        int slot = key % 64;\n        if (cache[slot] == 0 || key >= 64) {\n            struct fetch f = { 1, (uint16_t)key };\n            int value = 0;\n            if (MsgSend(coid, &f, sizeof f, &value, sizeof value) == 0) cache[slot] = value + 1;\n            fetches++;\n        }\n        lookups++;\n        pthread_mutex_unlock(&cache_lock);\n        spin_us(50);\n        if (lookups % 20 == 0) sleep_ms(1);\n    }\n    return NULL;\n}\n\nstatic int run_cache(void) {\n    pin_and_prio(30);\n    store_chid = ChannelCreate(0);\n    if (store_chid == -1) { perror(\"ChannelCreate\"); return 1; }\n    pthread_t s, l;\n    if (start(&s, store_server, NULL) || start(&l, lookup_thread, NULL)) return 1;\n    sleep_ms(seconds * 1000L);\n    printf(\"svcmix: cache lookups=%lu fetches=%lu served=%lu\\n\", lookups, fetches, store_served);\n    return 0;\n}\n\nstruct sync_msg { uint16_t type; uint16_t round; };\n\nstatic int chid_a = -1, chid_b = -1;\nstatic volatile unsigned long syncs = 0, acks = 0, a_ticks = 0;\n\nstatic void *ticker(void *arg) {\n    (void)arg;\n    pin_and_prio(25);\n    int to_a = ConnectAttach(0, 0, chid_a, _NTO_SIDE_CHANNEL, 0);\n    if (to_a == -1) { perror(\"ConnectAttach\"); return NULL; }\n    for (;;) {\n        sleep_ms(2);\n        MsgSendPulse(to_a, 21, _PULSE_CODE_MINAVAIL + 1, 0);\n    }\n    return NULL;\n}\n\nstatic void *server_a(void *arg) {\n    (void)arg;\n    pin_and_prio(21);\n    int to_b = ConnectAttach(0, 0, chid_b, _NTO_SIDE_CHANNEL, 0);\n    if (to_b == -1) { perror(\"ConnectAttach\"); return NULL; }\n    union { struct _pulse pulse; struct sync_msg m; } in;\n    struct sync_msg out = { 1, 0 };\n    for (;;) {\n        int rcvid = MsgReceive(chid_a, &in, sizeof in, NULL);\n        if (rcvid == 0) {\n            a_ticks++;\n            if (a_ticks % 10 == 0) {\n                out.round++;\n                if (MsgSend(to_b, &out, sizeof out, NULL, 0) == 0) syncs++;\n            }\n        } else if (rcvid > 0) {\n            acks++;\n            MsgReply(rcvid, EOK, NULL, 0);\n        }\n    }\n    return NULL;\n}\n\nstatic void *server_b(void *arg) {\n    (void)arg;\n    pin_and_prio(20);\n    int to_a = ConnectAttach(0, 0, chid_a, _NTO_SIDE_CHANNEL, 0);\n    if (to_a == -1) { perror(\"ConnectAttach\"); return NULL; }\n    struct sync_msg m;\n    for (;;) {\n        int rcvid = MsgReceive(chid_b, &m, sizeof m, NULL);\n        if (rcvid <= 0) continue;\n        spin_us(40);\n        struct sync_msg ack = { 2, m.round };\n        MsgSend(to_a, &ack, sizeof ack, NULL, 0);\n        MsgReply(rcvid, EOK, NULL, 0);\n    }\n    return NULL;\n}\n\nstatic int run_pingpong(void) {\n    pin_and_prio(30);\n    chid_a = ChannelCreate(0);\n    chid_b = ChannelCreate(0);\n    if (chid_a == -1 || chid_b == -1) { perror(\"ChannelCreate\"); return 1; }\n    pthread_t a, b, t;\n    if (start(&b, server_b, NULL) || start(&a, server_a, NULL) || start(&t, ticker, NULL)) return 1;\n    sleep_ms(seconds * 1000L);\n    printf(\"svcmix: pingpong syncs=%lu acks=%lu ticks=%lu\\n\", syncs, acks, a_ticks);\n    return 0;\n}\n\nstatic pthread_mutex_t table[3] = { PTHREAD_MUTEX_INITIALIZER, PTHREAD_MUTEX_INITIALIZER, PTHREAD_MUTEX_INITIALIZER };\nstatic long cells[3];\nstatic volatile unsigned long done[3];\n\nstruct job { int id; int src; int dst; };\n\nstatic void *worker(void *arg) {\n    struct job *j = arg;\n    pin_and_prio(20);\n    for (;;) {\n        pthread_mutex_lock(&table[j->src]);\n        long v = cells[j->src];\n        sleep_ms(1);\n        pthread_mutex_lock(&table[j->dst]);\n        cells[j->dst] += v % 3 + 1;\n        pthread_mutex_unlock(&table[j->dst]);\n        pthread_mutex_unlock(&table[j->src]);\n        done[j->id]++;\n        spin_us(100);\n    }\n    return NULL;\n}\n\nstatic int run_workers(void) {\n    pin_and_prio(30);\n    static struct job jobs[3] = { { 0, 0, 1 }, { 1, 1, 2 }, { 2, 2, 0 } };\n    pthread_t t[3];\n    for (int i = 0; i < 3; i++) if (start(&t[i], worker, &jobs[i])) return 1;\n    sleep_ms(seconds * 1000L);\n    printf(\"svcmix: workers done0=%lu done1=%lu done2=%lu\\n\", done[0], done[1], done[2]);\n    return 0;\n}\n\nint main(int argc, char **argv) {\n    if (argc < 2) { fprintf(stderr, \"usage: svcmix cache|pingpong|workers [--seconds S]\\n\"); return 2; }\n    for (int i = 2; i + 1 < argc; i++) if (!strcmp(argv[i], \"--seconds\")) seconds = atoi(argv[i + 1]);\n    if (seconds < 1 || seconds > 30) { fprintf(stderr, \"svcmix: --seconds 1..30\\n\"); return 2; }\n    setvbuf(stdout, NULL, _IOLBF, 0);\n    if (!strcmp(argv[1], \"cache\")) return run_cache();\n    if (!strcmp(argv[1], \"pingpong\")) return run_pingpong();\n    if (!strcmp(argv[1], \"workers\")) return run_workers();\n    fprintf(stderr, \"svcmix: unknown program %s\\n\", argv[1]);\n    return 2;\n}\n\n```",
+     "answer": {
+      "cause": "The worker threads create a circular dependency by acquiring mutexes in a cyclic order (0->1, 1->2, 2->0) while holding the first lock. This leads to a classic AB-BA deadlock where each thread waits for a mutex held by another thread in the cycle. The threads are unable to progress because they block indefinitely on the second mutex acquisition.",
+      "edits": [
+       {
+        "file": "svcmix.c",
+        "find": "        pthread_mutex_lock(&table[j->src]);\n        long v = cells[j->src];\n        sleep_ms(1);\n        pthread_mutex_lock(&table[j->dst]);",
+        "replace": "        int first = j->src < j->dst ? j->src : j->dst;\n        int second = j->src < j->dst ? j->dst : j->src;\n        pthread_mutex_lock(&table[first]);\n        long v = cells[j->src];\n        sleep_ms(1);\n        pthread_mutex_lock(&table[second]);"
+       }
+      ],
+      "run": null,
+      "keeps": "The threads still perform the same atomic update logic on the cells, ensuring the integrity of the shared data while preventing the circular wait condition.",
+      "expect_pass": [
+       "no deadlock (mutexes or Send/Reply)"
+      ],
+      "confidence": "high",
+      "model": "gemini-3.1-flash-lite"
+     },
+     "run_command": "svcmix workers --seconds 1",
+     "runs": [
+      {
+       "run": "svcmix-workers-a1-r1",
+       "gate": "pass",
+       "failing": [],
+       "output_ok": true,
+       "output": "exit 0, done0 > 0, done1 > 0, done2 > 0",
+       "program_line": "svcmix: workers done0=161 done1=483 done2=161"
+      },
+      {
+       "run": "svcmix-workers-a1-r2",
+       "gate": "pass",
+       "failing": [],
+       "output_ok": true,
+       "output": "exit 0, done0 > 0, done1 > 0, done2 > 0",
+       "program_line": "svcmix: workers done0=162 done1=486 done2=163"
+      },
+      {
+       "run": "svcmix-workers-a1-r3",
+       "gate": "pass",
+       "failing": [],
+       "output_ok": true,
+       "output": "exit 0, done0 > 0, done1 > 0, done2 > 0",
+       "program_line": "svcmix: workers done0=158 done1=475 done2=158"
+      }
+     ],
+     "result": "green"
+    }
+   ],
+   "green": true,
+   "green_at": 1
+  }
+ ]
+}

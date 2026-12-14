@@ -18,7 +18,7 @@ You choose an RTOS because timing must be deterministic. Most teams still find a
 control loop starts missing deadlines. **qgate** checks every commit instead. It records the QNX instrumented kernel's
 event trace while your scenario runs (in QEMU or on a board), works out from the kernel events who ran, who waited and
 on what, and fails the build when that behaviour regresses. When it fails, a model can propose the patch and qgate
-re-traces it on QNX 8.0 before anyone reviews it: [7 of 7 planted faults fixed within 3 patches](#a-model-proposes-the-fix-the-gate-decides).
+re-traces it on QNX 8.0 before anyone reviews it: [10 of 10 bugs fixed within 3 patches, 3 of them held out](#a-model-proposes-the-fix-the-gate-decides).
 
 ## What it catches
 
@@ -348,7 +348,7 @@ qfaults/t3 (prio 21) waits for mutex M1, held by qfaults/t2 (prio 21) which is M
 ```
 
 **The closed loop.** [`scripts/fix_loop.py`](scripts/fix_loop.py) takes the person out of the middle, for each of 7
-planted faults whose source we have:
+planted faults whose source we have and 3 held-out bugs (below):
 
 1. it makes the *broken-only* program: the demo source with the fixed variant, the flag that selects it, the strings
    that name it and every comment removed (exact edits that must each hit once), so the model reads a program with a
@@ -362,13 +362,20 @@ planted faults whose source we have:
 5. green = all 3 runs pass both. Otherwise the model gets the result back (compiler errors, or the checks still failing
    with the new wait-for graph) and tries again, at most 3 attempts.
 
-**Positive control for green:** the known fix of each case, fed through the same loop (`--reference`), turns 7 of 7
+**Positive control for green:** the known fix of each case, fed through the same loop (`--reference`), turns 10 of 10
 green (`bench/fixloop/reference.json`), so a correct patch can pass and the gate is what rejects a wrong one.
 
-| model (temperature 0) | green on the first patch | green within 3 patches | wrong patches the gate rejected |
+| model (temperature 0) | 7 planted faults: green on the first patch / within 3 | 3 held-out bugs: first / within 3 | wrong patches the gate rejected |
 |---|---|---|---|
-| gemini-3-flash-preview | 6 of 7 | **7 of 7** | 1 |
-| gemini-3.1-flash-lite, 3 runs | 5 of 7 in each | 6 of 7 in each | 8 |
+| gemini-3-flash-preview | 6 of 7 / **7 of 7** | 3 of 3 / 3 of 3 | 1 |
+| gemini-3.1-flash-lite | 5 of 7 / 6 of 7 (same in 3 runs) | 3 of 3 / 3 of 3 | 8 |
+
+**Held out:** [`demo/svcmix.c`](demo/svcmix.c) was written after
+those runs, with no fixed variant anywhere: a lookup thread that holds its cache lock across `MsgSend()` to a store
+server that needs the same lock, two servers that sync with each other by `MsgSend()`, and three workers locking
+three tables in a ring. The gate's stock deadlock check names each ring, and both models' first patches fixed all three.
+**False rejections: 0.** We read every one of the 9 patches the gate rejected: none was a correct fix (the known fixes
+pass 10 of 10 through the same loop).
 
 What a one-shot answer cannot show: gemini-3-flash-preview first raised the queue writer to priority 40, a tie with
 the disk driver `devb-eide`; the gate failed it on QNX 8.0 naming `devb-eide`, and the next patch (60) passed. The lite
